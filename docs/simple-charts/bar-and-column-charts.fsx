@@ -74,6 +74,33 @@ bar
 bar |> GenericChart.toChartHTML
 (***include-it-raw***)
 
+(**
+## Rounded corners
+
+Set a chart-wide default with `Chart.withLayoutStyle(BarCornerRadius = ...)`, or pass a
+`Marker` with its own `BarCornerRadius` to a bar, column, or histogram. `Pixels 6` means six
+pixels; `Percent 25.` means 25% of the bar width. In stack or relative mode, Plotly uses the
+first trace's explicit radius for the whole stack.
+
+If you supply both marker options, the typed `BarCornerRadius` wins over the legacy integer
+`CornerRadius`. Keep using `CornerRadius` for treemaps.
+*)
+
+open Plotly.NET.TraceObjects
+
+let roundedColumn =
+    Chart.Column(values, Keys = keys, Marker = Marker.init(BarCornerRadius = StyleParam.BarCornerRadius.Percent 25.))
+    |> Chart.withLayoutStyle(BarCornerRadius = StyleParam.BarCornerRadius.Pixels 6)
+
+(*** condition: ipynb ***)
+#if IPYNB
+roundedColumn
+#endif // IPYNB
+
+(***hide***)
+roundedColumn |> GenericChart.toChartHTML
+(***include-it-raw***)
+
 (** 
 
 ## Stacked bar chart or column charts

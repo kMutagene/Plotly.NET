@@ -104,7 +104,7 @@ let runVersoTestsFast = createRunSingleTestProjectFastTask VersoTestProject
 let runVersoBrowserTestsFast = createRunSingleTestProjectFastTask VersoBrowserTestProject
 
 let buildVersoTests = createTestBuildTask "BuildVersoTests" [clean; build] (testBaseProjects @ [VersoTestProject])
-let buildVersoBrowserTests = createTestBuildTask "BuildVersoBrowserTests" [clean; build] [VersoBrowserTestProject]
+let buildVersoBrowserTests = createTestBuildTask "BuildVersoBrowserTests" [clean; build] [FSharpTestBaseProject; VersoBrowserTestProject]
 let runVersoTests = createRunTestTask "RunVersoTests" [buildVersoTests] [VersoTestProject]
 let runVersoBrowserTests = createRunTestTask "RunVersoBrowserTests" [buildVersoBrowserTests] [VersoBrowserTestProject]
 

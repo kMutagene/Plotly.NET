@@ -99,6 +99,7 @@ type LinearAxis() =
     /// <param name="Calendar">Sets the calendar system to use for `range` and `tick0` if this is a date axis. This does not set the calendar for interpreting data on this axis, that's specified in the trace or via the global `layout.calendar`</param>
     /// <param name="BackgroundColor">Sets the background color of this axis' wall. (Only has an effect on 3D scenes)</param>
     /// <param name="ShowBackground">Sets whether or not this axis' wall has a background color. (Only has an effect on 3D scenes)</param>
+    /// <param name="AutoTickAngles">Sets the ordered candidate angles (in degrees) for automatic tick label rotation. Only supported on Cartesian axes, not scene axes.</param>
     static member init
         (
             ?Visible: bool,
@@ -187,7 +188,8 @@ type LinearAxis() =
             ?RangeSelector: RangeSelector,
             ?Calendar: StyleParam.Calendar,
             ?BackgroundColor: Color,
-            ?ShowBackground: bool
+            ?ShowBackground: bool,
+            ?AutoTickAngles: seq<float>
         ) =
         LinearAxis()
         |> LinearAxis.style (
@@ -218,6 +220,7 @@ type LinearAxis() =
             ?TickText = TickText,
             ?Ticks = Ticks,
             ?TicksOn = TicksOn,
+            ?AutoTickAngles = AutoTickAngles,
             ?TickLabelMode = TickLabelMode,
             ?TickLabelPosition = TickLabelPosition,
             ?TickLabelStep = TickLabelStep,
@@ -362,6 +365,7 @@ type LinearAxis() =
     /// <param name="RangeSlider">Sets a range slider for this axis</param>
     /// <param name="RangeSelector">Sets a range selector for this axis. This object contains toggable presets for the rangeslider.</param>
     /// <param name="Calendar">Sets the calendar system to use for `range` and `tick0` if this is a date axis. This does not set the calendar for interpreting data on this axis, that's specified in the trace or via the global `layout.calendar`</param>
+    /// <param name="AutoTickAngles">Sets the ordered candidate angles (in degrees) for automatic tick label rotation. Only supported on Cartesian axes, not scene axes.</param>
     static member initCategorical
         (
             categoryOrder: StyleParam.CategoryOrder,
@@ -442,7 +446,8 @@ type LinearAxis() =
             ?UIRevision: #IConvertible,
             ?RangeSlider: RangeSlider,
             ?RangeSelector: RangeSelector,
-            ?Calendar: StyleParam.Calendar
+            ?Calendar: StyleParam.Calendar,
+            ?AutoTickAngles: seq<float>
         ) =
         LinearAxis()
         |> LinearAxis.style (
@@ -471,6 +476,7 @@ type LinearAxis() =
             ?TickText = TickText,
             ?Ticks = Ticks,
             ?TicksOn = TicksOn,
+            ?AutoTickAngles = AutoTickAngles,
             ?TickLabelMode = TickLabelMode,
             ?TickLabelPosition = TickLabelPosition,
             ?TickLabelOverflow = TickLabelOverflow,
@@ -898,6 +904,7 @@ type LinearAxis() =
     /// <param name="StartLineWidth">Sets the width (in px) of the start line.</param>
     /// <param name="BackgroundColor">Sets the background color of this axis' wall. (Only has an effect on 3D scenes)</param>
     /// <param name="ShowBackground">Sets whether or not this axis' wall has a background color. (Only has an effect on 3D scenes)</param>
+    /// <param name="AutoTickAngles">Sets the ordered candidate angles (in degrees) for automatic tick label rotation. Only supported on Cartesian axes, not scene axes.</param>
     static member style
         (
             ?Visible: bool,
@@ -1003,7 +1010,8 @@ type LinearAxis() =
             ?StartLineColor: Color,
             ?StartLineWidth: int,
             ?BackgroundColor: Color,
-            ?ShowBackground: bool
+            ?ShowBackground: bool,
+            ?AutoTickAngles: seq<float>
         ) =
         (fun (axis: LinearAxis) ->
 
@@ -1035,6 +1043,7 @@ type LinearAxis() =
             |> DynObj.withOptionalProperty "ticktext" TickText
             |> DynObj.withOptionalPropertyBy "ticks" Ticks StyleParam.TickOptions.convert
             |> DynObj.withOptionalPropertyBy "tickson" TicksOn StyleParam.CategoryTickAnchor.convert
+            |> DynObj.withOptionalProperty "autotickangles" AutoTickAngles
             |> DynObj.withOptionalPropertyBy "ticklabelmode" TickLabelMode StyleParam.TickLabelMode.convert
             |> DynObj.withOptionalPropertyBy "ticklabelposition" TickLabelPosition StyleParam.TickLabelPosition.convert
             |> DynObj.withOptionalProperty "ticklabelstep" TickLabelStep

@@ -86,6 +86,9 @@ styledPolar |> GenericChart.toChartHTML
 ## Styling radial and angular axes
 
 You could pass these axes to `Chart.withPolar`, but for the case where you want to specifically set the angular or radial axis, there are the `Chart.withAngularAxis` and `Chart.withRadialAxis` functions:
+
+The radial axis accepts `AutoTickAngles` in degrees, in the order Plotly should try them for
+automatic tick label rotation. This setting is not available on the angular axis.
 *)
 
 let styledPolar2 =
@@ -95,7 +98,8 @@ let styledPolar2 =
         RadialAxis.init (
             Title = Title.init ("Hi, i am the radial axis"),
             Color = Color.fromString "darkblue",
-            SeparateThousands = true
+            SeparateThousands = true,
+            AutoTickAngles = [ 0.; 30.5; 90. ]
         )
     )
 

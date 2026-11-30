@@ -81,6 +81,7 @@ public static partial class Chart
         /// <param name="ValueFormat">Sets the value formatting rule using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.</param>
         /// <param name="ValueSuffix">Adds a unit to follow the value in the hover tooltip. Add a space if a separation is necessary from the value.</param>
         /// <param name="UseDefaults">If set to false, ignore the global default settings set in `Defaults`</param>
+        /// <param name="LinkHoverColor">Sets the hover color for all links, or an array of colors in link order.</param>
         public static GenericChart Sankey<LinkValuesType, IdsType>(
             IEnumerable<string> nodeLabels,
             IEnumerable<(int, int)> linkedNodeIds,
@@ -103,7 +104,8 @@ public static partial class Chart
             Optional<StyleParam.SankeyNodeAlign> NodeAlign = default,
             Optional<string> ValueFormat = default,
             Optional<string> ValueSuffix = default,
-            Optional<bool> UseDefaults = default
+            Optional<bool> UseDefaults = default,
+            Optional<Color> LinkHoverColor = default
         )
             where LinkValuesType : IConvertible
             where IdsType : IConvertible
@@ -130,6 +132,7 @@ public static partial class Chart
                     NodeAlign.ToOption(),
                     ValueFormat.ToOption(),
                     ValueSuffix.ToOption(),
-                    UseDefaults.ToOption()
+                    UseDefaults.ToOption(),
+                    LinkHoverColor.ToOption()
                 );
 }

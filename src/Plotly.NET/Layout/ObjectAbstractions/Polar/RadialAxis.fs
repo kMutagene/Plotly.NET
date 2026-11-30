@@ -63,6 +63,7 @@ type RadialAxis() =
     /// <param name="Layer">Sets the layer on which this axis is displayed. If "above traces", this axis is displayed above all the subplot's traces If "below traces", this axis is displayed below all the subplot's traces, but above the grid lines. Useful when used together with scatter-like traces with `cliponaxis` set to "false" to show markers and/or text nodes above this axis.</param>
     /// <param name="TickLabelStep">Sets the spacing between tick labels as compared to the spacing between ticks. A value of 1 (default) means each tick gets a label. A value of 2 means shows every 2nd label. A larger value n means only every nth tick is labeled. `tick0` determines which labels are shown. Not implemented for axes with `type` "log" or "multicategory", or when `tickmode` is "array".</param>
     /// <param name="Calendar">Sets the calendar system to use for `range` and `tick0` if this is a date axis. This does not set the calendar for interpreting data on this axis, that's specified in the trace or via the global `layout.calendar`</param>
+    /// <param name="AutoTickAngles">Sets the ordered candidate angles (in degrees) for automatic tick label rotation.</param>
     static member init
         (
             ?Visible: bool,
@@ -115,7 +116,8 @@ type RadialAxis() =
             ?LabelAlias: DynamicObj,
             ?Layer: StyleParam.Layer,
             ?TickLabelStep: int,
-            ?Calendar: StyleParam.Calendar
+            ?Calendar: StyleParam.Calendar,
+            ?AutoTickAngles: seq<float>
         ) =
         RadialAxis()
         |> RadialAxis.style (
@@ -164,6 +166,7 @@ type RadialAxis() =
             ?SeparateThousands = SeparateThousands,
             ?TickFont = TickFont,
             ?TickAngle = TickAngle,
+            ?AutoTickAngles = AutoTickAngles,
             ?TickFormat = TickFormat,
             ?TickFormatStops = TickFormatStops,
             ?LabelAlias = LabelAlias,
@@ -226,6 +229,7 @@ type RadialAxis() =
     /// <param name="Layer">Sets the layer on which this axis is displayed. If "above traces", this axis is displayed above all the subplot's traces If "below traces", this axis is displayed below all the subplot's traces, but above the grid lines. Useful when used together with scatter-like traces with `cliponaxis` set to "false" to show markers and/or text nodes above this axis.</param>
     /// <param name="TickLabelStep">Sets the spacing between tick labels as compared to the spacing between ticks. A value of 1 (default) means each tick gets a label. A value of 2 means shows every 2nd label. A larger value n means only every nth tick is labeled. `tick0` determines which labels are shown. Not implemented for axes with `type` "log" or "multicategory", or when `tickmode` is "array".</param>
     /// <param name="Calendar">Sets the calendar system to use for `range` and `tick0` if this is a date axis. This does not set the calendar for interpreting data on this axis, that's specified in the trace or via the global `layout.calendar`</param>
+    /// <param name="AutoTickAngles">Sets the ordered candidate angles (in degrees) for automatic tick label rotation.</param>
     static member style
         (
             ?Visible: bool,
@@ -278,7 +282,8 @@ type RadialAxis() =
             ?LabelAlias: DynamicObj,
             ?Layer: StyleParam.Layer,
             ?TickLabelStep: int,
-            ?Calendar: StyleParam.Calendar
+            ?Calendar: StyleParam.Calendar,
+            ?AutoTickAngles: seq<float>
         ) =
         fun (radialAxis: RadialAxis) ->
             radialAxis
@@ -327,6 +332,7 @@ type RadialAxis() =
             |> DynObj.withOptionalProperty   "separatethousands"  SeparateThousands   
             |> DynObj.withOptionalProperty   "tickfont"           TickFont            
             |> DynObj.withOptionalProperty   "tickangle"          TickAngle           
+            |> DynObj.withOptionalProperty "autotickangles" AutoTickAngles
             |> DynObj.withOptionalProperty   "tickformat"         TickFormat          
             |> DynObj.withOptionalProperty   "tickformatstops"    TickFormatStops     
             |> DynObj.withOptionalProperty   "labelalias"         LabelAlias          
