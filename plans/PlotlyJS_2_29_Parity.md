@@ -4,7 +4,7 @@ Scope: upgrade the checkout from 2.28.0 to the official 2.29.1 distribution. Do 
 
 ## Commit plan
 
-The wire-format and browser tests share fixtures and project registrations. Land the following slices together as one self-contained local commit with their tests and docs. The checklist tracks implementation in the checkout, not commits or approval.
+The wire-format and browser tests share fixtures and project registrations. The first local commit lands the upstream slices together with their tests and docs; the second is limited to the source-compatibility repair below. The checklist tracks implementation, not approval.
 
 - [x] Runtime/resources: pin the official bundle, update project/resource/CDN/docs/test references, document external pt-BR loading, and exercise both patch regressions in Chromium.
 - [x] Bar radius: add typed layout/marker styles with the original positional ordering and treemap integer path. Verify bar, histogram, trace/chart marker forwarding, culture-invariant percentages, precedence and omission. The C# bar/column constructors already accept the shared `Marker`.
@@ -13,7 +13,7 @@ The wire-format and browser tests share fixtures and project registrations. Land
 - [x] Audit active version pins, including the maintainer's update to `AGENTS.md`. Its link points to the same 2.29.1 asset embedded by the core. Preserve historical references, the multi-legend example's explicit 2.23.0 regression workaround, and the unused private C# test helper (its old resource name is not an active pin).
 - [ ] Pass the separate packaged Verso web-host smoke on a runner where pinned Chromium can start with a sandbox. The maintainer approved moving the local candidate to independent review with this check pending, not passed or waived. No publishing from this stage.
 
-New optional arguments are appended for positional **source** compatibility; this is not a claim of binary compatibility with already compiled clients. Run focused FAKE suites and clean `bash ./build.sh runTestsAll` before committing and after material changes. The separate packaged Verso smoke and docs checks are not part of `RunTestsAll`.
+Appending F# optional arguments preserves F# calling forms, but C# could not omit them in the first candidate. The second commit gives only the new trailing parameters on all 17 affected core methods an explicit CLI default (`null`, the representation of F# `None`). The three native C# conveniences already had C# defaults. This preserves 2.28 **source** calls, not binary compatibility with already compiled clients.
 
 ## Upstream disposition
 
@@ -45,6 +45,12 @@ Artifacts are under ignored `tests/VersoTests/artifacts/plotly-2.29.1-evidence/`
 | Packaged Verso | Separate `bash ./build.sh RunVersoIntegrationTests`, exit **1**. Verso 1.2.3 packaged CLI online and offline both passed and verified local assembly hashes. Its web-host browser step did not run: Chromium reported “No usable sandbox” and this container rejects `unshare --user`. The retry kept the sandbox enabled; a suitable runner must pass the full target. See `verso-integration-sandboxed-final.log` and `tests/VersoTests/artifacts/runs/20261130T170719-27675199/`. |
 
 The earlier `clean-all-final.log` (before the `AGENTS.md` update) has SHA-256 `17fc8bf5924b5be24fe5e3212108f24357f288c3de719984a91d9eabd75ec86a`. The packaged web-host check is still required to close delivery; the independent review handoff identifies the local candidate and is not a publication or release approval.
+
+## Second commit: 2.28 source compatibility
+
+- RED on `6ee20ce2`: Roslyn reported CS7036 for the unchanged 34-argument `Marker.init` (integer radius `7`) and 18-argument `SankeyLinks.init<string, int>` calls. Restored both existing C# Sankey fixtures to their exact 2.28 calls. The new C# regressions compile the old positional marker call, assert integer JSON, and check the CLI defaults across the 17 methods. Sankey link init/style now use summaries instead of incomplete parameter docs.
+- The verification gate for this commit is `RunCSharpTestsFast`, `RunTestsCoreFast`, separately compiled C# and F# consumer checks, and clean `bash ./build.sh runTestsAll` against the staged tree. Logs, five clean TRX files, consumer output and commit/tree identity are recorded separately under ignored `tests/VersoTests/artifacts/compat-9aeb1e2f/`; the table above records the first commit's checks, not this run.
+- The separate packaged web host still needs a sandbox-capable runner. The earlier packaged CLI and six changed docs pages passed as described above; whole-site docs exited 137. Neither docs, Node/Mocha, Interactive, nor the packaged web-host smoke are part of the aggregate. Scatter fill hit detection and overlaid selection editing still have source inspection only. No change to the nine upstream dispositions or publication status.
 
 ## Sources
 

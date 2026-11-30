@@ -164,7 +164,7 @@ type Layout() =
             ?Images: seq<LayoutImage>,
             ?Sliders: seq<Slider>,
             ?UpdateMenus: seq<UpdateMenu>,
-            ?BarCornerRadius: StyleParam.BarCornerRadius
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         Layout()
         |> Layout.style (
@@ -399,7 +399,7 @@ type Layout() =
             ?Images: seq<LayoutImage>,
             ?Sliders: seq<Slider>,
             ?UpdateMenus: seq<UpdateMenu>,
-            ?BarCornerRadius: StyleParam.BarCornerRadius
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         (fun (layout: Layout) ->
             layout

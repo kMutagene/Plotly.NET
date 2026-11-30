@@ -511,7 +511,7 @@ module ChartDomain_Relations =
                 ?ValueFormat: string,
                 ?ValueSuffix: string,
                 ?UseDefaults: bool,
-                ?LinkHoverColor: Color
+                [<Optional; DefaultParameterValue(null)>] ?LinkHoverColor: Color
             ) =
 
             let nodeOutline =

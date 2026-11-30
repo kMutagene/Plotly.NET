@@ -410,7 +410,7 @@ type TraceStyle() =
             ?MultiSymbol3D: seq<StyleParam.MarkerSymbol3D>,
             ?OutlierColor: Color,
             ?OutlierWidth: int,
-            ?BarCornerRadius: StyleParam.BarCornerRadius
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         (fun (trace: ('T :> Trace)) ->
             let marker =

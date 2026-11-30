@@ -228,8 +228,7 @@ public class SankeyTests
                 Target: new[] { 2, 2, 3 },
                 TargetEncoded: default,
                 Value: new[] { 1, 2, 5 },
-                ValueEncoded: default,
-                HoverColor: default
+                ValueEncoded: default
             ),
             UseDefaults: false
         );

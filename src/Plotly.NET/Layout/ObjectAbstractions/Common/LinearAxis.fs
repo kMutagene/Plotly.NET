@@ -189,7 +189,7 @@ type LinearAxis() =
             ?Calendar: StyleParam.Calendar,
             ?BackgroundColor: Color,
             ?ShowBackground: bool,
-            ?AutoTickAngles: seq<float>
+            [<Optional; DefaultParameterValue(null)>] ?AutoTickAngles: seq<float>
         ) =
         LinearAxis()
         |> LinearAxis.style (
@@ -447,7 +447,7 @@ type LinearAxis() =
             ?RangeSlider: RangeSlider,
             ?RangeSelector: RangeSelector,
             ?Calendar: StyleParam.Calendar,
-            ?AutoTickAngles: seq<float>
+            [<Optional; DefaultParameterValue(null)>] ?AutoTickAngles: seq<float>
         ) =
         LinearAxis()
         |> LinearAxis.style (
@@ -1011,7 +1011,7 @@ type LinearAxis() =
             ?StartLineWidth: int,
             ?BackgroundColor: Color,
             ?ShowBackground: bool,
-            ?AutoTickAngles: seq<float>
+            [<Optional; DefaultParameterValue(null)>] ?AutoTickAngles: seq<float>
         ) =
         (fun (axis: LinearAxis) ->
 
