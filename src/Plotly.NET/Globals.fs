@@ -7,7 +7,7 @@ open Giraffe.ViewEngine
 
 /// The plotly js version loaded from cdn in rendered html docs
 [<Literal>]
-let PLOTLYJS_VERSION = "2.28.0"
+let PLOTLYJS_VERSION = "2.29.1"
 
 [<Literal>]
 let SCRIPT_TEMPLATE =
