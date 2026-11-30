@@ -242,8 +242,7 @@ public class PlotlyJS228Tests
                         Target: default,
                         TargetEncoded: EncodedTypedArray.ofInt32Array(new[] { 1, 2 }, shape: default),
                         Value: default,
-                        ValueEncoded: Y(),
-                        HoverColor: default
+                        ValueEncoded: Y()
                     ),
                     ValueSuffix: " units", UseDefaults: false),
                 """var data = [{"type":"sankey","node":{"align":"right","label":["A","B","C"],"x":{"bdata":"AAAAAAAAAD8AAIA/","dtype":"f4"},"y":{"bdata":"AACAPgAAAD8AAEA/","dtype":"f4"}},"link":{"source":{"bdata":"AAAAAAEAAAA=","dtype":"i4"},"target":{"bdata":"AQAAAAIAAAA=","dtype":"i4"},"value":{"bdata":"AADAPwAAkEA=","dtype":"f4"}},"valuesuffix":" units"}];""",

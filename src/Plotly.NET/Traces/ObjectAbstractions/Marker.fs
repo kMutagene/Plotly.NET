@@ -84,7 +84,7 @@ type Marker() =
             ?MultiSymbol3D: seq<StyleParam.MarkerSymbol3D>,
             ?OutlierColor: Color,
             ?OutlierWidth: int,
-            ?BarCornerRadius: StyleParam.BarCornerRadius
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         Marker()
         |> Marker.style (
@@ -199,7 +199,7 @@ type Marker() =
             ?MultiSymbol3D: seq<StyleParam.MarkerSymbol3D>,
             ?OutlierColor: Color,
             ?OutlierWidth: int,
-            ?BarCornerRadius: StyleParam.BarCornerRadius
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         (fun (marker: Marker) ->
             let cornerRadius =

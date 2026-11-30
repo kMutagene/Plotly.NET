@@ -117,7 +117,7 @@ type RadialAxis() =
             ?Layer: StyleParam.Layer,
             ?TickLabelStep: int,
             ?Calendar: StyleParam.Calendar,
-            ?AutoTickAngles: seq<float>
+            [<Optional; DefaultParameterValue(null)>] ?AutoTickAngles: seq<float>
         ) =
         RadialAxis()
         |> RadialAxis.style (
@@ -283,7 +283,7 @@ type RadialAxis() =
             ?Layer: StyleParam.Layer,
             ?TickLabelStep: int,
             ?Calendar: StyleParam.Calendar,
-            ?AutoTickAngles: seq<float>
+            [<Optional; DefaultParameterValue(null)>] ?AutoTickAngles: seq<float>
         ) =
         fun (radialAxis: RadialAxis) ->
             radialAxis

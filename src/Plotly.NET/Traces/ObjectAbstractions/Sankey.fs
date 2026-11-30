@@ -140,7 +140,7 @@ type SankeyLinkColorscale() =
 type SankeyLinks() =
     inherit DynamicObj()
 
-    /// <param name="HoverColor">Sets the hover color for all links, or an array of colors in link order.</param>
+    /// <summary>Creates Sankey links. The optional hover color applies to all links, or can be an array of colors in link order.</summary>
     static member init
         (
             ?ArrowLen: int,
@@ -161,7 +161,7 @@ type SankeyLinks() =
             ?TargetEncoded: EncodedTypedArray,
             ?Value: seq<#IConvertible>,
             ?ValueEncoded: EncodedTypedArray,
-            ?HoverColor: Color
+            [<Optional; DefaultParameterValue(null)>] ?HoverColor: Color
         ) =
 
         SankeyLinks()
@@ -187,7 +187,7 @@ type SankeyLinks() =
             ?HoverColor = HoverColor
         )
 
-    /// <param name="HoverColor">Sets the hover color for all links, or an array of colors in link order.</param>
+    /// <summary>Styles Sankey links. The optional hover color applies to all links, or can be an array of colors in link order.</summary>
     static member style
         (
             ?ArrowLen: int,
@@ -208,7 +208,7 @@ type SankeyLinks() =
             ?TargetEncoded: EncodedTypedArray,
             ?Value: seq<#IConvertible>,
             ?ValueEncoded: EncodedTypedArray,
-            ?HoverColor: Color
+            [<Optional; DefaultParameterValue(null)>] ?HoverColor: Color
         ) =
         fun (sankeyLinks: SankeyLinks) ->
 

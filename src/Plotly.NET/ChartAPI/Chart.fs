@@ -252,7 +252,7 @@ type Chart =
             ?MultiSymbol3D: seq<StyleParam.MarkerSymbol3D>,
             ?OutlierColor: Color,
             ?OutlierWidth: int,
-            ?BarCornerRadius: StyleParam.BarCornerRadius
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         fun (ch: GenericChart) ->
             ch
@@ -975,7 +975,7 @@ type Chart =
             ?Images: seq<LayoutImage>,
             ?Sliders: seq<Slider>,
             ?UpdateMenus: seq<UpdateMenu>,
-            ?BarCornerRadius: StyleParam.BarCornerRadius
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         (fun (ch: GenericChart) ->
 
@@ -1221,7 +1221,7 @@ type Chart =
             ?BackgroundColor: Color,
             ?ShowBackground: bool,
             ?Id: StyleParam.SubPlotId,
-            ?AutoTickAngles: seq<float>
+            [<Optional; DefaultParameterValue(null)>] ?AutoTickAngles: seq<float>
         ) =
         let range =
             MinMax |> Option.map StyleParam.Range.ofMinMax
@@ -1366,7 +1366,7 @@ type Chart =
             ?BackgroundColor: Color,
             ?ShowBackground: bool,
             ?Id: StyleParam.SubPlotId,
-            ?AutoTickAngles: seq<float>
+            [<Optional; DefaultParameterValue(null)>] ?AutoTickAngles: seq<float>
         ) =
         let range =
             MinMax |> Option.map StyleParam.Range.ofMinMax
