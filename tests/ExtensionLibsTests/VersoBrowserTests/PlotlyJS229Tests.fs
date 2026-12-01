@@ -18,7 +18,7 @@ let private render session chart =
                 return Plotly.version;
             }""",
             [| box (GenericChart.toFigureJson chart) |])
-        Expect.equal version "2.29.1" "The regression must run against the exact core bundle."
+        Expect.equal version "2.30.1" "The regression must run against the exact core bundle."
     }
 
 [<Tests>]
@@ -26,7 +26,12 @@ let tests =
     testList "Plotly.js 2.29.1 bundled regressions" [
         testCaseAsync "category axis renders boundary grid with array ticks (#6885)" (
             run "2.29.1-category-grid" rejectNetwork false (fun session -> task {
-                do! render session (categoryBoundaries ())
+                // Keep the final half-category boundary in view. The 2.30.0 fix
+                // moves grid lines to boundaries, which otherwise clips that line.
+                let chart =
+                    categoryBoundaries ()
+                    |> Chart.withXAxisStyle(MinMax = (-0.45, 4.6))
+                do! render session chart
                 let! labels = session.Page.EvaluateFunctionAsync<string[]>(
                     "() => Array.from(document.querySelectorAll('#regression .xtick text'), node => node.textContent)")
                 let! grid = session.Page.EvaluateFunctionAsync<int>("() => document.querySelectorAll('#regression .xgrid').length")
