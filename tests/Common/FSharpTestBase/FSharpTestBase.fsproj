@@ -19,6 +19,7 @@
     <Compile Include="TestCharts\FeatureAdditions\Accessible_Contours.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.28.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.29.fs" />
+    <Compile Include="TestCharts\UpstreamFeatures\2.30.LegendIndentation.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.30.FillGradient.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.27.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.26.fs" />
