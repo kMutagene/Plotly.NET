@@ -15,7 +15,7 @@ As a consequence, the html dsl dependency switches back from `Giraffe.ViewEngine
 Plotly.js 2.29.1 parity (unreleased):
 
 - Bundle plotly.js 2.29.1, including the runtime fixes from 2.29.0 and 2.29.1. Load the separate `pt-BR` locale asset to use its corrected number separators.
-- Add typed pixel/percent rounding for bars and histograms.
+- Add typed pixel/percent rounding for bars and histograms, and ordered automatic tick-angle candidates for Cartesian and polar radial axes.
 
 - [#459](https://github.com/plotly/Plotly.NET/issues/459): **Breaking:** Rename nine `ColorKeyword` cases. The old names have been removed; replace usages and pattern matches using the mapping below. RGB values are unchanged, including `LightSlateGray` and `LightSlateGrey`, which both map to `(119, 136, 153)`.
 

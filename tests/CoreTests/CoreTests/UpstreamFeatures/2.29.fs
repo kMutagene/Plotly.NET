@@ -15,6 +15,12 @@ let private section name chart =
 
 let private marker chart = (section "data" chart).[0].["marker"]
 
+let private expectAngles (axis: JToken) =
+    let actual = axis.["autotickangles"]
+    Expect.equal actual.Type JTokenType.Array "Candidates are an array"
+    Expect.isTrue (actual |> Seq.forall (fun value -> value.Type = JTokenType.Float || value.Type = JTokenType.Integer)) "Candidates are numeric"
+    Expect.sequenceEqual (actual.Values<float>()) angles "Preserve candidate order and fractions"
+
 [<Tests>]
 let tests =
     testList "UpstreamFeatures.PlotlyJS_2_29" [
@@ -59,4 +65,17 @@ let tests =
             Expect.isNull ((section "layout" chart).["barcornerradius"]) "No default is emitted"
             let m = marker chart
             if not (isNull m) then Expect.isNull (m.["cornerradius"]) "No marker radius is emitted")
+        testCase "Cartesian candidates survive categorical, axis style, and chart helper paths" (fun () ->
+            for createChart in [ cartesianAngles; cartesianAnglesStyles ] do
+                let layout = section "layout" (createChart ())
+                expectAngles layout.["xaxis"]
+                expectAngles layout.["yaxis"])
+        testCase "polar candidates target radial axis, not angular axis" (fun () ->
+            let polar = (section "layout" (polarAngles ())).["polar"]
+            expectAngles polar.["radialaxis"]
+            Expect.isNull (polar.["angularaxis"].["autotickangles"]) "The angular axis does not emit candidates"
+            expectAngles ((section "layout" (polarAnglesStyle ())).["polar"].["radialaxis"]))
+        testCase "axis candidates are omitted when not provided" (fun () ->
+            let chart = column () |> Chart.withXAxisStyle(TitleText = "Category")
+            Expect.isNull ((section "layout" chart).["xaxis"].["autotickangles"]) "Let Plotly choose the defaults")
     ]

@@ -118,6 +118,7 @@ namespace Plotly.NET.CSharp
         /// <param name="BackgroundColor">Sets the background color of this axis' wall. (Only has an effect on 3D scenes)</param>
         /// <param name="ShowBackground">Sets whether or not this axis' wall has a background color. (Only has an effect on 3D scenes)</param>
         /// <param name="Id">The target axis id on which the styles should be applied. Default is 1.</param>
+        /// <param name="AutoTickAngles">Sets the ordered candidate angles (in degrees) for automatic tick label rotation. Only supported on Cartesian axes, not scene axes.</param>
         public static GenericChart WithXAxisStyle<MinType, MaxType, CategoryArrayType>(
             this GenericChart gChart,
             Optional<string> TitleText = default,
@@ -149,7 +150,8 @@ namespace Plotly.NET.CSharp
             Optional<RangeSelector> RangeSelector = default,
             Optional<Color> BackgroundColor = default,
             Optional<bool> ShowBackground = default,
-            Optional<StyleParam.SubPlotId> Id = default
+            Optional<StyleParam.SubPlotId> Id = default,
+            IEnumerable<double>? AutoTickAngles = null
         )
             where MinType : IConvertible
             where MaxType : IConvertible
@@ -185,7 +187,8 @@ namespace Plotly.NET.CSharp
                     RangeSelector: RangeSelector.ToOption(),
                     BackgroundColor: BackgroundColor.ToOption(),
                     ShowBackground: ShowBackground.ToOption(),
-                    Id: Id.ToOption()
+                    Id: Id.ToOption(),
+                    AutoTickAngles: AutoTickAngles == null ? null : FSharpOption<IEnumerable<double>>.Some(AutoTickAngles)
 
                 ).Invoke(gChart);
 
@@ -227,6 +230,7 @@ namespace Plotly.NET.CSharp
         /// <param name="BackgroundColor">Sets the background color of this axis' wall. (Only has an effect on 3D scenes)</param>
         /// <param name="ShowBackground">Sets whether or not this axis' wall has a background color. (Only has an effect on 3D scenes)</param>
         /// <param name="Id">The target axis id on which the styles should be applied. Default is 1.</param>
+        /// <param name="AutoTickAngles">Sets the ordered candidate angles (in degrees) for automatic tick label rotation. Only supported on Cartesian axes, not scene axes.</param>
         public static GenericChart WithYAxisStyle<MinType, MaxType, CategoryArrayType>(
             this GenericChart gChart,
             Optional<string> TitleText = default,
@@ -260,7 +264,8 @@ namespace Plotly.NET.CSharp
             Optional<RangeSelector> RangeSelector = default,
             Optional<Color> BackgroundColor = default,
             Optional<bool> ShowBackground = default,
-            Optional<StyleParam.SubPlotId> Id = default
+            Optional<StyleParam.SubPlotId> Id = default,
+            IEnumerable<double>? AutoTickAngles = null
         )
             where MinType : IConvertible
             where MaxType : IConvertible
@@ -298,7 +303,8 @@ namespace Plotly.NET.CSharp
                     RangeSelector: RangeSelector.ToOption(),
                     BackgroundColor: BackgroundColor.ToOption(),
                     ShowBackground: ShowBackground.ToOption(),
-                    Id: Id.ToOption()
+                    Id: Id.ToOption(),
+                    AutoTickAngles: AutoTickAngles == null ? null : FSharpOption<IEnumerable<double>>.Some(AutoTickAngles)
 
                 ).Invoke(gChart);
 
