@@ -19,7 +19,7 @@ let private render session cell chart =
         do! insert session cell html
         do! waitForState session cell "ready"
         let! version = session.Page.EvaluateExpressionAsync<string>("window.Plotly.version")
-        Expect.equal version "2.29.1" "The regression must run against the exact core bundle."
+        Expect.equal version Globals.PLOTLYJS_VERSION "The regression must run against the exact core bundle."
         Expect.sequenceEqual (session.Requests.ToArray()) [ assetUrl ] "Only the locally served bundle is requested."
     }
 
@@ -29,7 +29,9 @@ let tests =
         testList "Plotly.js 2.29.1 bundled regressions" [
             testCaseAsync "category axis renders boundary grid with array ticks (#6885)" (
                 run "2.29.1-category-grid" servePlotly false (fun session -> task {
-                    do! render session "regression" (categoryBoundaries ())
+                    // Keep the outer boundary grid line in view after the 2.30.0 positioning fix.
+                    let chart = categoryBoundaries () |> Chart.withXAxisStyle(MinMax = (-0.45, 4.6))
+                    do! render session "regression" chart
                     let! labels = session.Page.EvaluateExpressionAsync<string[]>(
                         "Array.from(document.querySelectorAll('#regression .xtick text'), node => node.textContent)")
                     let! grid = session.Page.EvaluateExpressionAsync<int>("document.querySelectorAll('#regression .xgrid').length")

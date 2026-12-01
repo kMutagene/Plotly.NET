@@ -143,12 +143,12 @@ responsivePlot |> GenericChart.toChartHTML
 
 The Plotly.js core bundle does not register `pt-BR`. In a page you host, load the separate locale
 script **after** Plotly.js and **before** any charts using that locale are rendered. With the
-2.29.1 locale, the formatted number `1,234.5` becomes `1.234,5`.
+2.30.1 locale, the formatted number `1,234.5` becomes `1.234,5`.
 
 [lang=html]
 ```
-<script src="https://cdn.plot.ly/plotly-2.29.1.min.js"></script>
-<script src="https://cdn.plot.ly/plotly-locale-pt-br-2.29.1.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.30.1.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-locale-pt-br-2.30.1.js"></script>
 ```
 
 When embedding chart markup in such a page, use `PlotlyJSReference.NoReference` so the markup
