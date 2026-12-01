@@ -13,6 +13,7 @@
     <Compile Include="FillGradientTests.fs" />
     <Compile Include="LegendIndentationTests.fs" />
     <Compile Include="CategoryBoundaryTests.fs" />
+    <Compile Include="MissingHeatmapDataTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
   <ItemGroup>
