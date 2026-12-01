@@ -1188,6 +1188,7 @@ type Chart =
     /// <param name="BackgroundColor">Sets the background color of this axis' wall. (Only has an effect on 3D scenes)</param>
     /// <param name="ShowBackground">Sets whether or not this axis' wall has a background color. (Only has an effect on 3D scenes)</param>
     /// <param name="Id">The target axis id on which the styles should be applied. Default is 1.</param>
+    /// <param name="AutoTickAngles">Sets the ordered candidate angles (in degrees) for automatic tick label rotation. Only supported on Cartesian axes, not scene axes.</param>
     static member withXAxisStyle
         (
             ?TitleText: string,
@@ -1219,7 +1220,8 @@ type Chart =
             ?RangeSelector: RangeSelector,
             ?BackgroundColor: Color,
             ?ShowBackground: bool,
-            ?Id: StyleParam.SubPlotId
+            ?Id: StyleParam.SubPlotId,
+            [<Optional; DefaultParameterValue(null)>] ?AutoTickAngles: seq<float>
         ) =
         let range =
             MinMax |> Option.map StyleParam.Range.ofMinMax
@@ -1232,8 +1234,14 @@ type Chart =
             |> Option.defaultValue (Plotly.NET.Title())
             |> Plotly.NET.Title.style (?Text = TitleText, ?Font = TitleFont, ?Standoff = TitleStandoff)
 
+        let autoTickAngles =
+            match Id with
+            | Some (StyleParam.SubPlotId.Scene _) -> None
+            | _ -> AutoTickAngles
+
         let xaxis =
             LinearAxis.init (
+                ?AutoTickAngles = autoTickAngles,
                 Title = title,
                 ?Range = range,
                 ?Domain = domain,
@@ -1323,6 +1331,7 @@ type Chart =
     /// <param name="BackgroundColor">Sets the background color of this axis' wall. (Only has an effect on 3D scenes)</param>
     /// <param name="ShowBackground">Sets whether or not this axis' wall has a background color. (Only has an effect on 3D scenes)</param>
     /// <param name="Id">The target axis id on which the styles should be applied. Default is 1.</param>
+    /// <param name="AutoTickAngles">Sets the ordered candidate angles (in degrees) for automatic tick label rotation. Only supported on Cartesian axes, not scene axes.</param>
     static member withYAxisStyle
         (
             ?TitleText: string,
@@ -1356,7 +1365,8 @@ type Chart =
             ?RangeSelector: RangeSelector,
             ?BackgroundColor: Color,
             ?ShowBackground: bool,
-            ?Id: StyleParam.SubPlotId
+            ?Id: StyleParam.SubPlotId,
+            [<Optional; DefaultParameterValue(null)>] ?AutoTickAngles: seq<float>
         ) =
         let range =
             MinMax |> Option.map StyleParam.Range.ofMinMax
@@ -1369,8 +1379,14 @@ type Chart =
             |> Option.defaultValue (Plotly.NET.Title())
             |> Plotly.NET.Title.style (?Text = TitleText, ?Font = TitleFont, ?Standoff = TitleStandoff)
 
+        let autoTickAngles =
+            match Id with
+            | Some (StyleParam.SubPlotId.Scene _) -> None
+            | _ -> AutoTickAngles
+
         let yaxis =
             LinearAxis.init (
+                ?AutoTickAngles = autoTickAngles,
                 Title = title,
                 ?Range = range,
                 ?Domain = domain,

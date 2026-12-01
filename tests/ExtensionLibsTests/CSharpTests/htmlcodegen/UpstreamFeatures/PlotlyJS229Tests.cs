@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
@@ -6,6 +7,7 @@ using System.Text.RegularExpressions;
 using Microsoft.FSharp.Core;
 using Plotly.NET;
 using Plotly.NET.CSharp;
+using Plotly.NET.LayoutObjects;
 using Plotly.NET.TraceObjects;
 using Xunit;
 using Chart = Plotly.NET.CSharp.Chart;
@@ -21,8 +23,15 @@ public class PlotlyJS229Tests
     [Theory]
     [InlineData(typeof(Plotly.NET.Chart), "withLayoutStyle", 74, "BarCornerRadius")]
     [InlineData(typeof(Plotly.NET.Chart), "withMarkerStyle", 34, "BarCornerRadius")]
+    [InlineData(typeof(Plotly.NET.Chart), "withXAxisStyle", 30, "AutoTickAngles")]
+    [InlineData(typeof(Plotly.NET.Chart), "withYAxisStyle", 32, "AutoTickAngles")]
     [InlineData(typeof(Plotly.NET.Layout), "init", 74, "BarCornerRadius")]
     [InlineData(typeof(Plotly.NET.Layout), "style", 74, "BarCornerRadius")]
+    [InlineData(typeof(LinearAxis), "init", 87, "AutoTickAngles")]
+    [InlineData(typeof(LinearAxis), "initCategorical", 79, "AutoTickAngles")]
+    [InlineData(typeof(LinearAxis), "style", 104, "AutoTickAngles")]
+    [InlineData(typeof(RadialAxis), "init", 51, "AutoTickAngles")]
+    [InlineData(typeof(RadialAxis), "style", 51, "AutoTickAngles")]
     [InlineData(typeof(Marker), "init", 34, "BarCornerRadius")]
     [InlineData(typeof(Marker), "style", 34, "BarCornerRadius")]
     [InlineData(typeof(TraceStyle), "Marker", 34, "BarCornerRadius")]
@@ -77,5 +86,22 @@ public class PlotlyJS229Tests
             Marker: marker, UseDefaults: false);
         using var data = RenderSection(chart, "data");
         Assert.Equal("12.5%", data.RootElement[0].GetProperty("marker").GetProperty("cornerradius").GetString());
+    }
+
+    [Fact]
+    public void CartesianWrappersAcceptEnumerableFractionalAnglesInOrder()
+    {
+        double[] expected = { 30.5, 0, -45.25 };
+        IEnumerable<double> candidates = expected.Select(v => v);
+        var chart = Chart.Column<int, string, string>(new[] { 2, 3 }, Keys: new[] { "A", "B" }, UseDefaults: false)
+            .WithXAxisStyle<int, int, string>(AxisType: StyleParam.AxisType.Category, AutoTickAngles: candidates)
+            .WithYAxisStyle<int, int, int>(AutoTickAngles: candidates);
+
+        using var layout = RenderSection(chart, "layout");
+        foreach (var axis in new[] { "xaxis", "yaxis" })
+        {
+            var actual = layout.RootElement.GetProperty(axis).GetProperty("autotickangles");
+            Assert.Equal(expected, actual.EnumerateArray().Select(a => a.GetDouble()));
+        }
     }
 }
