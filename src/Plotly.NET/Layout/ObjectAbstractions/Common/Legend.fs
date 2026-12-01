@@ -9,6 +9,11 @@ open System.Runtime.InteropServices
 type Legend() =
     inherit DynamicObj()
 
+    /// <summary>Sets the indentation of legend entries without changing other legend styles.</summary>
+    /// <param name="indentation">Indentation in pixels. Plotly.js defaults to 0 and accepts values down to -15.</param>
+    static member setIndentation(indentation: float) =
+        fun (legend: Legend) -> legend |> DynObj.withProperty "indentation" indentation
+
     /// <summary>
     /// Returns a new Legend object with the given styles
     /// </summary>
