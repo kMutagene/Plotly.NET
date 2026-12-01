@@ -12,6 +12,7 @@
     <Compile Include="PlotlyJS229Tests.fs" />
     <Compile Include="FillGradientTests.fs" />
     <Compile Include="LegendIndentationTests.fs" />
+    <Compile Include="CategoryBoundaryTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
   <ItemGroup>
