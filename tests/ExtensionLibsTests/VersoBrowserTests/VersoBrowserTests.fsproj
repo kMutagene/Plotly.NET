@@ -10,6 +10,7 @@
     <Compile Include="BrowserHarness.fs" />
     <Compile Include="RenderingTests.fs" />
     <Compile Include="PlotlyJS229Tests.fs" />
+    <Compile Include="FillGradientTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
   <ItemGroup>

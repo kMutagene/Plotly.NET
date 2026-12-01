@@ -24,6 +24,15 @@ namespace Plotly.NET.CSharp
         public static Trace [] GetTraces(this GenericChart gChart) => GenericChart.getTraces(gChart).ToArray();
 
         /// <summary>
+        /// Replaces the fill gradient on the chart's Cartesian SVG scatter traces.
+        /// Does not change fill mode, fill color, or other trace types (including WebGL scatter).
+        /// </summary>
+        /// <param name="gChart">The chart to style.</param>
+        /// <param name="fillGradient">The gradient to apply to each eligible trace.</param>
+        public static GenericChart WithFillGradient(this GenericChart gChart, FillGradient fillGradient) =>
+            Plotly.NET.Chart.withFillGradient(fillGradient).Invoke(gChart);
+
+        /// <summary>
         /// Saves the given Chart as html file at the given path (.html file extension is added if not present).
         /// Optionally opens the generated file in the browser.
         /// </summary>
