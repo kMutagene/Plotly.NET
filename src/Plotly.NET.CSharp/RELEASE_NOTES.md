@@ -1,6 +1,7 @@
 ### 0.14.0 - October 29 2026
 
 - Plotly.js 2.30.1 parity (unreleased): use `.WithFillGradient` for Cartesian SVG scatter fills.
+- Set entry indentation on a selected legend with `.WithLegendIndentation`.
 
 - Plotly.js 2.29.1 parity (unreleased): set `AutoTickAngles` in Cartesian axis style helpers and `LinkHoverColor` in the Sankey label/link convenience. Use the existing marker argument on bar and column constructors for typed corner rounding.
 - Add direct encoded-array overloads for `Scatter`, `Bar`, `StackedBar`, `Column`, `StackedColumn`, `Heatmap`, `Histogram2D`, and `Scatter3D`, reusing `Plotly.NET.EncodedTypedArray`.

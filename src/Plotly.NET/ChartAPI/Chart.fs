@@ -2586,6 +2586,17 @@ type Chart =
         fun (ch: GenericChart) ->
             ch |> Chart.setLegend (legend, id, Combine = true)
 
+    /// <summary>Sets the entry indentation on the selected legend, preserving its other styles.</summary>
+    /// <param name="indentation">Indentation in pixels (minimum -15).</param>
+    /// <param name="Id">The target legend ID. Defaults to 1.</param>
+    static member withLegendIndentation
+        (
+            indentation: float,
+            [<Optional; DefaultParameterValue(null)>] ?Id: int
+        ) =
+        let legend = Legend() |> Legend.setIndentation indentation
+        Chart.withLegend(legend, ?Id = Id)
+
     /// <summary>
     /// Sets the given Legend styles on the input chart's Legend, optionally passing a target Legend id.
     ///
