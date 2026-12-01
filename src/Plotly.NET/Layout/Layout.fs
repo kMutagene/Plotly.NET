@@ -87,6 +87,7 @@ type Layout() =
     /// <param name="Images">A collection containing all Images of this layout. </param>
     /// <param name="Sliders">A collection containing all Sliders of this layout. </param>
     /// <param name="UpdateMenus">A collection containing all UpdateMenus of this layout. </param>
+    /// <param name="BarCornerRadius">Sets bar and histogram corner rounding in pixels or as a percentage of bar width.</param>
     static member init
         (
             ?Title: Title,
@@ -162,7 +163,8 @@ type Layout() =
             ?Selections: seq<Selection>,
             ?Images: seq<LayoutImage>,
             ?Sliders: seq<Slider>,
-            ?UpdateMenus: seq<UpdateMenu>
+            ?UpdateMenus: seq<UpdateMenu>,
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         Layout()
         |> Layout.style (
@@ -208,6 +210,7 @@ type Layout() =
             ?ScatterGap = ScatterGap,
             ?ScatterMode = ScatterMode,
             ?BarGap = BarGap,
+            ?BarCornerRadius = BarCornerRadius,
             ?BarGroupGap = BarGroupGap,
             ?BarMode = BarMode,
             ?BarNorm = BarNorm,
@@ -319,6 +322,7 @@ type Layout() =
     /// <param name="Images">A collection containing all Images of this layout. </param>
     /// <param name="Sliders">A collection containing all Sliders of this layout. </param>
     /// <param name="UpdateMenus">A collection containing all UpdateMenus of this layout. </param>
+    /// <param name="BarCornerRadius">Sets bar and histogram corner rounding in pixels or as a percentage of bar width.</param>
     static member style
         (
             ?Title: Title,
@@ -394,7 +398,8 @@ type Layout() =
             ?Selections: seq<Selection>,
             ?Images: seq<LayoutImage>,
             ?Sliders: seq<Slider>,
-            ?UpdateMenus: seq<UpdateMenu>
+            ?UpdateMenus: seq<UpdateMenu>,
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         (fun (layout: Layout) ->
             layout
@@ -440,6 +445,7 @@ type Layout() =
             |> DynObj.withOptionalProperty   "scattergap"             ScatterGap             
             |> DynObj.withOptionalPropertyBy "scattermode"            ScatterMode            StyleParam.ScatterMode.convert
             |> DynObj.withOptionalProperty   "bargap"                 BarGap                 
+            |> DynObj.withOptionalPropertyBy "barcornerradius"        BarCornerRadius       StyleParam.BarCornerRadius.convert
             |> DynObj.withOptionalProperty   "bargroupgap"            BarGroupGap            
             |> DynObj.withOptionalPropertyBy "barmode"                BarMode                StyleParam.BarMode.convert
             |> DynObj.withOptionalPropertyBy "barnorm"                BarNorm                StyleParam.BarNorm.convert

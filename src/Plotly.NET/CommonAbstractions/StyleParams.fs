@@ -340,6 +340,17 @@ module StyleParam =
     // #B#
     //--------------------------
 
+    /// The radius of a bar or histogram corner, measured in pixels or as a percentage of bar width.
+    [<RequireQualifiedAccess>]
+    type BarCornerRadius =
+        | Pixels of int
+        | Percent of float
+
+        static member convert =
+            function
+            | BarCornerRadius.Pixels pixels -> box pixels
+            | BarCornerRadius.Percent percent -> box (percent.ToString(Globalization.CultureInfo.InvariantCulture) + "%")
+
     [<RequireQualifiedAccess>]
     type BackOff =
         | Auto

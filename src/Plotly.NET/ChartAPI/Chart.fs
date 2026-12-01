@@ -215,6 +215,7 @@ type Chart =
     /// <param name="MultiSymbol3D">Sets the individual marker symbols for 3d traces.</param>
     /// <param name="OutlierColor">Sets the color of the outlier sample points.</param>
     /// <param name="OutlierWidth">Sets the width of the outlier sample points.</param>
+    /// <param name="BarCornerRadius">Sets bar and histogram corner rounding in pixels or as a percentage of bar width. If both are supplied, overrides <c>CornerRadius</c>. Use the integer <c>CornerRadius</c> for treemaps.</param>
     static member withMarkerStyle
         (
             ?Angle: float,
@@ -250,7 +251,8 @@ type Chart =
             ?Symbol3D: StyleParam.MarkerSymbol3D,
             ?MultiSymbol3D: seq<StyleParam.MarkerSymbol3D>,
             ?OutlierColor: Color,
-            ?OutlierWidth: int
+            ?OutlierWidth: int,
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         fun (ch: GenericChart) ->
             ch
@@ -269,6 +271,7 @@ type Chart =
                     ?ColorBar = ColorBar,
                     ?Colorscale = Colorscale,
                     ?CornerRadius = CornerRadius,
+                    ?BarCornerRadius = BarCornerRadius,
                     ?Gradient = Gradient,
                     ?Outline = Outline,
                     ?Size = Size,
@@ -895,6 +898,7 @@ type Chart =
     /// <param name="Images">A collection containing all Images of this layout. </param>
     /// <param name="Sliders">A collection containing all Sliders of this layout. </param>
     /// <param name="UpdateMenus">A collection containing all UpdateMenus of this layout. </param>
+    /// <param name="BarCornerRadius">Sets bar and histogram corner rounding in pixels or as a percentage of bar width.</param>
     static member withLayoutStyle
         (
             ?Title: Title,
@@ -970,7 +974,8 @@ type Chart =
             ?Selections: seq<Selection>,
             ?Images: seq<LayoutImage>,
             ?Sliders: seq<Slider>,
-            ?UpdateMenus: seq<UpdateMenu>
+            ?UpdateMenus: seq<UpdateMenu>,
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         (fun (ch: GenericChart) ->
 
@@ -1018,6 +1023,7 @@ type Chart =
                     ?ScatterGap = ScatterGap,
                     ?ScatterMode = ScatterMode,
                     ?BarGap = BarGap,
+                    ?BarCornerRadius = BarCornerRadius,
                     ?BarGroupGap = BarGroupGap,
                     ?BarMode = BarMode,
                     ?BarNorm = BarNorm,

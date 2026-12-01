@@ -47,6 +47,7 @@ type Marker() =
     /// <param name="MultiSymbol3D">Sets the individual marker symbols for 3d traces.</param>
     /// <param name="OutlierColor">Sets the color of the outlier sample points.</param>
     /// <param name="OutlierWidth">Sets the width of the outlier sample points.</param>
+    /// <param name="BarCornerRadius">Sets bar and histogram corner rounding in pixels or as a percentage of bar width. If both are supplied, overrides <c>CornerRadius</c>. Use the integer <c>CornerRadius</c> for treemaps.</param>
     static member init
         (
             ?Angle: float,
@@ -82,7 +83,8 @@ type Marker() =
             ?Symbol3D: StyleParam.MarkerSymbol3D,
             ?MultiSymbol3D: seq<StyleParam.MarkerSymbol3D>,
             ?OutlierColor: Color,
-            ?OutlierWidth: int
+            ?OutlierWidth: int,
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         Marker()
         |> Marker.style (
@@ -99,6 +101,7 @@ type Marker() =
             ?ColorBar = ColorBar,
             ?Colorscale = Colorscale,
             ?CornerRadius = CornerRadius,
+            ?BarCornerRadius = BarCornerRadius,
             ?Gradient = Gradient,
             ?Outline = Outline,
             ?Size = Size,
@@ -159,6 +162,7 @@ type Marker() =
     /// <param name="MultiSymbol3D">Sets the individual marker symbols for 3d traces.</param>
     /// <param name="OutlierColor">Sets the color of the outlier sample points.</param>
     /// <param name="OutlierWidth">Sets the width of the outlier sample points.</param>
+    /// <param name="BarCornerRadius">Sets bar and histogram corner rounding in pixels or as a percentage of bar width. If both are supplied, overrides <c>CornerRadius</c>. Use the integer <c>CornerRadius</c> for treemaps.</param>
     static member style
         (
             ?Angle: float,
@@ -194,9 +198,14 @@ type Marker() =
             ?Symbol3D: StyleParam.MarkerSymbol3D,
             ?MultiSymbol3D: seq<StyleParam.MarkerSymbol3D>,
             ?OutlierColor: Color,
-            ?OutlierWidth: int
+            ?OutlierWidth: int,
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         (fun (marker: Marker) ->
+            let cornerRadius =
+                match BarCornerRadius with
+                | Some radius -> Some (StyleParam.BarCornerRadius.convert radius)
+                | None -> Option.map box CornerRadius
 
             marker
             |> DynObj.withOptionalProperty "angle" Angle 
@@ -211,7 +220,7 @@ type Marker() =
             |> DynObj.withOptionalPropertyBy "coloraxis" ColorAxis StyleParam.SubPlotId.convert
             |> DynObj.withOptionalProperty "colorbar" ColorBar
             |> DynObj.withOptionalPropertyBy "colorscale" Colorscale StyleParam.Colorscale.convert
-            |> DynObj.withOptionalProperty "cornerradius" CornerRadius  
+            |> DynObj.withOptionalProperty "cornerradius" cornerRadius
             |> DynObj.withOptionalProperty "gradient" Gradient
             |> DynObj.withOptionalProperty "line" Outline
             |> DynObj.withOptionalSingleOrMultiProperty "size" (Size, MultiSize)
