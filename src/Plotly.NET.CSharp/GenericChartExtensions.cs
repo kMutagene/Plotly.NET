@@ -413,6 +413,13 @@ namespace Plotly.NET.CSharp
                     Id: Id.ToOption()
                 ).Invoke(gChart);
 
+        /// <summary>Sets entry indentation on the selected legend, preserving its other styles.</summary>
+        /// <param name="gChart">The chart to style.</param>
+        /// <param name="indentation">Indentation in pixels (minimum -15).</param>
+        /// <param name="Id">The target legend ID. Defaults to 1.</param>
+        public static GenericChart WithLegendIndentation(this GenericChart gChart, double indentation, Optional<int> Id = default) =>
+            Plotly.NET.Chart.withLegendIndentation(indentation, Id.ToOption()).Invoke(gChart);
+
         /// <summary>
         /// Sets the given Legend styles on the input chart's Legend, optionally passing a target Legend id.
         ///
