@@ -143,8 +143,7 @@ Starting with Plotly.NET 5.0.0, the multiple legends feature from plotl.js v2.22
 
 However, plotly.js has a [regression bug starting from 2.24.3](https://github.com/plotly/plotly.js/issues/7023), which causes multiple legends to not display correctly
 
-This means that the referenced plotly.js version has to be changed to <2.24.3 to use this feature. Note that features introduced in plotly.js/.NET after this version will not work on a chart using that reference.
-Future versions of plotly.js will hopefully fix this issue.
+This example uses plotly.js 2.23.0 to demonstrate the workaround. Its preview runs in a separate frame so that later examples can use the current plotly.js version. Features introduced after 2.23.0 will not work with the older reference.
 
 Similarily to how multiple axes are handled, multiple legends are added by providing an additional `Id` argument when using the `Chart.withLegend` function:
 
@@ -192,5 +191,42 @@ multi_legend_chart
 #endif // IPYNB
 
 (***hide***)
-multi_legend_chart |> GenericChart.toEmbeddedHTML
+multi_legend_chart
+|> GenericChart.toEmbeddedHTML
+|> System.Net.WebUtility.HtmlEncode
+|> sprintf """<iframe title="Multiple legends (Plotly.js 2.23.0)" sandbox="allow-scripts" style="display:block;width:100%%;height:620px;border:0" srcdoc="%s"></iframe>"""
 (***include-it-raw***)
+
+(**
+## Indenting legend entries
+
+`Chart.withLegendIndentation` sets indentation in pixels for the default
+legend or a numbered legend. It preserves other settings on that legend.
+Plotly.js accepts fractional values and values down to −15. If you omit the
+setting, Plotly.js uses 0. Explicitly passing 0 resets a previous indentation.
+*)
+
+let indentedLegends =
+    [ Chart.Point(x, y, Name = "Primary", ShowLegend = true, UseDefaults = false)
+      Chart.Point(y, x, Name = "Secondary", ShowLegend = true, UseDefaults = false)
+      |> Chart.withLegendAnchor 2 ]
+    |> Chart.combine
+    |> Chart.withLegendStyle(X = 0.05, Y = 1., BorderWidth = 1.)
+    |> Chart.withLegendStyle(Id = 2, X = 0.65, Y = 1., BorderWidth = 1.)
+    |> Chart.withLegendIndentation(12.5)
+    |> Chart.withLegendIndentation(-15., Id = 2)
+
+(*** condition: ipynb ***)
+#if IPYNB
+indentedLegends
+#endif // IPYNB
+
+(*** hide ***)
+indentedLegends |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(**
+Use `.WithLegendIndentation(12.5)` for the default legend or
+`.WithLegendIndentation(-15.0, Id: 2)` to style legend 2 from C#.
+At the layout-object level, compose `Legend.setIndentation` with `Legend.style`.
+*)
