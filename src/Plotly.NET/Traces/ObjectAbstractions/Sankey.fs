@@ -140,6 +140,7 @@ type SankeyLinkColorscale() =
 type SankeyLinks() =
     inherit DynamicObj()
 
+    /// <summary>Creates Sankey links. The optional hover color applies to all links, or can be an array of colors in link order.</summary>
     static member init
         (
             ?ArrowLen: int,
@@ -159,7 +160,8 @@ type SankeyLinks() =
             ?Target: seq<int>,
             ?TargetEncoded: EncodedTypedArray,
             ?Value: seq<#IConvertible>,
-            ?ValueEncoded: EncodedTypedArray
+            ?ValueEncoded: EncodedTypedArray,
+            [<Optional; DefaultParameterValue(null)>] ?HoverColor: Color
         ) =
 
         SankeyLinks()
@@ -181,9 +183,11 @@ type SankeyLinks() =
             ?Target = Target,
             ?TargetEncoded = TargetEncoded,
             ?Value = Value,
-            ?ValueEncoded = ValueEncoded
+            ?ValueEncoded = ValueEncoded,
+            ?HoverColor = HoverColor
         )
 
+    /// <summary>Styles Sankey links. The optional hover color applies to all links, or can be an array of colors in link order.</summary>
     static member style
         (
             ?ArrowLen: int,
@@ -203,7 +207,8 @@ type SankeyLinks() =
             ?Target: seq<int>,
             ?TargetEncoded: EncodedTypedArray,
             ?Value: seq<#IConvertible>,
-            ?ValueEncoded: EncodedTypedArray
+            ?ValueEncoded: EncodedTypedArray,
+            [<Optional; DefaultParameterValue(null)>] ?HoverColor: Color
         ) =
         fun (sankeyLinks: SankeyLinks) ->
 
@@ -225,4 +230,5 @@ type SankeyLinks() =
             |> DynObj.withOptionalProperty "target" TargetEncoded
             |> DynObj.withOptionalProperty "value" Value
             |> DynObj.withOptionalProperty "value" ValueEncoded
+            |> DynObj.withOptionalProperty "hovercolor" HoverColor
 

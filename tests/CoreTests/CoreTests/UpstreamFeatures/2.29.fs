@@ -14,6 +14,7 @@ let private section name chart =
     JToken.Parse(json.Groups[1].Value, JsonLoadSettings(DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error))
 
 let private marker chart = (section "data" chart).[0].["marker"]
+let private sankeyLink chart = (section "data" chart).[0].["link"]
 
 let private expectAngles (axis: JToken) =
     let actual = axis.["autotickangles"]
@@ -78,4 +79,14 @@ let tests =
         testCase "axis candidates are omitted when not provided" (fun () ->
             let chart = column () |> Chart.withXAxisStyle(TitleText = "Category")
             Expect.isNull ((section "layout" chart).["xaxis"].["autotickangles"]) "Let Plotly choose the defaults")
+        testCase "Sankey convenience emits per-link hover colors" (fun () ->
+            let link = sankeyLink (sankeyWithHoverColor ())
+            Expect.equal link.["hovercolor"].Type JTokenType.Array "Per-link colors stay an array"
+            Expect.sequenceEqual (link.["hovercolor"].Values<string>()) [ "rgba(255, 0, 0, 1.0)"; "rgba(0, 0, 255, 1.0)" ] "Preserve link order")
+        testCase "SankeyLinks.style changes a nested hover color to a scalar" (fun () ->
+            let link = sankeyLink (sankeyWithLinkObject ())
+            Expect.equal link.["hovercolor"].Type JTokenType.String "An override can be a scalar"
+            Expect.equal (string link.["hovercolor"]) "rgba(255, 215, 0, 1.0)" "Scalar hover color survives the object overload")
+        testCase "Sankey omission retains Plotly's default hover behavior" (fun () ->
+            Expect.isNull ((sankeyLink (sankeyWithoutHoverColor ())).["hovercolor"]) "Do not synthesize a hover color")
     ]

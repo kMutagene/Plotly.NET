@@ -25,6 +25,7 @@ public class PlotlyJS229Tests
     [InlineData(typeof(Plotly.NET.Chart), "withMarkerStyle", 34, "BarCornerRadius")]
     [InlineData(typeof(Plotly.NET.Chart), "withXAxisStyle", 30, "AutoTickAngles")]
     [InlineData(typeof(Plotly.NET.Chart), "withYAxisStyle", 32, "AutoTickAngles")]
+    [InlineData(typeof(Plotly.NET.ChartDomain_Relations.Chart), "Sankey", 22, "LinkHoverColor")]
     [InlineData(typeof(Plotly.NET.Layout), "init", 74, "BarCornerRadius")]
     [InlineData(typeof(Plotly.NET.Layout), "style", 74, "BarCornerRadius")]
     [InlineData(typeof(LinearAxis), "init", 87, "AutoTickAngles")]
@@ -34,6 +35,8 @@ public class PlotlyJS229Tests
     [InlineData(typeof(RadialAxis), "style", 51, "AutoTickAngles")]
     [InlineData(typeof(Marker), "init", 34, "BarCornerRadius")]
     [InlineData(typeof(Marker), "style", 34, "BarCornerRadius")]
+    [InlineData(typeof(SankeyLinks), "init", 18, "HoverColor")]
+    [InlineData(typeof(SankeyLinks), "style", 18, "HoverColor")]
     [InlineData(typeof(TraceStyle), "Marker", 34, "BarCornerRadius")]
     public void CSharpCanOmitTheNewCoreParameter(Type owner, string methodName, int oldArity, string parameterName)
     {
@@ -103,5 +106,22 @@ public class PlotlyJS229Tests
             var actual = layout.RootElement.GetProperty(axis).GetProperty("autotickangles");
             Assert.Equal(expected, actual.EnumerateArray().Select(a => a.GetDouble()));
         }
+    }
+
+    [Fact]
+    public void SankeyWrapperAcceptsSingleAndPerLinkHoverColorsAndKeepsOmission()
+    {
+        GenericChart Sankey(Optional<Color> hover = default) => Chart.Sankey<int, string>(
+            new[] { "A", "B", "C" }, new[] { (0, 2), (1, 2) }, new[] { 2, 3 },
+            UseDefaults: false, LinkHoverColor: hover);
+
+        var colors = new[] { "red", "blue" };
+        using var scalar = RenderSection(Sankey(Color.fromString("gold")), "data");
+        using var array = RenderSection(Sankey(Color.fromColors(colors.Select(Color.fromString))), "data");
+        using var omitted = RenderSection(Sankey(), "data");
+
+        Assert.Equal("gold", scalar.RootElement[0].GetProperty("link").GetProperty("hovercolor").GetString());
+        Assert.Equal(colors, array.RootElement[0].GetProperty("link").GetProperty("hovercolor").EnumerateArray().Select(c => c.GetString()));
+        Assert.False(omitted.RootElement[0].GetProperty("link").TryGetProperty("hovercolor", out _));
     }
 }
