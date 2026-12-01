@@ -42,3 +42,17 @@ let polarAngles () =
 let polarAnglesStyle () =
     Chart.PointPolar(r = [ 1; 2 ], theta = [ 0; 90 ], UseDefaults = false)
     |> Chart.withPolarStyle(RadialAxis = (RadialAxis.init() |> RadialAxis.style(AutoTickAngles = angles)))
+
+let hoverColors = Color.fromColors [ Color.fromKeyword Red; Color.fromKeyword Blue ]
+
+let sankeyWithHoverColor () =
+    Chart.Sankey([ "A"; "B"; "C" ], [ (0, 2); (1, 2) ], [ 2; 3 ], LinkHoverColor = hoverColors, UseDefaults = false)
+
+let sankeyWithoutHoverColor () =
+    Chart.Sankey([ "A"; "B"; "C" ], [ (0, 2); (1, 2) ], [ 2; 3 ], UseDefaults = false)
+
+let sankeyWithLinkObject () =
+    let links =
+        SankeyLinks.init(Source = [ 0; 1 ], Target = [ 2; 2 ], Value = [ 2; 3 ], HoverColor = hoverColors)
+        |> SankeyLinks.style(HoverColor = Color.fromKeyword Gold)
+    Chart.Sankey(SankeyNodes.init(Label = [ "A"; "B"; "C" ]), links, UseDefaults = false)

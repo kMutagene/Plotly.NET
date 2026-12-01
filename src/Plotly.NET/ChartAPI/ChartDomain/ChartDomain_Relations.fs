@@ -485,6 +485,7 @@ module ChartDomain_Relations =
         /// <param name="ValueFormat">Sets the value formatting rule using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.</param>
         /// <param name="ValueSuffix">Adds a unit to follow the value in the hover tooltip. Add a space if a separation is necessary from the value.</param>
         /// <param name="UseDefaults">If set to false, ignore the global default settings set in `Defaults`</param>
+        /// <param name="LinkHoverColor">Sets the hover color for all links, or an array of colors in link order.</param>
         [<Extension>]
         static member Sankey
             (
@@ -509,7 +510,8 @@ module ChartDomain_Relations =
                 ?NodeAlign: StyleParam.SankeyNodeAlign,
                 ?ValueFormat: string,
                 ?ValueSuffix: string,
-                ?UseDefaults: bool
+                ?UseDefaults: bool,
+                [<Optional; DefaultParameterValue(null)>] ?LinkHoverColor: Color
             ) =
 
             let nodeOutline =
@@ -543,7 +545,8 @@ module ChartDomain_Relations =
                     Value = linkValues,
                     ?ColorScales = colorScales,
                     ?Color = LinkColor,
-                    ?Label = LinkLabels
+                    ?Label = LinkLabels,
+                    ?HoverColor = LinkHoverColor
                 )
 
             Chart.Sankey(
