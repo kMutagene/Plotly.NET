@@ -179,6 +179,14 @@ type Chart =
         (fun (ch: GenericChart) -> ch |> Chart.setMarker (marker, true))
 
     /// <summary>
+    /// Replaces the fill gradient on the chart's Cartesian SVG scatter traces.
+    /// Other trace types (including WebGL scatter), fill mode, and fill color are unchanged.
+    /// </summary>
+    /// <param name="fillGradient">The gradient to apply to each eligible trace.</param>
+    static member withFillGradient(fillGradient: FillGradient) =
+        fun (ch: GenericChart) -> ch |> GenericChart.mapTrace (Trace2DStyle.SetFillGradient fillGradient)
+
+    /// <summary>
     /// Applies the given styles to the marker object(s) of the chart's trace(s). Overwrites attributes with the same name that are already set.
     /// </summary>
     /// <param name="Angle">Sets the marker angle in respect to `angleref`.</param>

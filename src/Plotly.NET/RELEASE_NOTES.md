@@ -15,6 +15,7 @@ As a consequence, the html dsl dependency switches back from `Giraffe.ViewEngine
 Plotly.js 2.30.1 parity (unreleased):
 
 - Bundle plotly.js 2.30.1, including the rendering fixes from 2.30.0 and 2.30.1.
+- Add typed `FillGradient` styling for existing Cartesian SVG scatter fills, including area charts.
 
 Plotly.js 2.29.1 parity (unreleased):
 

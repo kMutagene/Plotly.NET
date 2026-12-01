@@ -272,6 +272,22 @@ let servePlotly request _ = respondWithPlotly request
 
 let rejectNetwork (request: IRequest) _ = request.AbortAsync()
 
+/// Renders a test figure with the installed Plotly.NET assembly's script, without fetching it.
+let renderBundledFigure (session: Session) chart =
+    task {
+        use! _script = session.Page.AddScriptTagAsync(AddTagOptions(Content = plotlySource.Value))
+        let! version = session.Page.EvaluateFunctionAsync<string>(
+            """async json => {
+                const {data, layout} = JSON.parse(json);
+                const gd = document.body.appendChild(document.createElement('div'));
+                gd.id = 'upstream-figure';
+                await Plotly.newPlot(gd, data, layout, {staticPlot: true});
+                return Plotly.version;
+            }""",
+            [| box (GenericChart.toFigureJson chart) |])
+        Expect.equal version Globals.PLOTLYJS_VERSION "Render with the actual pinned runtime"
+    }
+
 /// A gate, not a sleep, proves that the output is waiting while the asset is absent.
 type DelayedScript() =
     let started = TaskCompletionSource<unit>(TaskCreationOptions.RunContinuationsAsynchronously)
