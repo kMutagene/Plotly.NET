@@ -9,6 +9,10 @@ open System.Runtime.InteropServices
 type Shape() =
     inherit DynamicObj()
 
+    /// Sets the shape's paint layer and returns the same shape, preserving its other properties.
+    member this.WithLayer(layer: StyleParam.ShapeLayer) =
+        this |> DynObj.withProperty "layer" (StyleParam.ShapeLayer.convert layer)
+
     /// <summary>
     /// Returns Some(dynamic member value) of the shape object's underlying DynamicObj when a dynamic member with the given name exists, and None otherwise.
     /// </summary>
