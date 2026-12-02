@@ -186,6 +186,10 @@ type Chart =
     static member withFillGradient(fillGradient: FillGradient) =
         fun (ch: GenericChart) -> ch |> GenericChart.mapTrace (Trace2DStyle.SetFillGradient fillGradient)
 
+    /// Sets the stacking order of eligible SVG traces without reordering the chart's data.
+    static member withZOrder(zOrder: int) =
+        fun (ch: GenericChart) -> ch |> GenericChart.mapTrace (Trace2DStyle.SetZOrder zOrder)
+
     /// <summary>
     /// Applies the given styles to the marker object(s) of the chart's trace(s). Overwrites attributes with the same name that are already set.
     /// </summary>
