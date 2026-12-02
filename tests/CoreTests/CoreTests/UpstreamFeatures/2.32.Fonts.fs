@@ -32,4 +32,24 @@ let tests =
             after.Remove("weight") |> ignore
             after.Remove("weightsrc") |> ignore
             Expect.isTrue (JToken.DeepEquals(before, after)) "All former font keys remain intact")
+        testCase "Style reaches a scalar title and ordered scatter labels" (fun () ->
+            let chart = style ()
+            Expect.equal (string (figure chart).["layout"].["title"].["font"].["style"]) "italic" "Title font"
+            Expect.sequenceEqual (strings (textFont chart).["style"]) [ "normal"; "italic" ] "Per-point style")
+        testCase "Style replaces its value and does not affect other settings" (fun () ->
+            let font = baseFont().WithWeight StyleParam.FontWeight.Bold
+            let read () = textFont (labels [ "one"; "two" ] font)
+            let before = read ()
+            Expect.isNull before.["style"] "Omitted style retains the runtime default"
+            Expect.isNull before.["stylesrc"] "No implicit reference"
+            Expect.isTrue (obj.ReferenceEquals(font, font.WithStyle StyleParam.FontStyle.Italic)) "Same font instance"
+            font.WithStyles [ StyleParam.FontStyle.Italic; StyleParam.FontStyle.Normal ] |> ignore
+            Expect.sequenceEqual (strings (read().["style"])) [ "italic"; "normal" ] "List replaces scalar"
+            font.WithStyle(StyleParam.FontStyle.Normal).WithStyleSource("account:grid:styles") |> ignore
+            let after = read () :?> JObject
+            Expect.equal (string after.["style"]) "normal" "Scalar replaces list"
+            Expect.equal (string after.["stylesrc"]) "account:grid:styles" "Explicit source"
+            after.Remove("style") |> ignore
+            after.Remove("stylesrc") |> ignore
+            Expect.isTrue (JToken.DeepEquals(before, after)) "Weight and all older fields are retained")
     ]
