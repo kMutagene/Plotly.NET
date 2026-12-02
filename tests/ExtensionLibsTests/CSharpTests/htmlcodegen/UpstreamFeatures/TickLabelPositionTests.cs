@@ -1,0 +1,26 @@
+using System.Text.Json;
+using Plotly.NET;
+using Plotly.NET.LayoutObjects;
+using Xunit;
+using Chart = Plotly.NET.CSharp.Chart;
+
+namespace CSharpTests;
+
+public class TickLabelPositionTests
+{
+    [Fact]
+    public void StandoffIsAnOptionalSignedPixelDistance()
+    {
+        var axis = new LinearAxis();
+        var points = Chart.Point<int, int, string>(new[] { 1, 2 }, new[] { 4, 5 }, UseDefaults: false);
+        using var omitted = JsonDocument.Parse(GenericChart.toFigureJson(Plotly.NET.Chart.withXAxis(axis, null).Invoke(points)));
+        var layout = omitted.RootElement.GetProperty("layout");
+        Assert.False(layout.TryGetProperty("xaxis", out var xaxis) && xaxis.TryGetProperty("ticklabelstandoff", out _));
+        Assert.Same(axis, axis.WithTickLabelStandoff(-12));
+        var chart = Plotly.NET.Chart.withXAxis(axis, null).Invoke(points);
+        using var json = JsonDocument.Parse(GenericChart.toFigureJson(chart));
+        var x = json.RootElement.GetProperty("layout").GetProperty("xaxis");
+        Assert.Equal(-12, x.GetProperty("ticklabelstandoff").GetInt32());
+        Assert.False(x.TryGetProperty("ticklabelstandoffsrc", out _));
+    }
+}
