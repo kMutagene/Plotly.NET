@@ -21,6 +21,7 @@ Plotly.js 2.33.0 parity (unreleased):
 - Set CSS text case without changing the original SVG label strings.
 - Update bundled D3 to remove Unicode identifiers without changing chart labels or seeded normal draws.
 - Keep pointer coordinates correct when a chart is inside a transformed shadow host.
+- Drag an overflowing legend scrollbar without moving the editable legend itself.
 
 Plotly.js 2.32.0 parity (unreleased):
 
