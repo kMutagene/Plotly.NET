@@ -1,0 +1,46 @@
+#nullable enable
+
+using System.Linq;
+using Microsoft.FSharp.Core;
+using Newtonsoft.Json.Linq;
+using Plotly.NET;
+using Plotly.NET.CSharp;
+using Xunit;
+using Chart = Plotly.NET.CSharp.Chart;
+
+namespace CSharp.Tests.UpstreamFeatures;
+
+public class Plotly233FontParityTests
+{
+    private static GenericChart Labels(Font font)
+    {
+        var chart = Chart.Scatter<int, int, string>(new[] { 1, 2 }, new[] { 1, 1 }, StyleParam.Mode.Text,
+            MultiText: new[] { "first", "second" }, UseDefaults: false);
+        var trace = GenericChart.getTraces(chart).Single();
+        TraceStyle.TextLabel<string, Trace>(null, null, null, null, null, null, null, null, null, null, null,
+            FSharpOption<Font>.Some(font)).Invoke(trace);
+        return chart;
+    }
+
+    private static JToken Figure(GenericChart chart) => JObject.Parse(GenericChart.toFigureJson(chart));
+
+    [Fact]
+    public void Plotly233NumericAndMixedWeightsSerializeWithoutChangingLegacyWeightCalls()
+    {
+        var font = new Font().WithWeight(StyleParam.FontWeight.Normal);
+        Assert.Same(font, font.WithNumericWeights(new[] { 1, 1000 }));
+        Assert.Equal(new[] { 1, 1000 }, Figure(Labels(font))["data"]![0]!["textfont"]!["weight"]!.Values<int>());
+        Assert.Same(font, font.WithWeightValues(new[] {
+            StyleParam.FontWeightValue.NewNamed(StyleParam.FontWeight.Bold), StyleParam.FontWeightValue.NewNumeric(537)
+        }));
+        var chart = Labels(font).WithLegendStyle(Font: new Font().WithNumericWeight(617));
+        var weights = Figure(chart)["data"]![0]!["textfont"]!["weight"]!;
+        Assert.Equal(JTokenType.String, weights[0]!.Type);
+        Assert.Equal("bold", (string?)weights[0]);
+        Assert.Equal(JTokenType.Integer, weights[1]!.Type);
+        Assert.Equal(537, (int)weights[1]!);
+        Assert.Equal(617, (int)Figure(chart)["layout"]!["legend"]!["font"]!["weight"]!);
+        Assert.Throws<System.ArgumentException>(() => font.WithNumericWeights(new[] { 300, 1001 }));
+        Assert.True(JToken.DeepEquals(weights, Figure(chart)["data"]![0]!["textfont"]!["weight"]));
+    }
+}

@@ -15,6 +15,7 @@ As a consequence, the html dsl dependency switches back from `Giraffe.ViewEngine
 Plotly.js 2.33.0 parity (unreleased):
 
 - Bundle the official plotly.js 2.33.0 runtime and update active CDN and locale references.
+- Set exact integer font weights, or mix them with named weights, in supported font contexts.
 
 Plotly.js 2.32.0 parity (unreleased):
 
