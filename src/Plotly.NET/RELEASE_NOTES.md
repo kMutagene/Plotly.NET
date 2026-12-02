@@ -12,6 +12,10 @@ As a consequence, the html dsl dependency switches back from `Giraffe.ViewEngine
 
 - Bump bundled plotly.js to **2.28.0**
 
+Plotly.js 2.31.1 parity (unreleased):
+
+- Bundle plotly.js 2.31.1, including the runtime changes and fixes from 2.31.0 and 2.31.1.
+
 Plotly.js 2.30.1 parity (unreleased):
 
 - Bundle plotly.js 2.30.1, including the rendering fixes from 2.30.0 and 2.30.1.
