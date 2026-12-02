@@ -97,6 +97,18 @@ type Trace2D(traceTypeName) =
 /// Create various functions for applying 2D chart styles to traces
 type Trace2DStyle() =
 
+    /// Sets the paint order of an eligible SVG trace relative to other traces on the same subplot.
+    /// Higher values paint in front. Unsupported trace types are unchanged.
+    static member SetZOrder(zOrder: int) =
+        fun (trace: 'T :> Trace) ->
+            match trace.``type`` with
+            | "bar" | "box" | "candlestick" | "carpet" | "contour" | "contourcarpet"
+            | "funnel" | "heatmap" | "histogram" | "image" | "ohlc" | "scatter"
+            | "scattercarpet" | "violin" | "waterfall" -> trace.SetProperty("zorder", zOrder)
+            | _ -> ()
+
+            trace
+
     /// <summary>Replaces the fill gradient on a Cartesian SVG scatter trace. Other trace types are unchanged.</summary>
     /// <param name="fillGradient">The gradient to use for the existing fill.</param>
     static member SetFillGradient(fillGradient: FillGradient) =

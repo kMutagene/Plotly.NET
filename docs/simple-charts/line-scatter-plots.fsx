@@ -137,3 +137,32 @@ pointsWithLabels
 (***hide***)
 pointsWithLabels |> GenericChart.toChartHTML
 (***include-it-raw***)
+
+(**
+## Stacking SVG traces
+
+On a Cartesian subplot, SVG traces with larger `zorder` values are drawn in front of traces with smaller values.
+Unstyled traces use Plotly.js's default order (`zorder = 0`). Set the order on an individual chart before combining it
+with others; the data array and legend order do not change. The C# equivalent is `.WithZOrder(int)`.
+WebGL and other unsupported traces are not affected.
+*)
+
+let stackingX = [ 1; 2; 3; 4; 5 ]
+
+let stackedSvg =
+    Chart.combine [
+        Chart.Point(stackingX, [ 2; 1; 6; 4; 4 ], Name = "scatter", UseDefaults = false)
+        Chart.Column([ 1; 6; 3; 6; 1 ], stackingX, Name = "bar", UseDefaults = false)
+        Chart.Line(stackingX, [ 2; 3; 4; 3; 2 ], Name = "line", UseDefaults = false)
+        |> Chart.withZOrder(-1)
+    ]
+    |> Chart.withSize(500., 350.)
+
+(*** condition: ipynb ***)
+#if IPYNB
+stackedSvg
+#endif // IPYNB
+
+(*** hide ***)
+stackedSvg |> GenericChart.toChartHTML
+(*** include-it-raw ***)
