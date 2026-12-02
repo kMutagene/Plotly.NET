@@ -24,6 +24,7 @@ Plotly.js 2.34.0 parity (unreleased):
 - Align shape bounds with category edges and select named two-level multicategory bounds.
 - Live ScatterGL remains visible while panning or zooming a date axis.
 - Keep mixed bar and scatter hover labels separated.
+- Use the Cartesian `togglehover` button through `layout.modebar.add`.
 
 Plotly.js 2.33.0 parity (unreleased):
 

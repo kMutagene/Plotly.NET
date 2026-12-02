@@ -173,3 +173,30 @@ Plotly.js 2.33.0 accounts for a transformed shadow host (for example, `transform
 
 Use `Edits.init(LegendPosition = true)` to let readers move the legend by dragging its body. In Plotly.js 2.33.0, dragging the thumb on an overflowing legend scrolls the entries without moving the legend. See the [legend example]({{root}}chart-layout/legends.html#Scrolling-an-editable-legend).
 *)
+
+
+(**
+## Toggle Cartesian hover from the modebar
+
+The `togglehover` button is opt-in. Add its lowercase name to the **layout** modebar;
+this is not a `Config` button. Click once to hide hover labels and again to enable
+comparison hover (along the x axis in this example).
+The legacy `v1hovermode` group does not imply this toggle.
+*)
+
+let hoverToggle =
+    Chart.Point([ 0; 1; 2 ], [ 1; 3; 1 ], UseDefaults = false)
+    |> Chart.withLayoutStyle(HoverMode = StyleParam.HoverMode.Closest,
+        ModeBar = LayoutObjects.ModeBar.init(Add = [ "togglehover" ]))
+    |> Chart.withConfig (Config.init(DisplayModeBar = true))
+    |> Chart.withTitle("Toggle Cartesian hover")
+    |> Chart.withSize(600., 400.)
+
+(*** condition: ipynb ***)
+#if IPYNB
+hoverToggle
+#endif // IPYNB
+
+(*** hide ***)
+hoverToggle |> GenericChart.toChartHTML
+(*** include-it-raw ***)
