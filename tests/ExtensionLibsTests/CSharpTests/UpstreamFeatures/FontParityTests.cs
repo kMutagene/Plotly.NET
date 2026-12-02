@@ -53,6 +53,26 @@ public class FontParityTests
     }
 
     [Fact]
+    public void Plotly233NumericAndMixedWeightsSerializeWithoutChangingLegacyWeightCalls()
+    {
+        var font = new Font().WithWeight(StyleParam.FontWeight.Normal);
+        Assert.Same(font, font.WithNumericWeights(new[] { 1, 1000 }));
+        Assert.Equal(new[] { 1, 1000 }, Figure(Labels(font))["data"]![0]!["textfont"]!["weight"]!.Values<int>());
+        Assert.Same(font, font.WithWeightValues(new[] {
+            StyleParam.FontWeightValue.NewNamed(StyleParam.FontWeight.Bold), StyleParam.FontWeightValue.NewNumeric(537)
+        }));
+        var chart = Labels(font).WithLegendStyle(Font: new Font().WithNumericWeight(617));
+        var weights = Figure(chart)["data"]![0]!["textfont"]!["weight"]!;
+        Assert.Equal(JTokenType.String, weights[0]!.Type);
+        Assert.Equal("bold", (string?)weights[0]);
+        Assert.Equal(JTokenType.Integer, weights[1]!.Type);
+        Assert.Equal(537, (int)weights[1]!);
+        Assert.Equal(617, (int)Figure(chart)["layout"]!["legend"]!["font"]!["weight"]!);
+        Assert.Throws<System.ArgumentException>(() => font.WithNumericWeights(new[] { 300, 1001 }));
+        Assert.True(JToken.DeepEquals(weights, Figure(chart)["data"]![0]!["textfont"]!["weight"]));
+    }
+
+    [Fact]
     public void Plotly232VariantUsesOrdinaryScalarAndPerPointFontCalls()
     {
         var font = new Font().WithWeight(StyleParam.FontWeight.Bold);

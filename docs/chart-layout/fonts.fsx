@@ -68,6 +68,43 @@ C# uses the same fluent calls, for example
 *)
 
 (**
+### Numeric and mixed weights
+
+Plotly.js 2.33.0 also accepts integers from 1 to 1000 on fonts that support numeric
+weight. `WithNumericWeight` sets a scalar; `WithNumericWeights` sets a sequence of
+integers. Use `WithWeightValues` to mix integers with the existing named weights.
+These calls reject out-of-range values before changing the font.
+*)
+
+let numericChart =
+    let mixed =
+        labelFont().WithWeightValues [
+            StyleParam.FontWeightValue.Numeric 400
+            StyleParam.FontWeightValue.Named StyleParam.FontWeight.Bold
+            StyleParam.FontWeightValue.Numeric 537
+        ]
+    labelChart [ "Numeric 400"; "Named bold"; "Numeric 537" ] mixed
+    |> Chart.withTitle("Numeric title", TitleFont = labelFont().WithNumericWeight(537))
+    |> Chart.withSize(650, 320)
+
+(*** hide ***)
+numericChart |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(**
+`scatter3d.textfont` supports numeric arrays. `scattergl.textfont` and
+`scatterpolargl.textfont` still specify `normal` and `bold`, not numeric weights;
+an array reaching the GL renderer may be reduced to those two weights. The Mapbox
+trace and symbol-layer text fonts take scalar weights and map them to weights
+available for supported families, such as Metropolis or Open Sans. They do not
+use arbitrary CSS weights. Font availability also affects how SVG renders a weight.
+
+From C#, call `font.WithNumericWeight(537)`, `font.WithNumericWeights(new[] { 400, 537 })`,
+or pass values created with `StyleParam.FontWeightValue.NewNamed` and
+`StyleParam.FontWeightValue.NewNumeric` to `WithWeightValues`.
+*)
+
+(**
 ## Style
 
 Use `Normal` or `Italic`. Style can be combined with weight.
