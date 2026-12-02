@@ -118,3 +118,35 @@ shapeBetween
 (*** hide ***)
 shapeBetween |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## Align a shape with category edges
+
+On a category or multicategory axis, shape bounds refer to category centers. Shift a bound
+by `-0.5` or `0.5` to place it on an edge. The four `WithX0Shift`, `WithX1Shift`, `WithY0Shift`
+and `WithY1Shift` setters are independent. Values are fractions of one category interval,
+not pixels, and must be finite and between −1 and 1. Plotly.js ignores them on numeric and
+paper coordinates. Use `WithXMultiCategoryBounds` or `WithYMultiCategoryBounds` to specify
+both bounds as two-level category names.
+*)
+
+let labeledBand =
+    Shape.init(ShapeType = StyleParam.ShapeType.Rectangle, Xref = "paper", X0 = 0.05, X1 = 0.3,
+        Label = ShapeLabel.init(Text = "Category A,D"))
+        .WithYMultiCategoryBounds([ "A"; "D" ], [ "A"; "D" ])
+        .WithY0Shift(-0.5).WithY1Shift(0.5)
+
+let categoryEdges =
+    let keys = [ [ "A"; "A"; "B"; "B" ]; [ "C"; "D"; "C"; "D" ] ] |> Seq.map Seq.ofList
+    Chart.Bar([ 1; 2; 3; 4 ], MultiKeys = keys, UseDefaults = false)
+    |> Chart.withShapes [ labeledBand ]
+
+(*** condition: ipynb ***)
+#if IPYNB
+categoryEdges
+#endif // IPYNB
+
+(*** hide ***)
+categoryEdges |> GenericChart.toChartHTML
+(*** include-it-raw ***)
