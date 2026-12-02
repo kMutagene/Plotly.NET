@@ -95,6 +95,18 @@ type Font() =
     member this.WithShadowSource(source: string) =
         this |> DynObj.withProperty "shadowsrc" source
 
+    /// Underline, overline or strike through supported SVG text, individually or together. Returns this font.
+    member this.WithLinePosition(value: StyleParam.FontLinePosition) =
+        this |> DynObj.withProperty "lineposition" (StyleParam.FontLinePosition.toWireString value)
+
+    /// Sets one value per point where supported, replacing any scalar value.
+    member this.WithLinePositions(values: seq<StyleParam.FontLinePosition>) =
+        this |> DynObj.withProperty "lineposition" (values |> Seq.map StyleParam.FontLinePosition.toWireString |> Seq.toArray)
+
+    /// Sets an explicit Chart Studio linepositionsrc reference where supported. Does not fetch data.
+    member this.WithLinePositionSource(source: string) =
+        this |> DynObj.withProperty "linepositionsrc" source
+
     /// Init Font()
     static member init
         (

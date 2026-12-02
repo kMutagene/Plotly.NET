@@ -85,3 +85,35 @@ let shadowTests =
             font.Remove("shadowsrc") |> ignore
             Expect.isTrue (JToken.DeepEquals(before, after)) "Other styles and trace data remain intact")
     ]
+
+[<Tests>]
+let linepositionTests =
+    testList "Plotly.js 2.33 SVG lineposition (#6983)" [
+        testCase "Ordered labels and scalar title serialize exact lineposition values" (fun () ->
+            let chart = decoratedLabels ()
+            let title = (figure chart).["layout"].["title"].["font"].["lineposition"]
+            Expect.equal (string title) "under+over+through" "Scalar title"
+            let labelTrace = (figure chart).["data"].[0]
+            Expect.sequenceEqual (labelTrace.["textfont"].["lineposition"].ToObject<string array>()) [ "none"; "under"; "over"; "through"; "under+over"; "under+through"; "over+through"; "under+over+through" ] "Ordered per-label wire values"
+            Expect.sequenceEqual (labelTrace.["text"].ToObject<string array>()) [ "No line"; "Under"; "Over"; "Through"; "Under and over"; "Under and through"; "Over and through"; "All lines" ] "Source strings are unchanged"
+            Expect.equal (string labelTrace.["textfont"].["variant"]) "small-caps" "Variant is independent")
+        testCase "Fluent lineposition is explicit and independent of defaults and other styles" (fun () ->
+            let f = baseFont().WithStyle(StyleParam.FontStyle.Italic).WithNumericWeight(537).WithVariant(StyleParam.FontVariant.SmallCaps)
+            let chart = labels [ "No line"; "Under"; "Over"; "Through"; "Under and over"; "Under and through"; "Over and through"; "All lines" ] f
+            let read () = (figure chart).["data"].[0]
+            let before = read ()
+            Expect.isNull before.["textfont"].["lineposition"] "No .NET default"
+            Expect.isNull before.["textfont"].["linepositionsrc"] "No implicit source"
+            Expect.isTrue (obj.ReferenceEquals(f, f.WithLinePosition(StyleParam.FontLinePosition.UnderOverThrough))) "Scalar returns same instance"
+            Expect.isTrue (obj.ReferenceEquals(f, f.WithLinePositions [ StyleParam.FontLinePosition.None; StyleParam.FontLinePosition.Under; StyleParam.FontLinePosition.Over; StyleParam.FontLinePosition.Through; StyleParam.FontLinePosition.UnderOver; StyleParam.FontLinePosition.UnderThrough; StyleParam.FontLinePosition.OverThrough; StyleParam.FontLinePosition.UnderOverThrough ])) "Array returns same instance"
+            Expect.sequenceEqual ((read()).["textfont"].["lineposition"].ToObject<string array>()) [ "none"; "under"; "over"; "through"; "under+over"; "under+through"; "over+through"; "under+over+through" ] "Array replaces scalar"
+            Expect.isTrue (obj.ReferenceEquals(f, f.WithLinePositionSource("account:grid:lineposition"))) "Source returns same instance"
+            f.WithLinePosition(StyleParam.FontLinePosition.UnderOverThrough) |> ignore
+            let after = read ()
+            let font = after.["textfont"] :?> JObject
+            Expect.equal (string font.["lineposition"]) "under+over+through" "Scalar replaces array"
+            Expect.equal (string font.["linepositionsrc"]) "account:grid:lineposition" "Explicit source survives"
+            font.Remove("lineposition") |> ignore
+            font.Remove("linepositionsrc") |> ignore
+            Expect.isTrue (JToken.DeepEquals(before, after)) "Other styles and trace data remain intact")
+    ]

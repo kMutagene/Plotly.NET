@@ -17,6 +17,7 @@ Plotly.js 2.33.0 parity (unreleased):
 - Bundle the official plotly.js 2.33.0 runtime and update active CDN and locale references.
 - Set exact integer font weights, or mix them with named weights, in supported font contexts.
 - Set custom CSS or contrasting automatic text shadows on supported SVG fonts.
+- Underline, overline or strike through supported SVG text, individually or together.
 
 Plotly.js 2.32.0 parity (unreleased):
 
