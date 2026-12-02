@@ -222,3 +222,94 @@ let projectionPrecision =
             Expect.isGreaterThan obs[1] 0.99 "Ordinary scale agrees with recentered reference"
             Expect.isLessThan (abs(obs[5]-obs[6])) 2. "Projected right edge near recentered landmark"
         }))
+
+let private taggedSurface () =
+    let a = typeof<Session>.Assembly
+    let name = a.GetManifestResourceNames() |> Array.find (fun n -> n.EndsWith("2.33.SurfaceTimeRange.json", StringComparison.Ordinal))
+    use stream = a.GetManifestResourceStream(name)
+    use reader = new System.IO.StreamReader(stream)
+    reader.ReadToEnd()
+
+let surfacePrecision source (session: Session) =
+    task {
+        let! _ = session.Page.AddScriptTagAsync(AddTagOptions(Content = source))
+        return! session.Page.EvaluateFunctionAsync<float[]>(
+            """async (tagged,wired) => {
+                const input=JSON.parse(tagged), f=JSON.parse(wired);
+                const trace=input.data[0], wrapped=f.data[0];
+                const equals=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+                for(const k of ['type','x','y','z']) if(!equals(trace[k],wrapped[k])) throw Error('Tag and .NET differ on '+k);
+                if (!['center','eye'].every(k=>['x','y','z'].every(c=>input.layout.scene.camera[k][c]===f.layout.scene.camera[k][c]))) {
+                    throw Error('Tag and .NET camera differ');
+                }
+                const g=document.body.appendChild(document.createElement('div'));
+                const draw=async figure=>{
+                    // Render with Plotly, then isolate the same compiled surface renderer
+                    // in a transparent framebuffer. Axes, text and lighting cannot affect its alpha mask.
+                    await Plotly.newPlot(g,figure.data,figure.layout,{staticPlot:true,plotGlPixelRatio:2});
+                    const scene=g._fullLayout.scene._scene;
+                    const mesh=scene.traces[g._fullData[0].uid].surface;
+                    const plot=scene.glplot, gl=plot.gl;
+                    const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+                    const fb=gl.createFramebuffer(), color=gl.createRenderbuffer(), depth=gl.createRenderbuffer();
+                    const saved={fb:gl.getParameter(gl.FRAMEBUFFER_BINDING),rb:gl.getParameter(gl.RENDERBUFFER_BINDING),
+                        viewport:gl.getParameter(gl.VIEWPORT),clear:gl.getParameter(gl.COLOR_CLEAR_VALUE),
+                        mask:gl.getParameter(gl.DEPTH_WRITEMASK),depthTest:gl.isEnabled(gl.DEPTH_TEST),blend:gl.isEnabled(gl.BLEND),
+                        cull:gl.isEnabled(gl.CULL_FACE),scissor:gl.isEnabled(gl.SCISSOR_TEST)};
+                    const data=new Uint8Array(w*h*4);
+                    const yaxis=g._fullLayout.scene.yaxis;
+                    const range=yaxis.range.map(value=>yaxis.r2l(value));
+                    try {
+                        gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+                        gl.bindRenderbuffer(gl.RENDERBUFFER,color);
+                        gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA4,w,h);
+                        gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,color);
+                        gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
+                        gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
+                        gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+                        if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw Error('Surface framebuffer incomplete');
+                        gl.viewport(0,0,w,h);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+                        gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+                        mesh.draw(plot.cameraParams);
+                        gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);
+                        if(gl.getError()!==gl.NO_ERROR) throw Error('Surface draw returned a GL error');
+                    } finally {
+                        gl.bindFramebuffer(gl.FRAMEBUFFER,saved.fb);gl.bindRenderbuffer(gl.RENDERBUFFER,saved.rb);
+                        gl.viewport(...saved.viewport);gl.clearColor(...saved.clear);gl.depthMask(saved.mask);
+                        for(const [cap,enabled] of [[gl.DEPTH_TEST,saved.depthTest],[gl.BLEND,saved.blend],[gl.CULL_FACE,saved.cull],[gl.SCISSOR_TEST,saved.scissor]]) {
+                            if(enabled) gl.enable(cap); else gl.disable(cap);
+                        }
+                        gl.deleteFramebuffer(fb);gl.deleteRenderbuffer(color);gl.deleteRenderbuffer(depth);
+                    }
+                    const mask=new Set();
+                    for(let i=3;i<data.length;i+=4) if (data[i]>0) mask.add((i-3)/4);
+                    if(mask.size<1000) throw Error('No actual surface pixels: '+mask.size);
+                    const sample={mask,w,h,range,offset:mesh.objectOffset[1]};
+                    Plotly.purge(g);
+                    return sample;
+                };
+                const old=await draw(structuredClone(input));
+                const control=structuredClone(input);
+                const t=trace.y.map(y=>Date.parse(y+'Z'));
+                const center=(t[0]+t[1])/2;
+                control.data[0].y=t.map(y=>y-center);
+                control.layout.scene.yaxis={type:'linear',range:old.range.map(y=>y-center)};
+                const near=await draw(control);
+                if(old.w!==near.w || old.h!==near.h) throw Error('Not the same viewport');
+                const inter=[...old.mask].filter(k=>near.mask.has(k)).length;
+                const union=old.mask.size+near.mask.size-inter;
+                const different=union-inter;
+                return [inter/union,different,old.mask.size,near.mask.size,old.w,old.h,old.offset,near.offset];
+            }""", [|box (taggedSurface ()); box (json (smallTimeSurface ()))|])
+    }
+
+[<Tests>]
+let smallTimeRange =
+    testCaseAsync "Small time-range surface agrees with its recentered geometry (#6999)" (
+        run "2.33-surface-local" rejectNetwork false (fun session -> task {
+            let! obs = surfacePrecision plotlySource.Value session
+            printfn "2.33 surface [IoU, changed pixels, coverage sizes, viewport, local offsets]: %A" obs
+            Expect.isGreaterThan obs[0] 0.985 "Projected surface coverage must agree with the recentered reference"
+            Expect.isGreaterThan obs[6] 10000. "The time-axis surface really has a large offset"
+            Expect.isLessThan (abs obs[7]) 0.001 "The numerical control is actually recentered"
+        }))

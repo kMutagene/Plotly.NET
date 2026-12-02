@@ -23,6 +23,7 @@ Plotly.js 2.33.0 parity (unreleased):
 - Keep pointer coordinates correct when a chart is inside a transformed shadow host.
 - Drag an overflowing legend scrollbar without moving the editable legend itself.
 - Preserve 3D projection precision when coordinates have a large common offset.
+- Draw date-axis surfaces accurately over a short time interval.
 
 Plotly.js 2.32.0 parity (unreleased):
 
