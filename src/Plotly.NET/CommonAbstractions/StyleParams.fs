@@ -1242,6 +1242,21 @@ module StyleParam =
         override this.ToString() = this |> FontWeight.toString
         member this.Convert() = this |> FontWeight.convert
 
+    /// Named font styles supported by Plotly.js 2.32.
+    [<RequireQualifiedAccess>]
+    type FontStyle =
+        | Normal
+        | Italic
+
+        static member toString =
+            function
+            | Normal -> "normal"
+            | Italic -> "italic"
+
+        static member convert = FontStyle.toString >> box
+        override this.ToString() = this |> FontStyle.toString
+        member this.Convert() = this |> FontStyle.convert
+
     /// Names of installed font families
     [<RequireQualifiedAccess>]
     type FontFamily =

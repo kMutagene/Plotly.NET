@@ -36,4 +36,16 @@ let tests =
                 printfn "2.32 weight: %A" textStyles
                 Expect.sequenceEqual textStyles [ "Bold title:700"; "Bold weight:700"; "Normal weight:400" ] "Actual CSS weight by label."
             }))
+        testCaseAsync "Style applies to rendered title and individual SVG labels" (
+            run "2.32-style" rejectNetwork false (fun session -> task {
+                do! render session (style ())
+                let! labels = session.Page.EvaluateFunctionAsync<string[]>(
+                    """() => [...document.querySelectorAll('#upstream-figure .textpoint text')]
+                        .map(n => `${n.textContent}:${getComputedStyle(n).fontStyle}`)""")
+                let! title = session.Page.EvaluateFunctionAsync<string>(
+                    """() => getComputedStyle(document.querySelector('#upstream-figure .gtitle')).fontStyle""")
+                printfn "2.32 style: title=%s; labels=%A" title labels
+                Expect.equal title "italic" "Title computed style"
+                Expect.sequenceEqual labels [ "Normal style:normal"; "Italic style:italic" ] "Computed styles by label"
+            }))
     ]

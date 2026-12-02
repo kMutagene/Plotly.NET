@@ -35,4 +35,18 @@ public class FontParityTests
         Assert.Equal("Arial", (string?)text["family"]);
         Assert.Equal("bold", (string?)figure["layout"]!["legend"]!["font"]!["weight"]);
     }
+
+    [Fact]
+    public void Plotly232StyleUsesOrdinaryScalarAndPerPointFontCalls()
+    {
+        var font = new Font().WithWeight(StyleParam.FontWeight.Bold);
+        Assert.Same(font, font.WithStyles(new[] { StyleParam.FontStyle.Normal, StyleParam.FontStyle.Italic }));
+        font.WithStyleSource("account:grid:styles");
+        var figure = Figure(Labels(font).WithLegendStyle(Font: new Font().WithStyle(StyleParam.FontStyle.Italic)));
+        var text = figure["data"]![0]!["textfont"]!;
+        Assert.Equal(new[] { "normal", "italic" }, text["style"]!.Values<string>());
+        Assert.Equal("account:grid:styles", (string?)text["stylesrc"]);
+        Assert.Equal("bold", (string?)text["weight"]);
+        Assert.Equal("italic", (string?)figure["layout"]!["legend"]!["font"]!["style"]);
+    }
 }
