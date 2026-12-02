@@ -15,6 +15,7 @@
     <Compile Include="CategoryBoundaryTests.fs" />
     <Compile Include="MissingHeatmapDataTests.fs" />
     <Compile Include="ZOrderTests.fs" />
+    <Compile Include="ShapeLayerTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
   <ItemGroup>

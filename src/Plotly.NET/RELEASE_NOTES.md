@@ -16,6 +16,7 @@ Plotly.js 2.31.1 parity (unreleased):
 
 - Bundle plotly.js 2.31.1, including the runtime changes and fixes from 2.31.0 and 2.31.1.
 - Set SVG trace stacking order with `Chart.withZOrder`.
+- Set `ShapeLayer.Between` on `Shape` and `NewShape` to paint shapes between gridlines and traces.
 
 Plotly.js 2.30.1 parity (unreleased):
 

@@ -83,3 +83,38 @@ shapes
 (***hide***)
 shapes |> GenericChart.toChartHTML
 (***include-it-raw***)
+
+(**
+## Draw shapes between the grid and the traces
+
+`ShapeLayer.Between` puts a shape above gridlines but behind the traces. `Shape.WithLayer` styles an existing shape;
+`NewShape.WithLayer` sets the layer for shapes the viewer draws. Both methods work from F# and C#.
+Drag a rectangle in the chart below to try the same layer with an interactive shape.
+*)
+
+let shadedRegion =
+    Shape.init(
+        ShapeType = StyleParam.ShapeType.Rectangle, X0 = 0.5, X1 = 2.5, Y0 = 0.5, Y1 = 2.5,
+        Xref = "x", Yref = "y", FillColor = Color.fromString "gold", Opacity = 0.4
+    ).WithLayer(StyleParam.ShapeLayer.Between)
+
+let drawingDefaults =
+    NewShape.init(FillColor = Color.fromString "orchid", Opacity = 0.35)
+        .WithLayer(StyleParam.ShapeLayer.Between)
+
+let shapeBetween =
+    Chart.Line([ 0; 3 ], [ 0; 3 ], Name = "shape layer control", UseDefaults = false)
+    |> Chart.withShapes([ shadedRegion ])
+    |> Chart.withLayoutStyle(DragMode = StyleParam.DragMode.DrawRect, NewShape = drawingDefaults)
+    |> Chart.withXAxisStyle(MinMax = (0, 3), ShowGrid = true)
+    |> Chart.withYAxisStyle(MinMax = (0, 3), ShowGrid = true)
+    |> Chart.withSize(560., 400.)
+
+(*** condition: ipynb ***)
+#if IPYNB
+shapeBetween
+#endif // IPYNB
+
+(*** hide ***)
+shapeBetween |> GenericChart.toChartHTML
+(*** include-it-raw ***)
