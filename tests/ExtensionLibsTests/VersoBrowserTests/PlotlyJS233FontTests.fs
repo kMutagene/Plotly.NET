@@ -250,3 +250,15 @@ let linepositionTests =
                 do! checkSvgStyle session (decoratedLabels ()) "lineposition" "textDecorationLine" labels wire css "underline overline line-through"
             }))
     ]
+
+[<Tests>]
+let textcaseTests =
+    testList "Plotly.js 2.33 SVG textcase rendering (#6983)" [
+        testCaseAsync "textcase reaches differentiated SVG labels and a scalar title" (
+            run "2.33-textcase" rejectNetwork false (fun session -> task {
+                let labels = [| "MiXeD original"; "two words"; "Make Upper"; "Make Lower" |]
+                let wire = [| "normal"; "word caps"; "upper"; "lower" |]
+                let css = [| "none"; "capitalize"; "uppercase"; "lowercase" |]
+                do! checkSvgStyle session (transformedLabels ()) "textcase" "textTransform" labels wire css "uppercase"
+            }))
+    ]

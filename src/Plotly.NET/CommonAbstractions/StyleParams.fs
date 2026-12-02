@@ -1271,6 +1271,21 @@ module StyleParam =
             | OverThrough -> "over+through"
             | UnderOverThrough -> "under+over+through"
 
+    /// Set CSS text case without changing the original SVG label strings.
+    [<RequireQualifiedAccess>]
+    type FontTextCase =
+        | Normal
+        | WordCaps
+        | Upper
+        | Lower
+
+        static member internal toWireString =
+            function
+            | Normal -> "normal"
+            | WordCaps -> "word caps"
+            | Upper -> "upper"
+            | Lower -> "lower"
+
     /// Named font styles supported by Plotly.js 2.32.
     [<RequireQualifiedAccess>]
     type FontStyle =

@@ -36,3 +36,9 @@ let decoratedLabels () =
         (baseFont().WithVariant(StyleParam.FontVariant.SmallCaps).WithLinePositions [ StyleParam.FontLinePosition.None; StyleParam.FontLinePosition.Under; StyleParam.FontLinePosition.Over; StyleParam.FontLinePosition.Through; StyleParam.FontLinePosition.UnderOver; StyleParam.FontLinePosition.UnderThrough; StyleParam.FontLinePosition.OverThrough; StyleParam.FontLinePosition.UnderOverThrough ])
     |> Chart.withTitle("Title with all lines", TitleFont = baseFont().WithLinePosition(StyleParam.FontLinePosition.UnderOverThrough))
     |> Chart.withSize(900, 320)
+
+let transformedLabels () =
+    labels [ "MiXeD original"; "two words"; "Make Upper"; "Make Lower" ]
+        (baseFont().WithVariant(StyleParam.FontVariant.SmallCaps).WithTextCases [ StyleParam.FontTextCase.Normal; StyleParam.FontTextCase.WordCaps; StyleParam.FontTextCase.Upper; StyleParam.FontTextCase.Lower ])
+    |> Chart.withTitle("Mixed Case Title", TitleFont = baseFont().WithTextCase(StyleParam.FontTextCase.Upper))
+    |> Chart.withSize(650, 320)
