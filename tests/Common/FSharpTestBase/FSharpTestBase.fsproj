@@ -25,6 +25,7 @@
     <Compile Include="TestCharts\UpstreamFeatures\2.33.Fonts.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.33.RuntimeFixes.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.34.Subtitle.fs" />
+    <Compile Include="TestCharts\UpstreamFeatures\2.34.InlineDecoration.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.32.TitleStandoff.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.32.TickAngles.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.RawCone.fs" />
