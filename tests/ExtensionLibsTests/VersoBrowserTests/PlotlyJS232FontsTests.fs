@@ -88,4 +88,40 @@ let tests =
                     }""", [| box (GenericChart.toFigureJson (scalarMapboxFont ())) |])
                 Expect.isTrue controls "Resolved GL variant, restricted GL choice, and scalar-only Mapbox font without a network fetch."
             }))
+        testCaseAsync "Scatter3d resolves a distinct font family for each WebGL label" (
+            run "2.32-families" rejectNetwork false (fun session -> task {
+                do! render session (families ())
+                let! applied = session.Page.EvaluateFunctionAsync<string[]>(
+                    """async scalarJson => {
+                        const g = document.getElementById('upstream-figure');
+                        const trace = g._fullData[0];
+                        const observePixels = async () => {
+                            const image = new Image();
+                            image.src = await Plotly.toImage(g, {format: 'png', width: 560, height: 420});
+                            await image.decode();
+                            const canvas = document.createElement('canvas');
+                            canvas.width = 560;
+                            canvas.height = 420;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(image, 0, 0);
+                            const rgba = ctx.getImageData(0, 0, 560, 420).data;
+                            const purple = [];
+                            for (let p = 0; p < rgba.length; p += 4) {
+                                if (rgba[p] > rgba[p + 1] + 40 && rgba[p + 2] > rgba[p + 1] + 40) purple.push(p / 4);
+                            }
+                            return purple;
+                        };
+                        const observed = trace.text.map((t, i) => `${t}:${trace.textfont.family[i]}`);
+                        const perPointPixels = await observePixels();
+                        const scalar = JSON.parse(scalarJson);
+                        await Plotly.newPlot(g, scalar.data, scalar.layout, {staticPlot: true});
+                        const scalarPixels = await observePixels();
+                        if (!perPointPixels.length || !scalarPixels.length || perPointPixels.join(',') === scalarPixels.join(',')) {
+                            throw Error(`Expected different nonempty text rasters: ${perPointPixels.length}, ${scalarPixels.length}`);
+                        }
+                        return [...observed, g._fullData[0].textfont.family, `${perPointPixels.length}:${scalarPixels.length}`];
+                    }""", [| box (GenericChart.toFigureJson (spatialLabels (baseFont ()))) |])
+                printfn "2.32 scatter3d: %A" applied
+                Expect.sequenceEqual (Array.take 3 applied) [ "Arial label:Arial"; "Monospace label:monospace"; "Arial" ] "Resolved per-point families and scalar control."
+            }))
     ]

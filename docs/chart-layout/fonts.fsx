@@ -110,3 +110,25 @@ variantChart |> GenericChart.toChartHTML
 `WithVariantSource` writes an explicit Chart Studio `variantsrc` reference where supported.
 On `scatter3d.textfont`, `scattergl.textfont` and `scatterpolargl.textfont`, use only `Normal` or `SmallCaps`. Neither `scattermapbox.textfont` nor `layout.mapbox.layers[].symbol.textfont` supports a variant. That restriction is on those exact font objects, not all fonts in a GL or map chart.
 *)
+
+(**
+## One font family per 3D label
+
+A scalar family can be a fallback list, such as `Custom "Arial, sans-serif"`.
+A sequence passed to `WithFamilies` is different: `scatter3d.textfont` uses one
+family string per point. Each entry can itself be a fallback list. Use this setter
+only where the schema allows a family array. An explicit `WithFamilySource`
+sets `familysrc` on supported fonts without loading Chart Studio data.
+*)
+
+let familyChart =
+    let font = labelFont().WithFamilies [ StyleParam.FontFamily.Arial; StyleParam.FontFamily.Custom "monospace" ]
+    Chart.Scatter3D(
+        x = [ 1; 2 ], y = [ 1; 2 ], z = [ 1; 2 ], mode = StyleParam.Mode.Text,
+        MultiText = [ "Arial label"; "Monospace label" ], UseDefaults = false)
+    |> fun chart -> GenericChart.mapTrace (TraceStyle.TextLabel<string, Trace>(TextFont = font)) chart
+    |> Chart.withSize(560., 420.)
+
+(*** hide ***)
+familyChart |> GenericChart.toChartHTML
+(*** include-it-raw ***)
