@@ -230,3 +230,22 @@ Use `.WithLegendIndentation(12.5)` for the default legend or
 `.WithLegendIndentation(-15.0, Id: 2)` to style legend 2 from C#.
 At the layout-object level, compose `Legend.setIndentation` with `Legend.style`.
 *)
+
+(**
+## Scrolling an editable legend
+
+Drag the scrollbar thumb to see more series. In Plotly.js 2.33.0 the thumb does not move the legend, even with `LegendPosition = true`. Drag the legend body to move it.
+*)
+
+let editableLegend =
+    [ 1 .. 22 ]
+    |> List.map (fun i -> Chart.Point([ 0; 1 ], [ i; i + 1 ], Name = $"Series {i:D2}", ShowLegend = true, UseDefaults = false))
+    |> Chart.combine
+    |> Chart.withSize(620, 330)
+    |> Chart.withLegendStyle(X = 0.68, Y = 1., XAnchor = StyleParam.XAnchorPosition.Left, YAnchor = StyleParam.YAnchorPosition.Top)
+    |> Chart.withConfig (Config.init(Edits = Plotly.NET.ConfigObjects.Edits.init(LegendPosition = true)))
+    |> Chart.withTitle("Editable overflow legend")
+
+(*** hide ***)
+editableLegend |> GenericChart.toChartHTML
+(*** include-it-raw ***)

@@ -95,3 +95,83 @@ let shadowDom =
                 Expect.equal point "1:5:2" "The real pointer lands on the second data point"
             })
     })
+
+let private drag (page: IPage) (xy: float array) dx dy =
+    task {
+        do! page.Mouse.MoveAsync(decimal xy[0], decimal xy[1])
+        do! page.Mouse.DownAsync()
+        for i in 1..6 do
+            do! page.Mouse.MoveAsync(decimal xy[0] + (decimal i/6M)*dx, decimal xy[1] + (decimal i/6M)*dy)
+        do! page.Mouse.UpAsync()
+    }
+
+/// Measure a real scrollbox, the anchor and the first entry after each physical drag.
+let legendInteraction (page: IPage) (graphId: string) =
+    let point kind =
+        page.EvaluateFunctionAsync<float[]>(
+            """(id,kind) => {
+                const g=document.getElementById(id), l=g.querySelector('.legend');
+                const selector=kind==='thumb'?'.scrollbar':'.bg';
+                const n=l.querySelector(selector), r=n.getBoundingClientRect();
+                const xy=kind==='thumb'?[r.left+r.width/2,r.top+r.height/2]:[r.left+3,r.top+3];
+                if (r.width<=0 || r.height<=0 || !l.contains(document.elementFromPoint(...xy))) throw Error('Drag target not rendered: '+kind);
+                if (kind==='thumb' && document.elementFromPoint(...xy)!==n) throw Error('Pointer cannot reach scrollbar');
+                return xy;
+            }""", [|box graphId;box kind|])
+    let metric () =
+        page.EvaluateFunctionAsync<float[]>(
+            """async id => {
+                await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                const g=document.getElementById(id), l=g.querySelector('.legend');
+                const scroll=l.querySelector('.scrollbox');
+                const t=l.transform.baseVal.consolidate().matrix;
+                return [t.e,t.f,g._fullLayout.legend.x,g._fullLayout.legend.y,
+                    scroll.transform.baseVal.consolidate()?.matrix.f || 0,scroll.querySelector('.legendtext').getBoundingClientRect().top];
+            }""", [|box graphId|])
+    task {
+        let! before = metric ()
+        let! thumb = point "thumb"
+        do! drag page thumb 0M 23M
+        let! afterThumb = metric ()
+        let! body = point "body"
+        do! drag page body -32M 19M
+        let! afterBody = metric ()
+        return [|before; afterThumb; afterBody|]
+    }
+
+let editLegend source editable (session: Session) =
+    task {
+        do! session.Page.SetViewportAsync(ViewPortOptions(Width=1050, Height=620))
+        let! _ = session.Page.AddScriptTagAsync(AddTagOptions(Content = source))
+        let! version = session.Page.EvaluateFunctionAsync<string>(
+            """async (wire, editable) => {
+                const f=JSON.parse(wire), g=document.body.appendChild(document.createElement('div'));
+                if (f.config?.edits?.legendPosition!==true) throw Error('Expected Edits.init legend-position config');
+                g.id='legend-scroll-control';
+                await Plotly.newPlot(g,f.data,f.layout,{...f.config,edits:{legendPosition:editable},displayModeBar:false});
+                if (g._context.edits.legendPosition!==editable || g.querySelectorAll('.legend .legendtext').length!==22 ||
+                    g._fullLayout.legend._height<=g._fullLayout.legend._maxHeight) throw Error('Legend must overflow with intended editing setting');
+                return Plotly.version;
+            }""", [|box (GenericChart.toJson (overflowingLegend ()));box editable|])
+        let! obs = legendInteraction session.Page "legend-scroll-control"
+        return version, obs
+    }
+
+let legendOutcomes (obs: float[][]) =
+    let a,b,c=obs[0],obs[1],obs[2]
+    let sameAnchor (x:float[]) (y:float[]) = Array.forall2 (fun u v -> abs (u-v)<0.01) x.[0..3] y.[0..3]
+    let scrollDiff = b[4]-a[4]
+    let firstEntryRelativeY = (b[5]-b[1])-(a[5]-a[1])
+    scrollDiff < -5. && abs (firstEntryRelativeY-scrollDiff)<1., sameAnchor a b, not (sameAnchor b c)
+
+[<Tests>]
+let legendScrollbar =
+    testCaseAsync "Overflowing legend thumb scrolls without moving editable anchor; body still moves (#6997)" (async {
+        for editable in [true;false] do
+            do! run $"2.33-legend-scroll-{editable}" rejectNetwork false (fun session -> task {
+                let! version, obs = editLegend plotlySource.Value editable session
+                printfn "2.33 legend editable=%b: %A" editable obs
+                Expect.equal version "2.33.0" "Exact bundled script"
+                Expect.equal (legendOutcomes obs) (true, true, editable) "Measured scroll, stationary anchor, and body movement only when editable"
+            })
+    })
