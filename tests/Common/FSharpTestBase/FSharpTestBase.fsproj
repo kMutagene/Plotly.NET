@@ -33,6 +33,7 @@
     <Compile Include="TestCharts\UpstreamFeatures\2.34.ScatterGlPan.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.34.MixedHover.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.34.HoverToggle.fs" />
+    <Compile Include="TestCharts\UpstreamFeatures\2.34.OverlayZOrder.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.32.TitleStandoff.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.32.TickAngles.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.RawCone.fs" />

@@ -25,6 +25,7 @@ Plotly.js 2.34.0 parity (unreleased):
 - Live ScatterGL remains visible while panning or zooming a date axis.
 - Keep mixed bar and scatter hover labels separated.
 - Use the Cartesian `togglehover` button through `layout.modebar.add`.
+- Respect existing SVG `Chart.withZOrder` across overlaying Cartesian axes.
 
 Plotly.js 2.33.0 parity (unreleased):
 
