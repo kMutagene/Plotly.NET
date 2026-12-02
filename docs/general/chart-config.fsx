@@ -178,10 +178,10 @@ Use `Edits.init(LegendPosition = true)` to let readers move the legend by draggi
 (**
 ## Toggle Cartesian hover from the modebar
 
-The `togglehover` button is opt-in. Add its lowercase name to the **layout** modebar;
-this is not a `Config` button. Click once to hide hover labels and again to enable
-comparison hover (along the x axis in this example).
-The legacy `v1hovermode` group does not imply this toggle.
+With Plotly.js 2.34.0, the Cartesian hover toggle is opt-in. The example below adds
+the lowercase name `togglehover` to `layout.modebar.add`. Click once to hide hover
+labels and again to enable comparison hover (along the x axis in this example).
+The toggle is not included by default or by the legacy `v1hovermode` group.
 *)
 
 let hoverToggle =
@@ -200,3 +200,15 @@ hoverToggle
 (*** hide ***)
 hoverToggle |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+(**
+Alternatively, leave `layout.modebar.add` unset and apply the following config with
+`Chart.withConfig hoverToggleConfig`. The typed button `StyleParam.ModeBarButton.ToggleHover`
+serializes as the camel-case `"toggleHover"` in `config.modeBarButtonsToAdd`.
+*)
+
+let hoverToggleConfig =
+    Config.init (
+        DisplayModeBar = true,
+        ModeBarButtonsToAdd = [ StyleParam.ModeBarButton.ToggleHover ]
+    )
