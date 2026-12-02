@@ -1242,6 +1242,12 @@ module StyleParam =
         override this.ToString() = this |> FontWeight.toString
         member this.Convert() = this |> FontWeight.convert
 
+    /// A named or numeric weight for an ordered font array. Numeric weights must be in the range 1 to 1000.
+    [<RequireQualifiedAccess>]
+    type FontWeightValue =
+        | Named of FontWeight
+        | Numeric of int
+
     /// Named font styles supported by Plotly.js 2.32.
     [<RequireQualifiedAccess>]
     type FontStyle =

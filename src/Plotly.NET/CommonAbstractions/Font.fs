@@ -8,6 +8,12 @@ open DynamicObj
 type Font() =
     inherit DynamicObj()
 
+    let validateNumericWeight parameterName weight =
+        if weight < 1 || weight > 1000 then
+            invalidArg parameterName "Numeric font weights must be between 1 and 1000, inclusive."
+
+        weight
+
     /// Sets a single font weight, replacing any per-point weights, and returns this font.
     member this.WithWeight(weight: StyleParam.FontWeight) =
         this |> DynObj.withProperty "weight" (StyleParam.FontWeight.toString weight)
@@ -19,6 +25,29 @@ type Font() =
     /// Sets an explicit Chart Studio weightsrc reference where supported. Does not fetch data.
     member this.WithWeightSource(source: string) =
         this |> DynObj.withProperty "weightsrc" source
+
+    /// Sets an integer font weight from 1 to 1000 where numeric weights are supported, and returns this font.
+    member this.WithNumericWeight(weight: int) =
+        let value = validateNumericWeight (nameof weight) weight
+        this |> DynObj.withProperty "weight" value
+
+    /// Sets ordered integer weights where both numeric and per-point weights are supported.
+    /// Every weight is validated before replacing the previous weight.
+    member this.WithNumericWeights(weights: seq<int>) =
+        let values = weights |> Seq.map (validateNumericWeight (nameof weights)) |> Seq.toArray
+        this |> DynObj.withProperty "weight" values
+
+    /// Sets ordered mixed named and integer weights where both numeric and per-point weights are supported.
+    /// Every numeric weight is validated before replacing the previous weight.
+    member this.WithWeightValues(weights: seq<StyleParam.FontWeightValue>) =
+        let values =
+            weights
+            |> Seq.map (function
+                | StyleParam.FontWeightValue.Named value -> box (StyleParam.FontWeight.toString value)
+                | StyleParam.FontWeightValue.Numeric weight -> box (validateNumericWeight (nameof weights) weight))
+            |> Seq.toArray
+
+        this |> DynObj.withProperty "weight" values
 
     /// Sets a single font style, replacing any per-point values, and returns this font.
     member this.WithStyle(style: StyleParam.FontStyle) =
