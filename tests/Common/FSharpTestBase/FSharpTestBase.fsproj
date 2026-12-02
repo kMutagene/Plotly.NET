@@ -20,6 +20,7 @@
     <Compile Include="TestCharts\UpstreamFeatures\2.28.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.29.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.30.LegendIndentation.fs" />
+    <Compile Include="TestCharts\UpstreamFeatures\2.31.ShapeLayer.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.ZOrder.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.30.FillGradient.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.27.fs" />

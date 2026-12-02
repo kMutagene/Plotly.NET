@@ -1953,6 +1953,23 @@ module StyleParam =
         override this.ToString() = this |> Layer.toString
         member this.Convert() = this |> Layer.convert
 
+    /// Determines where a shape is drawn relative to gridlines and traces.
+    [<RequireQualifiedAccess>]
+    type ShapeLayer =
+        | Below
+        | Between
+        | Above
+
+        static member toString =
+            function
+            | Below -> "below"
+            | Between -> "between"
+            | Above -> "above"
+
+        static member convert = ShapeLayer.toString >> box
+        override this.ToString() = this |> ShapeLayer.toString
+        member this.Convert() = this |> ShapeLayer.convert
+
     /// Determines the set of locations used to match entries in `locations` to regions on the map. Default: ISO-3
     [<RequireQualifiedAccess>]
     type LocationFormat =
