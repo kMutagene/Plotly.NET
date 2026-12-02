@@ -1257,6 +1257,29 @@ module StyleParam =
         override this.ToString() = this |> FontStyle.toString
         member this.Convert() = this |> FontStyle.convert
 
+    /// Capitalization variants for SVG text. GL scatter text fonts only accept Normal and SmallCaps; Mapbox text fonts do not accept variants.
+    [<RequireQualifiedAccess>]
+    type FontVariant =
+        | Normal
+        | SmallCaps
+        | AllSmallCaps
+        | AllPetiteCaps
+        | PetiteCaps
+        | Unicase
+
+        static member toString =
+            function
+            | Normal -> "normal"
+            | SmallCaps -> "small-caps"
+            | AllSmallCaps -> "all-small-caps"
+            | AllPetiteCaps -> "all-petite-caps"
+            | PetiteCaps -> "petite-caps"
+            | Unicase -> "unicase"
+
+        static member convert = FontVariant.toString >> box
+        override this.ToString() = this |> FontVariant.toString
+        member this.Convert() = this |> FontVariant.convert
+
     /// Names of installed font families
     [<RequireQualifiedAccess>]
     type FontFamily =

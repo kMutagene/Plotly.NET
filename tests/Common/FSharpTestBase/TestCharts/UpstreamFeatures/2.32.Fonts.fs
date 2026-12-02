@@ -20,3 +20,21 @@ let style () =
         (baseFont().WithWeight(StyleParam.FontWeight.Normal).WithStyles [ StyleParam.FontStyle.Normal; StyleParam.FontStyle.Italic ])
     |> Chart.withTitle("Italic title", TitleFont = baseFont().WithStyle StyleParam.FontStyle.Italic)
     |> Chart.withSize(560., 320.)
+
+let variant () =
+    labels [ "normal glyphs"; "small caps"; "all small caps"; "all petite caps"; "petite caps"; "unicase" ]
+        (baseFont().WithWeight(StyleParam.FontWeight.Normal).WithVariants [ StyleParam.FontVariant.Normal; StyleParam.FontVariant.SmallCaps; StyleParam.FontVariant.AllSmallCaps; StyleParam.FontVariant.AllPetiteCaps; StyleParam.FontVariant.PetiteCaps; StyleParam.FontVariant.Unicase ])
+    |> Chart.withTitle("small caps title", TitleFont = baseFont().WithVariant StyleParam.FontVariant.SmallCaps)
+    |> Chart.withSize(860., 320.)
+
+let restrictedGlVariant () =
+    let textFont = baseFont().WithVariants [ StyleParam.FontVariant.Normal; StyleParam.FontVariant.SmallCaps ]
+    Chart.Scatter([ 1; 2 ], [ 1; 2 ], StyleParam.Mode.Text,
+        MultiText = [ "plain"; "small caps" ], UseWebGL = true, UseDefaults = false)
+    |> fun chart -> GenericChart.mapTrace (TraceStyle.TextLabel<string, Trace>(TextFont = textFont)) chart
+
+let scalarMapboxFont () =
+    let textFont = Font.init(Size = 20.).WithStyle(StyleParam.FontStyle.Italic).WithWeight(StyleParam.FontWeight.Bold)
+    Chart.ScatterMapbox([ -1.; 0. ], [ 52.; 53. ], StyleParam.Mode.Text,
+        MapboxStyle = StyleParam.MapboxStyle.WhiteBG, MultiText = [ "west"; "east" ], UseDefaults = false)
+    |> fun chart -> GenericChart.mapTrace (TraceStyle.TextLabel<string, Trace>(TextFont = textFont)) chart
