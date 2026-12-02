@@ -12,6 +12,10 @@ As a consequence, the html dsl dependency switches back from `Giraffe.ViewEngine
 
 - Bump bundled plotly.js to **2.28.0**
 
+Plotly.js 2.33.0 parity (unreleased):
+
+- Bundle the official plotly.js 2.33.0 runtime and update active CDN and locale references.
+
 Plotly.js 2.32.0 parity (unreleased):
 
 - Bundle the official plotly.js 2.32.0 runtime and update active CDN and locale references.
