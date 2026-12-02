@@ -260,3 +260,41 @@ boundaryExample |> GenericChart.toChartHTML
 (*** hide ***)
 dividerExample |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+(**
+## Multiline axis-title spacing
+
+An axis title can use `<br>` for line breaks. In Plotly.js 2.32.0 the line
+nearest the tick labels stays in the same place when you add another line.
+Set `TitleStandoff` (or `Title.init(Standoff = …)`) to request a gap in pixels.
+Leave enough margin for the title; standoff does not create unlimited space.
+The visible gap can differ from the requested offset because of font metrics
+and Plotly's collision avoidance.
+These examples use the same two-line titles and change the requested gap from
+0 to 24 pixels, with the axes on opposite sides.
+*)
+
+let titleSpacing flipped standoff =
+    let horizontal, vertical =
+        if flipped then StyleParam.Side.Top, StyleParam.Side.Left
+        else StyleParam.Side.Bottom, StyleParam.Side.Right
+    let axis side text =
+        LinearAxis.init(
+            Side = side, Ticks = StyleParam.TickOptions.Outside,
+            Title = Title.init(Text = text, Font = Font.init(Size = 24.), Standoff = standoff))
+    Chart.Point([ 100; 200; 300; 400; 500 ], [ 200; 300; 400; 500; 600 ], UseDefaults = false)
+    |> Chart.withXAxis(axis horizontal "Elapsed<br>Time")
+    |> Chart.withYAxis(axis vertical "Measured<br>Distance")
+    |> Chart.withMarginSize(Left = 115, Right = 115, Top = 115, Bottom = 115)
+    |> Chart.withSize(600., 480.)
+
+let closeTitles = titleSpacing false 0
+let spacedTitles = titleSpacing true 24
+
+(*** hide ***)
+closeTitles |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(*** hide ***)
+spacedTitles |> GenericChart.toChartHTML
+(*** include-it-raw ***)
