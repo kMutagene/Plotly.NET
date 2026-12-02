@@ -20,6 +20,18 @@ type Font() =
     member this.WithWeightSource(source: string) =
         this |> DynObj.withProperty "weightsrc" source
 
+    /// Sets a single font style, replacing any per-point values, and returns this font.
+    member this.WithStyle(style: StyleParam.FontStyle) =
+        this |> DynObj.withProperty "style" (StyleParam.FontStyle.toString style)
+
+    /// Sets ordered styles in a font context that supports per-point values, and returns this font.
+    member this.WithStyles(values: seq<StyleParam.FontStyle>) =
+        this |> DynObj.withProperty "style" (values |> Seq.map StyleParam.FontStyle.toString |> Seq.toArray)
+
+    /// Sets an explicit Chart Studio stylesrc reference where supported. Does not fetch data.
+    member this.WithStyleSource(source: string) =
+        this |> DynObj.withProperty "stylesrc" source
+
     /// Init Font()
     static member init
         (
