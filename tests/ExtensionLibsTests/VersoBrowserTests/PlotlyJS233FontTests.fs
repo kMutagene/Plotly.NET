@@ -149,3 +149,92 @@ let weights =
                 Expect.sequenceEqual observed [ "500:Metropolis Medium"; "500:Open Sans Regular"; "501:Klokantech Noto Sans Bold" ] "Font stack decisions, without claiming glyph availability"
             }))
     ]
+
+let private checkSvgStyle (session: Session) chart key css labels wire expected title =
+    task {
+        do! renderBundledFigure session chart
+        let! obs = session.Page.EvaluateFunctionAsync<string>(
+            """(key, css, labels, wire, expected, title) => {
+                const same = (a,b) => JSON.stringify(a)===JSON.stringify(b);
+                const g = document.getElementById('upstream-figure');
+                const data = g._fullData[0];
+                const svg = [...g.querySelectorAll('.textpoint text')];
+                const cssMatches = (node, want) => {
+                    const value = getComputedStyle(node)[css];
+                    if (want === 'auto') return (value.match(/rgb\(/g)||[]).length === 4;
+                    return value === want;
+                };
+                const read = svg.map(n=>[n.textContent,getComputedStyle(n)[css]]);
+                const titleNode = g.querySelector('.gtitle');
+                if (!same(read.map(v=>v[0]),labels) || !same(data.textfont[key],wire) ||
+                    !same(data.text,labels) || data.textfont.variant!=='small-caps' ||
+                    !svg.every((n,i)=>cssMatches(n,expected[i])) || !cssMatches(titleNode,title)) {
+                    throw Error(JSON.stringify({read,resolved:data.textfont[key],title:getComputedStyle(titleNode)[css]}));
+                }
+                const issues = (Plotly.validate(g.data,g.layout) || []).filter(e =>
+                    !(e.code==='dynamic' && e.container==='data' && e.astr === 'textfont.'+key &&
+                      Array.isArray(g.data[0].textfont[key]) && same(g.data[0].textfont[key],data.textfont[key])));
+                if (issues.length) throw Error(JSON.stringify(issues));
+                const schema = Plotly.PlotSchema.get();
+                const layer = schema.layout.layoutAttributes.mapbox.layers.items.layer.symbol.textfont;
+                const restricted = ['scatter3d','scattergl','scatterpolargl','scattermapbox'].map(t=>schema.traces[t].attributes.textfont);
+                if ([...restricted,layer].some(f=>f[key] || f[key+'src'])) throw Error('Found unexpected '+key+' in a non-SVG font');
+                const nodes = [];
+                const valType = {shadow:'string',lineposition:'flaglist',textcase:'enumerated'}[key];
+                const visit = n => {
+                    if (!n || typeof n !== 'object' || Array.isArray(n)) return;
+                    if (n[key]?.valType===valType) nodes.push(n);
+                    Object.values(n).forEach(visit);
+                };
+                visit(schema);
+                const count = [nodes.length,nodes.filter(n=>n[key].arrayOk).length,nodes.filter(n=>n[key+'src']).length];
+                if (!same(count,[317,81,80])) throw Error('Unexpected schema counts for '+key+': '+count);
+                return JSON.stringify({read,title:getComputedStyle(titleNode)[css],count,restricted:restricted.length+1});
+            }""", [|box key; box css; box labels; box wire; box expected; box title|])
+        printfn "2.33 SVG %s: %s" key obs
+    }
+
+[<Tests>]
+let shadowTests =
+    testList "Plotly.js 2.33 SVG shadow rendering (#6983)" [
+        testCaseAsync "shadow reaches differentiated SVG labels and a scalar title" (
+            run "2.33-shadow" rejectNetwork false (fun session -> task {
+                let labels = [| "No shadow"; "Red shadow"; "Contrast shadow" |]
+                let wire = [| "none"; "1px 2px 3px red"; "auto" |]
+                let css = [| "none"; "rgb(255, 0, 0) 1px 2px 3px"; "auto" |]
+                do! checkSvgStyle session (shadowedLabels ()) "shadow" "textShadow" labels wire css "rgb(255, 0, 0) 1px 2px 3px, rgb(0, 0, 255) 0px 0px 2px"
+            }))
+        testCaseAsync "Parcats, parcoords and Sankey render contrast shadows by default, not when explicitly disabled" (
+            run "2.33-shadow-auto-defaults" rejectNetwork false (fun session -> task {
+                use! _ = session.Page.AddScriptTagAsync(AddTagOptions(Content = plotlySource.Value))
+                let! obs = session.Page.EvaluateFunctionAsync<string>(
+                    """async () => {
+                        const controls = [
+                            [{type:'parcats', dimensions:[{label:'Category',values:['North','South']},{label:'Result',values:['Yes','No']}]},'tickfont','North'],
+                            [{type:'parcoords',dimensions:[{label:'Height',range:[1,3],values:[1,3],tickvals:[1,3],ticktext:['Low','High']},
+                                {label:'Width',range:[1,3],values:[1,3]}]},'tickfont','Low'],
+                            [{type:'sankey',node:{label:['Source','Sink']},link:{source:[0],target:[1],value:[1]}},'textfont','Source']
+                        ];
+                        const results = [];
+                        for (const [trace,key,label] of controls) {
+                            const g = document.body.appendChild(document.createElement('div'));
+                            const layout = {width:540,height:320,template:{},font:{color:'black'}};
+                            const css = () => [...g.querySelectorAll('svg text')].filter(n=>n.textContent===label)
+                                .map(n=>getComputedStyle(n).textShadow);
+                            await Plotly.newPlot(g,[trace],layout,{staticPlot:true});
+                            const actual = g._fullData[0][key].shadow;
+                            const automatic = css();
+                            await Plotly.newPlot(g,[{...trace,[key]:{shadow:'none'}}],layout,{staticPlot:true});
+                            const explicitNone = css();
+                            if (actual!=='auto' || !automatic.some(v=>(v.match(/rgb\(255, 255, 255\)/g)||[]).length===4) ||
+                                !explicitNone.length || !explicitNone.every(v=>v==='none')) {
+                                throw Error(JSON.stringify({trace:trace.type,actual,automatic,explicitNone}));
+                            }
+                            results.push({trace:trace.type,label,actual,automatic,explicitNone});
+                            Plotly.purge(g); g.remove();
+                        }
+                        return JSON.stringify(results);
+                    }""")
+                printfn "2.33 context-dependent shadow defaults: %s" obs
+            }))
+    ]

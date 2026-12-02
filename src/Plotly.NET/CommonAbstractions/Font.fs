@@ -83,6 +83,18 @@ type Font() =
     member this.WithFamilySource(source: string) =
         this |> DynObj.withProperty "familysrc" source
 
+    /// Set custom CSS or contrasting automatic text shadows on supported SVG fonts. Returns this font.
+    member this.WithShadow(value: string) =
+        this |> DynObj.withProperty "shadow" (value)
+
+    /// Sets one value per point where supported, replacing any scalar value.
+    member this.WithShadows(values: seq<string>) =
+        this |> DynObj.withProperty "shadow" (Seq.toArray values)
+
+    /// Sets an explicit Chart Studio shadowsrc reference where supported. Does not fetch data.
+    member this.WithShadowSource(source: string) =
+        this |> DynObj.withProperty "shadowsrc" source
+
     /// Init Font()
     static member init
         (

@@ -24,3 +24,9 @@ let mapboxWeights family weight =
     Chart.ScatterMapbox([ -1.; 0. ], [ 52.; 53. ], StyleParam.Mode.Text,
         MapboxStyle = StyleParam.MapboxStyle.WhiteBG, MultiText = [ "west"; "east" ], UseDefaults = false)
     |> GenericChart.mapTrace (TraceStyle.TextLabel<string, Trace>(TextFont = font))
+
+let shadowedLabels () =
+    labels [ "No shadow"; "Red shadow"; "Contrast shadow" ]
+        (baseFont().WithVariant(StyleParam.FontVariant.SmallCaps).WithShadows [ "none"; "1px 2px 3px red"; "auto" ])
+    |> Chart.withTitle("Title with two shadows", TitleFont = baseFont().WithShadow("1px 2px 3px red, 0px 0px 2px blue"))
+    |> Chart.withSize(650, 320)
