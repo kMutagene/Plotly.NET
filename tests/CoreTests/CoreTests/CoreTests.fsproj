@@ -45,6 +45,7 @@
     <Compile Include="UpstreamFeatures\2.30.LegendIndentation.fs" />
     <Compile Include="UpstreamFeatures\2.32.Runtime.fs" />
     <Compile Include="UpstreamFeatures\2.32.Fonts.fs" />
+    <Compile Include="UpstreamFeatures\2.32.TitleStandoff.fs" />
     <Compile Include="UpstreamFeatures\2.32.TickAngles.fs" />
     <Compile Include="UpstreamFeatures\2.31.HoverSubplots.fs" />
     <Compile Include="UpstreamFeatures\2.31.RawCone.fs" />
