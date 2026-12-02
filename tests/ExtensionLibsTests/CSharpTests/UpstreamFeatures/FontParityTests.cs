@@ -49,4 +49,18 @@ public class FontParityTests
         Assert.Equal("bold", (string?)text["weight"]);
         Assert.Equal("italic", (string?)figure["layout"]!["legend"]!["font"]!["style"]);
     }
+
+    [Fact]
+    public void Plotly232VariantUsesOrdinaryScalarAndPerPointFontCalls()
+    {
+        var font = new Font().WithWeight(StyleParam.FontWeight.Bold);
+        Assert.Same(font, font.WithVariants(new[] { StyleParam.FontVariant.Normal, StyleParam.FontVariant.SmallCaps, StyleParam.FontVariant.AllSmallCaps, StyleParam.FontVariant.AllPetiteCaps, StyleParam.FontVariant.PetiteCaps, StyleParam.FontVariant.Unicase }));
+        font.WithVariantSource("account:grid:variants");
+        var figure = Figure(Labels(font).WithLegendStyle(Font: new Font().WithVariant(StyleParam.FontVariant.SmallCaps)));
+        var text = figure["data"]![0]!["textfont"]!;
+        Assert.Equal(new[] { "normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase" }, text["variant"]!.Values<string>());
+        Assert.Equal("account:grid:variants", (string?)text["variantsrc"]);
+        Assert.Equal("bold", (string?)text["weight"]);
+        Assert.Equal("small-caps", (string?)figure["layout"]!["legend"]!["font"]!["variant"]);
+    }
 }
