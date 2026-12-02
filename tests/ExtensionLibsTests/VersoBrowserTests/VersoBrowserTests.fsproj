@@ -21,6 +21,7 @@
     <Compile Include="ParcatsCountTests.fs" />
     <Compile Include="PlotlyJS232FontsTests.fs" />
     <Compile Include="PlotlyJS233FontTests.fs" />
+    <Compile Include="PlotlyJS233RuntimeTests.fs" />
     <Compile Include="PlotlyJS232TitleStandoffTests.fs" />
     <Compile Include="PlotlyJS232TickAnglesTests.fs" />
     <Compile Include="Main.fs" />
