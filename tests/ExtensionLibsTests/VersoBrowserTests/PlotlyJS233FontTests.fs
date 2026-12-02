@@ -66,7 +66,11 @@ let weights =
                         const bounds = nodes.every(n => n.weight.min === 1 && n.weight.max === 1000 && n.weight.extras.join(',') === 'normal,bold');
                         const withArrays = nodes.filter(n => n.weight.arrayOk).length;
                         const withSrc = nodes.filter(n => n.weightsrc).length;
-                        if (!bounds || nodes.length !== 320 || withArrays !== 82 || withSrc !== 81) {
+                        const subtitle = schema.layout.layoutAttributes.title.subtitle.font;
+                        if (!nodes.includes(subtitle) || subtitle.weight.arrayOk || subtitle.weightsrc) {
+                            throw Error('Plot subtitle adds one scalar weight, not an array or source');
+                        }
+                        if (!bounds || nodes.length !== 321 || withArrays !== 82 || withSrc !== 81) {
                             throw Error(JSON.stringify({bounds,paths:nodes.length,withArrays,withSrc}));
                         }
                         const g = document.getElementById('upstream-figure');
@@ -188,7 +192,11 @@ let private checkSvgStyle (session: Session) chart key css labels wire expected 
                 };
                 visit(schema);
                 const count = [nodes.length,nodes.filter(n=>n[key].arrayOk).length,nodes.filter(n=>n[key+'src']).length];
-                if (!same(count,[317,81,80])) throw Error('Unexpected schema counts for '+key+': '+count);
+                const subtitle = schema.layout.layoutAttributes.title.subtitle.font;
+                if (!nodes.includes(subtitle) || subtitle[key].arrayOk || subtitle[key+'src']) {
+                    throw Error('Plot subtitle adds one scalar ' + key + ', not an array or source');
+                }
+                if (!same(count,[318,81,80])) throw Error('Unexpected schema counts for '+key+': '+count);
                 return JSON.stringify({read,title:getComputedStyle(titleNode)[css],count,restricted:restricted.length+1});
             }""", [|box key; box css; box labels; box wire; box expected; box title|])
         printfn "2.33 SVG %s: %s" key obs

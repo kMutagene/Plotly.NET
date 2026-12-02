@@ -36,7 +36,7 @@ let unicode =
                 |> GenericChart.toEmbeddedHTML
             do! insert s "unicode" embedded
             let! labels = waitForUnicodeLabels s
-            Expect.sequenceEqual labels (Array.append [| "2.33.0" |] unicodeExpected) "Offline browser chart; this is not a change to the user data"
+            Expect.sequenceEqual labels (Array.append [| Globals.PLOTLYJS_VERSION |] unicodeExpected) "Offline browser chart; this is not a change to the user data"
             Expect.isEmpty s.ScriptRequests "Full does not fetch a script"
         }))
 
@@ -91,7 +91,7 @@ let shadowDom =
             do! run $"2.33-shadow-host-{useShadow}-{scaled}" rejectNetwork false (fun session -> task {
                 let! version, cursor, point = shadowPointer plotlySource.Value useShadow scaled session
                 printfn "2.33 pointer shadow=%b scaled=%b cursor=%A point=%s" useShadow scaled cursor point
-                Expect.equal version "2.33.0" "Exact bundled script"
+                Expect.equal version Globals.PLOTLYJS_VERSION "Exact bundled script"
                 Expect.equal point "1:5:2" "The real pointer lands on the second data point"
             })
     })
@@ -171,7 +171,7 @@ let legendScrollbar =
             do! run $"2.33-legend-scroll-{editable}" rejectNetwork false (fun session -> task {
                 let! version, obs = editLegend plotlySource.Value editable session
                 printfn "2.33 legend editable=%b: %A" editable obs
-                Expect.equal version "2.33.0" "Exact bundled script"
+                Expect.equal version Globals.PLOTLYJS_VERSION "Exact bundled script"
                 Expect.equal (legendOutcomes obs) (true, true, editable) "Measured scroll, stationary anchor, and body movement only when editable"
             })
     })
@@ -327,13 +327,12 @@ let private isoWires volume =
             data.[key] <- match value with Some limit -> new Newtonsoft.Json.Linq.JValue(limit) | None -> Newtonsoft.Json.Linq.JValue.CreateNull()
         f.ToString(Newtonsoft.Json.Formatting.None))
 
-let isoLimits source expectedVersion (session: Session) =
+let isoLimits source (expectedVersion: string) (session: Session) =
     task {
         let! _ = session.Page.AddScriptTagAsync(AddTagOptions(Content = source))
         return! session.Page.EvaluateFunctionAsync<string>(
-            """async (expectedVersion, collections) => {
+            """async (expectedVersion, corrected, collections) => {
                 if(Plotly.version!==expectedVersion) throw Error('Wrong runtime '+Plotly.version);
-                const corrected=expectedVersion==='2.33.0';
                 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
                 const bounds=(t,k)=>Object.hasOwn(t,k)?t[k]:'omitted';
                 const actual=t=>[t._vMin,t._vMax,t.cmin,t.cmax];
@@ -392,13 +391,13 @@ let isoLimits source expectedVersion (session: Session) =
                     result.push(rows);
                 }
                 return JSON.stringify(result);
-            }""", [|box expectedVersion;box [|isoWires false;isoWires true|]|])
+            }""", [|box expectedVersion; box (System.Version.Parse expectedVersion >= System.Version(2, 33, 0)); box [|isoWires false;isoWires true|]|])
     }
 
 [<Tests>]
 let automaticIsoMax =
     testCaseAsync "Null upper and lower limits are independent in shared isosurface/volume calc (#7002)" (
         run "2.33-iso-limits" rejectNetwork false (fun session -> task {
-            let! obs = isoLimits plotlySource.Value "2.33.0" session
+            let! obs = isoLimits plotlySource.Value Globals.PLOTLYJS_VERSION session
             printfn "2.33 isosurface and volume: %s" obs
         }))
