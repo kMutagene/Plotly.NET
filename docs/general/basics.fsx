@@ -160,3 +160,30 @@ var data = [{"type":"scatter","x":[0,1,2],"y":[0,1,2]}];
 ```
 
 *)
+
+
+(**
+## Plot subtitles
+
+Use `Title.WithSubtitle` with `Chart.withTitle` to add text below the plot title. A subtitle
+can have its own scalar `Font` and multiple lines separated by `<br>`. If you omit its size,
+Plotly.js uses 70% of the main title size, rounded to the nearest pixel. Subtitles are for the
+plot title, not axis, legend or colorbar titles.
+*)
+
+let subtitleExample =
+    let subtitle =
+        Subtitle.init(Text = "Four observations<br>Instrument A")
+            .WithFont(Font.init(Color = Color.fromString "purple").WithStyle(StyleParam.FontStyle.Italic))
+    let title = Title.init(Text = "Daily measurements", Font = Font.init(Size = 24.))
+    Chart.Line([ 1; 2; 3; 4 ], [ 10; 12; 11; 13 ], UseDefaults = false)
+    |> Chart.withTitle (title.WithSubtitle(subtitle))
+
+(*** condition: ipynb ***)
+#if IPYNB
+subtitleExample
+#endif // IPYNB
+
+(*** hide ***)
+subtitleExample |> GenericChart.toChartHTML
+(*** include-it-raw ***)

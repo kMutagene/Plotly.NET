@@ -4,8 +4,47 @@ open System.Runtime.InteropServices
 
 open DynamicObj
 
+/// Text and scalar font for a plot subtitle (layout.title.subtitle).
+type Subtitle() =
+    inherit DynamicObj()
+
+    /// Sets the subtitle's text and returns the same subtitle.
+    member this.WithText(text: string) =
+        this |> DynObj.withProperty "text" text
+
+    /// Sets the subtitle's scalar font and returns the same subtitle.
+    member this.WithFont(font: Font) =
+        this |> DynObj.withProperty "font" font
+
+    /// <summary>Creates a plot subtitle. Unspecified fields use Plotly.js defaults.</summary>
+    /// <param name="Text">Subtitle text. Use &lt;br&gt; to start a new line.</param>
+    /// <param name="Font">Scalar font. An omitted size resolves to 70 percent of the plot title size, rounded.</param>
+    static member init
+        (
+            [<Optional; DefaultParameterValue(null)>] ?Text: string,
+            [<Optional; DefaultParameterValue(null)>] ?Font: Font
+        ) =
+        Subtitle() |> Subtitle.style(?Text = Text, ?Font = Font)
+
+    /// <summary>Sets the supplied subtitle properties in place, preserving unspecified fields.</summary>
+    /// <param name="Text">Subtitle text.</param>
+    /// <param name="Font">Scalar subtitle font.</param>
+    static member style
+        (
+            [<Optional; DefaultParameterValue(null)>] ?Text: string,
+            [<Optional; DefaultParameterValue(null)>] ?Font: Font
+        ) =
+        fun (subtitle: Subtitle) ->
+            subtitle
+            |> DynObj.withOptionalProperty "text" Text
+            |> DynObj.withOptionalProperty "font" Font
+
 type Title() =
     inherit DynamicObj()
+
+    /// Sets the plot subtitle and returns the same title. Use with Chart.withTitle; axis, legend, and colorbar titles do not support subtitles.
+    member this.WithSubtitle(subtitle: Subtitle) =
+        this |> DynObj.withProperty "subtitle" subtitle
 
     /// <summary>
     /// Returns a new Title object with the given styling. Note that this is a multi-purpose object that can be used as plot or different axis titles, with some attributes being only used in some layouts Note that this is a multi-purpose object that can be used as plot or different axis titles, with some attributes being only used in some layouts
