@@ -66,3 +66,25 @@ C# uses the same fluent calls, for example
 `new Font().WithWeight(StyleParam.FontWeight.Bold)` or
 `new Font().WithWeights(new[] { StyleParam.FontWeight.Normal, StyleParam.FontWeight.Bold })`.
 *)
+
+(**
+## Style
+
+Use `Normal` or `Italic`. Style can be combined with weight.
+*)
+
+let styleChart =
+    labelChart [ "Normal style"; "Italic style" ]
+        (labelFont().WithWeight(StyleParam.FontWeight.Normal).WithStyles [ StyleParam.FontStyle.Normal; StyleParam.FontStyle.Italic ])
+    |> Chart.withTitle("Italic title", TitleFont = labelFont().WithStyle StyleParam.FontStyle.Italic)
+    |> Chart.withSize(560., 320.)
+
+(*** hide ***)
+styleChart |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(**
+`WithStyle` sets one value and `WithStyles` sets a sequence in a font that accepts a per-point array.
+`WithStyleSource` writes an explicit Chart Studio `stylesrc` reference where supported.
+Omitting all three does not change the font or its Chart Studio reference.
+*)

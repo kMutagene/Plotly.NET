@@ -16,6 +16,7 @@ Plotly.js 2.32.0 parity (unreleased):
 
 - Bundle the official plotly.js 2.32.0 runtime and update active CDN and locale references.
 - Set normal or bold font weight with `Font.WithWeight` and `Font.WithWeights` in supported contexts.
+- Italic and normal styles in layout and trace text with `Font.WithStyle` and `Font.WithStyles`.
 
 Plotly.js 2.31.1 parity (unreleased):
 
