@@ -22,6 +22,7 @@
     <Compile Include="PlotlyJS232FontsTests.fs" />
     <Compile Include="PlotlyJS233FontTests.fs" />
     <Compile Include="PlotlyJS233RuntimeTests.fs" />
+    <Compile Include="PlotlyJS234SubtitleTests.fs" />
     <EmbeddedResource Include="UpstreamFixtures/2.33.SurfaceTimeRange.json" />
     <Compile Include="PlotlyJS232TitleStandoffTests.fs" />
     <Compile Include="PlotlyJS232TickAnglesTests.fs" />
