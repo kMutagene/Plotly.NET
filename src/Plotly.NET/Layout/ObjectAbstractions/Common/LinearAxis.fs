@@ -25,6 +25,10 @@ type LinearAxis() =
     member this.WithTickLabelIndexSource(source: string) =
         this |> DynObj.withProperty "ticklabelindexsrc" source
 
+    /// Move tick labels perpendicular to a Cartesian axis by signed pixels, independently of the axis title and ticks.
+    member this.WithTickLabelStandoff(standoff: int) =
+        this |> DynObj.withProperty "ticklabelstandoff" standoff
+
     /// <summary>
     /// Initialize a LinearAxis object that can be used as a positional scale for Y, X or Z coordinates.
     /// </summary>

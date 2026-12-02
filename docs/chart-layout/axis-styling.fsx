@@ -358,3 +358,26 @@ periodEnds
 (*** hide ***)
 periodEnds |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## Move tick labels away from the axis
+
+`WithTickLabelStandoff` moves Cartesian tick labels **perpendicular** to their axis, in pixels.
+A positive value sends outside labels farther out and inside labels deeper into the plot.
+A negative value reverses that movement. This setting does not move the tick marks and is
+separate from the axis title's `Standoff`.
+*)
+
+let labelsAwayFromXAxis =
+    Chart.Point([ 1; 5; 9 ], [ 1; 5; 9 ], UseDefaults = false)
+    |> Chart.withXAxis (LinearAxis.init(ShowLine = true, Ticks = StyleParam.TickOptions.Outside).WithTickLabelStandoff(19))
+
+(*** condition: ipynb ***)
+#if IPYNB
+labelsAwayFromXAxis
+#endif // IPYNB
+
+(*** hide ***)
+labelsAwayFromXAxis |> GenericChart.toChartHTML
+(*** include-it-raw ***)
