@@ -36,6 +36,12 @@ namespace Plotly.NET.CSharp
         public static GenericChart WithZOrder(this GenericChart gChart, int zOrder) =>
             Plotly.NET.Chart.withZOrder(zOrder).Invoke(gChart);
 
+        /// <summary>Displays cones in actual vector lengths without changing other traces.</summary>
+        /// <param name="gChart">The chart to style.</param>
+        /// <param name="SizeRef">Optional size multiplier. Omission preserves the existing reference, if any.</param>
+        public static GenericChart WithConeRawSizeMode(this GenericChart gChart, double? SizeRef = null) =>
+            Plotly.NET.Chart.withConeRawSizeMode(SizeRef is double value ? FSharpOption<double>.Some(value) : null).Invoke(gChart);
+
         /// <summary>
         /// Saves the given Chart as html file at the given path (.html file extension is added if not present).
         /// Optionally opens the generated file in the browser.
