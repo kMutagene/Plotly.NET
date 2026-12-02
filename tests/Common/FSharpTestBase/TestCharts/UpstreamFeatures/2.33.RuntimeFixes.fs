@@ -41,3 +41,15 @@ let projectedTriangle offset =
     |> Chart.withScene(Scene.init(AspectMode = StyleParam.AspectMode.Cube, Camera = camera, XAxis = axis (), YAxis = axis (), ZAxis = axis ()))
     |> Chart.withSize(640, 640)
     |> Chart.withLayoutStyle(Margin = Margin.init(Left = 0, Right = 0, Top = 0, Bottom = 0))
+
+let smallTimeSurface () =
+    let camera = Camera.init(
+        Center = CameraCenter.init(X = 0.11, Y = 0.19, Z = -0.3),
+        Eye = CameraEye.init(X = 1.44, Y = 1.53, Z = 1.02))
+    Chart.Surface(
+        [ [ 1001; 1002 ]; [ 1002; 1001 ] ],
+        X = [ 0.1; 0.2 ], Y = [ "2024-02-03T10:00:00"; "2024-02-03T11:00:00" ], UseDefaults = false)
+    |> Chart.withScene(Scene.init(Camera = camera, AspectRatio = AspectRatio.init(X = 1., Y = 2., Z = 0.5),
+                                  YAxis = LinearAxis.init(AxisType = StyleParam.AxisType.Date)))
+    |> Chart.withTitle("Surface plot with time axis with small timerange")
+    |> Chart.withSize(600, 400)
