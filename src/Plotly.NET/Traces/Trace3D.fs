@@ -46,6 +46,16 @@ type Trace3D(traceTypeName) =
 /// Create various functions for applying 3D chart styles to traces
 type Trace3DStyle() =
 
+    /// Displays cones in actual vector lengths. An omitted size reference leaves an existing reference unchanged.
+    /// Other trace types are unchanged.
+    static member SetConeRawSizeMode([<Optional; DefaultParameterValue(null)>] ?SizeRef: float) =
+        fun (trace: 'T :> Trace) ->
+            if trace.``type`` = "cone" then
+                trace.SetProperty("sizemode", "raw")
+                trace |> DynObj.withOptionalProperty "sizeref" SizeRef |> ignore
+
+            trace
+
     // ######################## 3d-Charts
 
     static member SetScene(?SceneId: StyleParam.SubPlotId) =
