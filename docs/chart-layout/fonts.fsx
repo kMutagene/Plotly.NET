@@ -169,3 +169,27 @@ let familyChart =
 (*** hide ***)
 familyChart |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## Text shadows
+
+Use a CSS `text-shadow` string, `none`, or `auto` for a contrasting shadow. A comma-separated CSS shadow list is one scalar; use `WithShadows` for a different value per point. The default is `auto` on `parcats.tickfont`, `parcoords.tickfont` and `sankey.textfont`, otherwise `none`.
+
+`WithShadowSource` writes an explicit `shadowsrc` reference in contexts that support it.
+C# callers use the same fluent methods. A scalar call replaces an earlier array and vice versa.
+The three SVG-only font fields are not available on `scatter3d.textfont`,
+`scattergl.textfont`, `scatterpolargl.textfont`, `scattermapbox.textfont` or
+`layout.mapbox.layers[].symbol.textfont`. This does not restrict SVG titles or
+hover labels elsewhere on those figures.
+*)
+
+let shadowedLabels =
+    labelChart [ "No shadow"; "Red shadow"; "Contrast shadow" ]
+        (labelFont().WithVariant(StyleParam.FontVariant.SmallCaps).WithShadows [ "none"; "1px 2px 3px red"; "auto" ])
+    |> Chart.withTitle("Title with two shadows", TitleFont = labelFont().WithShadow("1px 2px 3px red, 0px 0px 2px blue"))
+    |> Chart.withSize(650, 320)
+
+(*** hide ***)
+shadowedLabels |> GenericChart.toChartHTML
+(*** include-it-raw ***)
