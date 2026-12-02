@@ -48,4 +48,44 @@ let tests =
                 Expect.equal title "italic" "Title computed style"
                 Expect.sequenceEqual labels [ "Normal style:normal"; "Italic style:italic" ] "Computed styles by label"
             }))
+        testCaseAsync "Variant applies to rendered title and individual SVG labels" (
+            run "2.32-variant" rejectNetwork false (fun session -> task {
+                do! render session (variant ())
+                let! labels = session.Page.EvaluateFunctionAsync<string[]>(
+                    """() => [...document.querySelectorAll('#upstream-figure .textpoint text')]
+                        .map(n => `${n.textContent}:${getComputedStyle(n).fontVariantCaps}`)""")
+                let! title = session.Page.EvaluateFunctionAsync<string>(
+                    """() => getComputedStyle(document.querySelector('#upstream-figure .gtitle')).fontVariantCaps""")
+                printfn "2.32 variant: title=%s; labels=%A" title labels
+                Expect.equal title "small-caps" "Title computed style"
+                Expect.sequenceEqual labels [ "normal glyphs:normal"; "small caps:small-caps"; "all small caps:all-small-caps"; "all petite caps:all-petite-caps"; "petite caps:petite-caps"; "unicase:unicase" ] "Computed styles by label"
+            }))
+        testCaseAsync "GL and Mapbox schema restrictions are scoped to their exact text fonts" (
+            run "2.32-font-variant-context" rejectNetwork false (fun s -> task {
+                do! render s (restrictedGlVariant ())
+                let! controls = s.Page.EvaluateFunctionAsync<bool>(
+                    """mapJson => {
+                        const g = document.getElementById('upstream-figure');
+                        const map = JSON.parse(mapJson);
+                        const schema = Plotly.PlotSchema.get();
+                        const attrs = type => schema.traces[type].attributes.textfont;
+                        const allowed = ['normal', 'small-caps'];
+                        const restricted = ['scatter3d','scattergl','scatterpolargl'].every(type =>
+                            JSON.stringify(attrs(type).variant.values) === JSON.stringify(allowed));
+                        const gl = JSON.parse(JSON.stringify(g.data));
+                        gl[0].textfont.variant = 'all-small-caps';
+                        const rejected = (Plotly.validate(gl, g.layout) || []).some(issue =>
+                            issue.astr === 'textfont.variant' && issue.code === 'value');
+                        const layer = schema.layout.layoutAttributes.mapbox.layers.items.layer.symbol.textfont;
+                        const mapFont = attrs('scattermapbox');
+                        const mapIssues = d => (Plotly.validate(d, map.layout) || []).filter(issue => issue.path[0] === 'textfont');
+                        const validMapFont = mapIssues(map.data).length === 0;
+                        map.data[0].textfont.variant = 'small-caps';
+                        const invalidMapFont = mapIssues(map.data).some(issue => issue.astr === 'textfont.variant');
+                        return g._fullData[0].type === 'scattergl' && g._fullData[0].textfont.variant.join(',') === allowed.join(',') &&
+                            restricted && rejected && validMapFont && invalidMapFont &&
+                            [mapFont,layer].every(font => !font.variant && !font.style.arrayOk && !font.weight.arrayOk);
+                    }""", [| box (GenericChart.toFigureJson (scalarMapboxFont ())) |])
+                Expect.isTrue controls "Resolved GL variant, restricted GL choice, and scalar-only Mapbox font without a network fetch."
+            }))
     ]
