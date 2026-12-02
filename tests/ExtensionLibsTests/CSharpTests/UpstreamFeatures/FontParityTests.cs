@@ -117,6 +117,21 @@ public class FontParityTests
     }
 
     [Fact]
+    public void Plotly233TextCaseUsesOrdinaryScalarArrayAndSourceCalls()
+    {
+        var font = new Font().WithNumericWeight(537);
+        Assert.Same(font, font.WithTextCases(new[] { StyleParam.FontTextCase.Normal, StyleParam.FontTextCase.WordCaps, StyleParam.FontTextCase.Upper, StyleParam.FontTextCase.Lower }));
+        Assert.Same(font, font.WithTextCaseSource("account:grid:textcase"));
+        var chart = Labels(font).WithLegendStyle(Font: new Font().WithTextCase(StyleParam.FontTextCase.Upper));
+        var figure = Figure(chart);
+        var text = figure["data"]![0]!["textfont"]!;
+        Assert.Equal(new[] { "normal", "word caps", "upper", "lower" }, text["textcase"]!.Values<string>());
+        Assert.Equal("account:grid:textcase", (string?)text["textcasesrc"]);
+        Assert.Equal(537, (int)text["weight"]!);
+        Assert.Equal("upper", (string?)figure["layout"]!["legend"]!["font"]!["textcase"]);
+    }
+
+    [Fact]
     public void Plotly232FamiliesReachScatter3dText()
     {
         var font = Font.init(StyleParam.FontFamily.Arial, 20.0, null);

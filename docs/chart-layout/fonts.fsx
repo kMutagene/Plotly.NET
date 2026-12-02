@@ -214,3 +214,24 @@ let decoratedLabels =
 (*** hide ***)
 decoratedLabels |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## Text case
+
+Use `WithTextCase` or `WithTextCases` to transform SVG text at display time. `WordCaps` uses CSS `capitalize`. `Upper` and `Lower` set uppercase and lowercase. The original strings and font variant are not changed.
+
+`WithTextCaseSource` writes an explicit `textcasesrc` reference in contexts that support it.
+C# callers use the same fluent methods. A scalar call replaces an earlier array and vice versa.
+
+*)
+
+let transformedLabels =
+    labelChart [ "MiXeD original"; "two words"; "Make Upper"; "Make Lower" ]
+        (labelFont().WithVariant(StyleParam.FontVariant.SmallCaps).WithTextCases [ StyleParam.FontTextCase.Normal; StyleParam.FontTextCase.WordCaps; StyleParam.FontTextCase.Upper; StyleParam.FontTextCase.Lower ])
+    |> Chart.withTitle("Mixed Case Title", TitleFont = labelFont().WithTextCase(StyleParam.FontTextCase.Upper))
+    |> Chart.withSize(650, 320)
+
+(*** hide ***)
+transformedLabels |> GenericChart.toChartHTML
+(*** include-it-raw ***)

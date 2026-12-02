@@ -117,3 +117,35 @@ let linepositionTests =
             font.Remove("linepositionsrc") |> ignore
             Expect.isTrue (JToken.DeepEquals(before, after)) "Other styles and trace data remain intact")
     ]
+
+[<Tests>]
+let textcaseTests =
+    testList "Plotly.js 2.33 SVG textcase (#6983)" [
+        testCase "Ordered labels and scalar title serialize exact textcase values" (fun () ->
+            let chart = transformedLabels ()
+            let title = (figure chart).["layout"].["title"].["font"].["textcase"]
+            Expect.equal (string title) "upper" "Scalar title"
+            let labelTrace = (figure chart).["data"].[0]
+            Expect.sequenceEqual (labelTrace.["textfont"].["textcase"].ToObject<string array>()) [ "normal"; "word caps"; "upper"; "lower" ] "Ordered per-label wire values"
+            Expect.sequenceEqual (labelTrace.["text"].ToObject<string array>()) [ "MiXeD original"; "two words"; "Make Upper"; "Make Lower" ] "Source strings are unchanged"
+            Expect.equal (string labelTrace.["textfont"].["variant"]) "small-caps" "Variant is independent")
+        testCase "Fluent textcase is explicit and independent of defaults and other styles" (fun () ->
+            let f = baseFont().WithStyle(StyleParam.FontStyle.Italic).WithNumericWeight(537).WithVariant(StyleParam.FontVariant.SmallCaps)
+            let chart = labels [ "MiXeD original"; "two words"; "Make Upper"; "Make Lower" ] f
+            let read () = (figure chart).["data"].[0]
+            let before = read ()
+            Expect.isNull before.["textfont"].["textcase"] "No .NET default"
+            Expect.isNull before.["textfont"].["textcasesrc"] "No implicit source"
+            Expect.isTrue (obj.ReferenceEquals(f, f.WithTextCase(StyleParam.FontTextCase.Upper))) "Scalar returns same instance"
+            Expect.isTrue (obj.ReferenceEquals(f, f.WithTextCases [ StyleParam.FontTextCase.Normal; StyleParam.FontTextCase.WordCaps; StyleParam.FontTextCase.Upper; StyleParam.FontTextCase.Lower ])) "Array returns same instance"
+            Expect.sequenceEqual ((read()).["textfont"].["textcase"].ToObject<string array>()) [ "normal"; "word caps"; "upper"; "lower" ] "Array replaces scalar"
+            Expect.isTrue (obj.ReferenceEquals(f, f.WithTextCaseSource("account:grid:textcase"))) "Source returns same instance"
+            f.WithTextCase(StyleParam.FontTextCase.Upper) |> ignore
+            let after = read ()
+            let font = after.["textfont"] :?> JObject
+            Expect.equal (string font.["textcase"]) "upper" "Scalar replaces array"
+            Expect.equal (string font.["textcasesrc"]) "account:grid:textcase" "Explicit source survives"
+            font.Remove("textcase") |> ignore
+            font.Remove("textcasesrc") |> ignore
+            Expect.isTrue (JToken.DeepEquals(before, after)) "Other styles and trace data remain intact")
+    ]
