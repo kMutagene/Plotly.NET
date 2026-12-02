@@ -49,3 +49,54 @@ cone
 (***hide***)
 cone |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+(**
+## Cone lengths in vector units
+
+`Chart.withConeRawSizeMode()` (C#: `.WithConeRawSizeMode()`) displays cone lengths in the original vector units instead of
+normalizing the vector field. The two vectors below have lengths 1 and 2, and their tails sit at the same x coordinate.
+Plotly.js uses a size reference of 1 when none is supplied. An explicit `SizeRef = 0.5` halves both cone lengths without
+modifying the vector data. This styling applies only to cones, not to other traces in the scene.
+*)
+
+open Plotly.NET.LayoutObjects
+
+let vectorCones name =
+    let red = Color.fromString "red"
+    let camera =
+        Camera.init(
+            Eye = CameraEye.init(X = 0., Y = 0., Z = 2.),
+            Up = CameraUp.init(X = 0., Y = 1., Z = 0.),
+            Projection = CameraProjection.init(ProjectionType = StyleParam.CameraProjectionType.Orthographic)
+        )
+    Chart.Cone(
+        x = [ 0.; 0. ], y = [ -1.; 1. ], z = [ 0.; 0. ], u = [ 1.; 2. ], v = [ 0.; 0. ], w = [ 0.; 0. ],
+        Name = name, ConeAnchor = StyleParam.ConeAnchor.Tail, ShowScale = false,
+        ColorScale = StyleParam.Colorscale.Custom [ 0., red; 1., red ], UseDefaults = false
+    )
+    |> Chart.withScene(
+        Scene.init(
+            Camera = camera,
+            XAxis = LinearAxis.init(Range = StyleParam.Range.MinMax(-3., 3.)),
+            YAxis = LinearAxis.init(Range = StyleParam.Range.MinMax(-3., 3.)),
+            ZAxis = LinearAxis.init(Range = StyleParam.Range.MinMax(-3., 3.))
+        )
+    )
+    |> Chart.withSize(480., 420.)
+
+let rawCones = vectorCones "Vector sizing: raw" |> Chart.withConeRawSizeMode()
+let halfCones = vectorCones "Vector sizing: half" |> Chart.withConeRawSizeMode(SizeRef = 0.5)
+
+(*** condition: ipynb ***)
+#if IPYNB
+rawCones
+halfCones
+#endif // IPYNB
+
+(*** hide ***)
+rawCones |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(*** hide ***)
+halfCones |> GenericChart.toChartHTML
+(*** include-it-raw ***)
