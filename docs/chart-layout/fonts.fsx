@@ -193,3 +193,24 @@ let shadowedLabels =
 (*** hide ***)
 shadowedLabels |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## Decoration lines
+
+Use `WithLinePosition` to set one decoration. `UnderOverThrough` draws all three lines on the same label; it is not an array. Use `WithLinePositions` to decorate different labels. `None` draws no line.
+
+`WithLinePositionSource` writes an explicit `linepositionsrc` reference in contexts that support it.
+C# callers use the same fluent methods. A scalar call replaces an earlier array and vice versa.
+
+*)
+
+let decoratedLabels =
+    labelChart [ "No line"; "Under"; "Over"; "Through"; "Under and over"; "Under and through"; "Over and through"; "All lines" ]
+        (labelFont().WithVariant(StyleParam.FontVariant.SmallCaps).WithLinePositions [ StyleParam.FontLinePosition.None; StyleParam.FontLinePosition.Under; StyleParam.FontLinePosition.Over; StyleParam.FontLinePosition.Through; StyleParam.FontLinePosition.UnderOver; StyleParam.FontLinePosition.UnderThrough; StyleParam.FontLinePosition.OverThrough; StyleParam.FontLinePosition.UnderOverThrough ])
+    |> Chart.withTitle("Title with all lines", TitleFont = labelFont().WithLinePosition(StyleParam.FontLinePosition.UnderOverThrough))
+    |> Chart.withSize(900, 320)
+
+(*** hide ***)
+decoratedLabels |> GenericChart.toChartHTML
+(*** include-it-raw ***)

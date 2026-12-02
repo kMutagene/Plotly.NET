@@ -238,3 +238,15 @@ let shadowTests =
                 printfn "2.33 context-dependent shadow defaults: %s" obs
             }))
     ]
+
+[<Tests>]
+let linepositionTests =
+    testList "Plotly.js 2.33 SVG lineposition rendering (#6983)" [
+        testCaseAsync "lineposition reaches differentiated SVG labels and a scalar title" (
+            run "2.33-lineposition" rejectNetwork false (fun session -> task {
+                let labels = [| "No line"; "Under"; "Over"; "Through"; "Under and over"; "Under and through"; "Over and through"; "All lines" |]
+                let wire = [| "none"; "under"; "over"; "through"; "under+over"; "under+through"; "over+through"; "under+over+through" |]
+                let css = [| "none"; "underline"; "overline"; "line-through"; "underline overline"; "underline line-through"; "overline line-through"; "underline overline line-through" |]
+                do! checkSvgStyle session (decoratedLabels ()) "lineposition" "textDecorationLine" labels wire css "underline overline line-through"
+            }))
+    ]

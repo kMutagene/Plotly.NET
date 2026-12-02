@@ -30,3 +30,9 @@ let shadowedLabels () =
         (baseFont().WithVariant(StyleParam.FontVariant.SmallCaps).WithShadows [ "none"; "1px 2px 3px red"; "auto" ])
     |> Chart.withTitle("Title with two shadows", TitleFont = baseFont().WithShadow("1px 2px 3px red, 0px 0px 2px blue"))
     |> Chart.withSize(650, 320)
+
+let decoratedLabels () =
+    labels [ "No line"; "Under"; "Over"; "Through"; "Under and over"; "Under and through"; "Over and through"; "All lines" ]
+        (baseFont().WithVariant(StyleParam.FontVariant.SmallCaps).WithLinePositions [ StyleParam.FontLinePosition.None; StyleParam.FontLinePosition.Under; StyleParam.FontLinePosition.Over; StyleParam.FontLinePosition.Through; StyleParam.FontLinePosition.UnderOver; StyleParam.FontLinePosition.UnderThrough; StyleParam.FontLinePosition.OverThrough; StyleParam.FontLinePosition.UnderOverThrough ])
+    |> Chart.withTitle("Title with all lines", TitleFont = baseFont().WithLinePosition(StyleParam.FontLinePosition.UnderOverThrough))
+    |> Chart.withSize(900, 320)

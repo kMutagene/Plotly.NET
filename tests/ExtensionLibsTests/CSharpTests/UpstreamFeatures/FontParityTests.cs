@@ -102,6 +102,21 @@ public class FontParityTests
     }
 
     [Fact]
+    public void Plotly233LinePositionUsesOrdinaryScalarArrayAndSourceCalls()
+    {
+        var font = new Font().WithNumericWeight(537);
+        Assert.Same(font, font.WithLinePositions(new[] { StyleParam.FontLinePosition.None, StyleParam.FontLinePosition.Under, StyleParam.FontLinePosition.Over, StyleParam.FontLinePosition.Through, StyleParam.FontLinePosition.UnderOver, StyleParam.FontLinePosition.UnderThrough, StyleParam.FontLinePosition.OverThrough, StyleParam.FontLinePosition.UnderOverThrough }));
+        Assert.Same(font, font.WithLinePositionSource("account:grid:lineposition"));
+        var chart = Labels(font).WithLegendStyle(Font: new Font().WithLinePosition(StyleParam.FontLinePosition.UnderOverThrough));
+        var figure = Figure(chart);
+        var text = figure["data"]![0]!["textfont"]!;
+        Assert.Equal(new[] { "none", "under", "over", "through", "under+over", "under+through", "over+through", "under+over+through" }, text["lineposition"]!.Values<string>());
+        Assert.Equal("account:grid:lineposition", (string?)text["linepositionsrc"]);
+        Assert.Equal(537, (int)text["weight"]!);
+        Assert.Equal("under+over+through", (string?)figure["layout"]!["legend"]!["font"]!["lineposition"]);
+    }
+
+    [Fact]
     public void Plotly232FamiliesReachScatter3dText()
     {
         var font = Font.init(StyleParam.FontFamily.Arial, 20.0, null);

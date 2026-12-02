@@ -1248,6 +1248,29 @@ module StyleParam =
         | Named of FontWeight
         | Numeric of int
 
+    /// Underline, overline or strike through supported SVG text, individually or together.
+    [<RequireQualifiedAccess>]
+    type FontLinePosition =
+        | None
+        | Under
+        | Over
+        | Through
+        | UnderOver
+        | UnderThrough
+        | OverThrough
+        | UnderOverThrough
+
+        static member internal toWireString =
+            function
+            | None -> "none"
+            | Under -> "under"
+            | Over -> "over"
+            | Through -> "through"
+            | UnderOver -> "under+over"
+            | UnderThrough -> "under+through"
+            | OverThrough -> "over+through"
+            | UnderOverThrough -> "under+over+through"
+
     /// Named font styles supported by Plotly.js 2.32.
     [<RequireQualifiedAccess>]
     type FontStyle =
