@@ -38,3 +38,13 @@ let scalarMapboxFont () =
     Chart.ScatterMapbox([ -1.; 0. ], [ 52.; 53. ], StyleParam.Mode.Text,
         MapboxStyle = StyleParam.MapboxStyle.WhiteBG, MultiText = [ "west"; "east" ], UseDefaults = false)
     |> fun chart -> GenericChart.mapTrace (TraceStyle.TextLabel<string, Trace>(TextFont = textFont)) chart
+
+let spatialLabels (font: Font) =
+    Chart.Scatter3D(
+        x = [ 1; 2 ], y = [ 1; 2 ], z = [ 1; 2 ], mode = StyleParam.Mode.Text,
+        MultiText = [ "Arial label"; "Monospace label" ], UseDefaults = false)
+    |> fun chart -> GenericChart.mapTrace (TraceStyle.TextLabel<string, Trace>(TextFont = font)) chart
+    |> Chart.withSize(560., 420.)
+
+let families () =
+    spatialLabels (baseFont().WithFamilies [ StyleParam.FontFamily.Arial; StyleParam.FontFamily.Custom "monospace" ])

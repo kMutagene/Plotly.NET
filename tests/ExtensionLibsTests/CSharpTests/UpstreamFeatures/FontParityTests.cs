@@ -1,3 +1,5 @@
+#nullable enable
+
 using System.Linq;
 using Microsoft.FSharp.Core;
 using Newtonsoft.Json.Linq;
@@ -62,5 +64,21 @@ public class FontParityTests
         Assert.Equal("account:grid:variants", (string?)text["variantsrc"]);
         Assert.Equal("bold", (string?)text["weight"]);
         Assert.Equal("small-caps", (string?)figure["layout"]!["legend"]!["font"]!["variant"]);
+    }
+
+    [Fact]
+    public void Plotly232FamiliesReachScatter3dText()
+    {
+        var font = Font.init(StyleParam.FontFamily.Arial, 20.0, null);
+        Assert.Same(font, font.WithFamilies(new[] { StyleParam.FontFamily.Courier_New, StyleParam.FontFamily.NewCustom("serif") }));
+        font.WithFamilySource("account:grid:family");
+        var chart = Chart.Scatter3D<int, int, int, string>(new[] { 1, 2 }, new[] { 1, 2 }, new[] { 1, 2 },
+            StyleParam.Mode.Text, MultiText: new[] { "one", "two" }, UseDefaults: false);
+        TraceStyle.TextLabel<string, Trace>(null, null, null, null, null, null, null, null, null, null, null,
+            FSharpOption<Font>.Some(font)).Invoke(GenericChart.getTraces(chart).Single());
+        var trace = Figure(chart)["data"]![0]!;
+        Assert.Equal("scatter3d", (string?)trace["type"]);
+        Assert.Equal(new[] { "Courier New", "serif" }, trace["textfont"]!["family"]!.Values<string>());
+        Assert.Equal("account:grid:family", (string?)trace["textfont"]!["familysrc"]);
     }
 }

@@ -72,4 +72,17 @@ let tests =
             after.Remove("variant") |> ignore
             after.Remove("variantsrc") |> ignore
             Expect.isTrue (JToken.DeepEquals(before, after)) "Weight and all older fields are retained")
+        testCase "Scatter3d families preserve data order and replace the old scalar" (fun () ->
+            let font = baseFont().WithStyle StyleParam.FontStyle.Italic
+            let read () = textFont (spatialLabels font)
+            Expect.equal (string (read().["family"])) "Arial" "Old scalar API"
+            Expect.isNull (read().["familysrc"]) "Omission doesn't add a reference"
+            Expect.isTrue (obj.ReferenceEquals(font, font.WithFamilies [ StyleParam.FontFamily.Courier_New; StyleParam.FontFamily.Arial ])) "Same font"
+            Expect.sequenceEqual (strings (read().["family"])) [ "Courier New"; "Arial" ] "Ordered families"
+            font.WithFamilySource("account:grid:family") |> Font.style(Family = StyleParam.FontFamily.Custom "serif") |> ignore
+            let after = read ()
+            Expect.equal (string after.["family"]) "serif" "Old scalar setter replaces the array"
+            Expect.equal (string after.["familysrc"]) "account:grid:family" "Explicit Chart Studio reference"
+            Expect.equal (string after.["style"]) "italic" "Other settings survive"
+            Expect.sequenceEqual (strings ((textFont (families ())).["family"])) [ "Arial"; "monospace" ] "Custom family conversion")
     ]

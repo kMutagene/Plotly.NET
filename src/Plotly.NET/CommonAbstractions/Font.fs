@@ -46,6 +46,14 @@ type Font() =
     member this.WithVariantSource(source: string) =
         this |> DynObj.withProperty "variantsrc" source
 
+    /// Sets one family per point where supported (for example, scatter3d text), replacing the scalar family.
+    member this.WithFamilies(families: seq<StyleParam.FontFamily>) =
+        this |> DynObj.withProperty "family" (families |> Seq.map StyleParam.FontFamily.toString |> Seq.toArray)
+
+    /// Sets an explicit Chart Studio familysrc reference where supported. Does not fetch data.
+    member this.WithFamilySource(source: string) =
+        this |> DynObj.withProperty "familysrc" source
+
     /// Init Font()
     static member init
         (
