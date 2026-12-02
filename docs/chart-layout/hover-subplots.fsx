@@ -73,3 +73,30 @@ separateHover
 (*** hide ***)
 separateHover |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## Compare bars and scatter points on hover
+
+In `HoverMode.X`, bars and scatter traces can report values for the same category.
+Plotly.js 2.34.0 positions the labels together so they do not overlap.
+*)
+
+let mixedLabels =
+    let categories = [ "CAT 1"; "CAT 2"; "CAT 3" ]
+    [ for i in 1 .. 3 do
+          Chart.Column([ 0.; 1.; 2. ], categories, Name = $"Bars {i}", UseDefaults = false)
+          Chart.Point(categories, [ 0.1; 1.1; 2.1 ], Name = $"Points {i}", UseDefaults = false) ]
+    |> Chart.combine
+    |> Chart.withLayoutStyle(HoverMode = StyleParam.HoverMode.X)
+    |> Chart.withTitle("Compare six series")
+    |> Chart.withSize(600., 400.)
+
+(*** condition: ipynb ***)
+#if IPYNB
+mixedLabels
+#endif // IPYNB
+
+(*** hide ***)
+mixedLabels |> GenericChart.toChartHTML
+(*** include-it-raw ***)
