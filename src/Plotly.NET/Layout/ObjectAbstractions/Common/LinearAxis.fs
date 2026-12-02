@@ -13,6 +13,18 @@ type LinearAxis() =
     member this.WithGeometricMeanCategoryOrder(order: StyleParam.GeometricMeanOrder) =
         this |> DynObj.withProperty "categoryorder" (string order)
 
+    /// Draw each major tick's label at the minor tick this many positions away. Only Cartesian date or linear axes use this property.
+    member this.WithTickLabelIndex(index: int) =
+        this |> DynObj.withProperty "ticklabelindex" index
+
+    /// Draw labels at several offsets around each major tick. Only Cartesian date or linear axes use this property.
+    member this.WithTickLabelIndices(indices: seq<int>) =
+        this |> DynObj.withProperty "ticklabelindex" (Seq.toArray indices)
+
+    /// Set the source reference for tick-label offsets on a Cartesian date or linear axis.
+    member this.WithTickLabelIndexSource(source: string) =
+        this |> DynObj.withProperty "ticklabelindexsrc" source
+
     /// <summary>
     /// Initialize a LinearAxis object that can be used as a positional scale for Y, X or Z coordinates.
     /// </summary>

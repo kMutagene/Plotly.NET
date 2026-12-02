@@ -18,6 +18,7 @@ Plotly.js 2.34.0 parity (unreleased):
 - Add multiline plot subtitles with `Title.WithSubtitle` and optional independent font styling.
 - Use `<u>` and `<s>` to underline or strike through selected parts of SVG and hover text.
 - Sort Cartesian categories by geometric mean with `WithGeometricMeanCategoryOrder`; existing `CategoryOrder` cases are unchanged.
+- Move labels to nearby minor ticks on Cartesian date and linear axes.
 
 Plotly.js 2.33.0 parity (unreleased):
 
