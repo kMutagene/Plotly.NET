@@ -18,6 +18,7 @@ Plotly.js 2.31.1 parity (unreleased):
 - Set SVG trace stacking order with `Chart.withZOrder`.
 - Set `ShapeLayer.Between` on `Shape` and `NewShape` to paint shapes between gridlines and traces.
 - Display 3D cones in actual vector lengths with `Chart.withConeRawSizeMode`.
+- Extend hover to Cartesian subplots sharing the same axis with `Chart.withHoverSubplots`.
 
 Plotly.js 2.30.1 parity (unreleased):
 

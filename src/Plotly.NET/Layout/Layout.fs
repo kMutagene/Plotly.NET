@@ -10,6 +10,10 @@ open System.Runtime.InteropServices
 type Layout() =
     inherit DynamicObj()
 
+    /// Sets how hover extends across Cartesian subplots without changing the hover mode.
+    static member setHoverSubplots(hoverSubplots: StyleParam.HoverSubplots) =
+        fun (layout: Layout) -> layout |> DynObj.withProperty "hoversubplots" (StyleParam.HoverSubplots.convert hoverSubplots)
+
     /// <summary>
     /// Returns a new Layout object with the given styling.
     /// </summary>

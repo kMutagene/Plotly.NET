@@ -17,6 +17,7 @@
     <Compile Include="ZOrderTests.fs" />
     <Compile Include="ShapeLayerTests.fs" />
     <Compile Include="RawConeTests.fs" />
+    <Compile Include="HoverSubplotsTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
   <ItemGroup>
