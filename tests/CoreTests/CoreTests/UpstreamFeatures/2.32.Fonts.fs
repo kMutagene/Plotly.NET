@@ -52,4 +52,24 @@ let tests =
             after.Remove("style") |> ignore
             after.Remove("stylesrc") |> ignore
             Expect.isTrue (JToken.DeepEquals(before, after)) "Weight and all older fields are retained")
+        testCase "Variant reaches a scalar title and ordered scatter labels" (fun () ->
+            let chart = variant ()
+            Expect.equal (string (figure chart).["layout"].["title"].["font"].["variant"]) "small-caps" "Title font"
+            Expect.sequenceEqual (strings (textFont chart).["variant"]) [ "normal"; "small-caps"; "all-small-caps"; "all-petite-caps"; "petite-caps"; "unicase" ] "Per-point variant")
+        testCase "Variant replaces its value and does not affect other settings" (fun () ->
+            let font = baseFont().WithWeight StyleParam.FontWeight.Bold
+            let read () = textFont (labels [ "one"; "two" ] font)
+            let before = read ()
+            Expect.isNull before.["variant"] "Omitted style retains the runtime default"
+            Expect.isNull before.["variantsrc"] "No implicit reference"
+            Expect.isTrue (obj.ReferenceEquals(font, font.WithVariant StyleParam.FontVariant.SmallCaps)) "Same font instance"
+            font.WithVariants [ StyleParam.FontVariant.SmallCaps; StyleParam.FontVariant.Normal ] |> ignore
+            Expect.sequenceEqual (strings (read().["variant"])) [ "small-caps"; "normal" ] "List replaces scalar"
+            font.WithVariant(StyleParam.FontVariant.Normal).WithVariantSource("account:grid:variants") |> ignore
+            let after = read () :?> JObject
+            Expect.equal (string after.["variant"]) "normal" "Scalar replaces list"
+            Expect.equal (string after.["variantsrc"]) "account:grid:variants" "Explicit source"
+            after.Remove("variant") |> ignore
+            after.Remove("variantsrc") |> ignore
+            Expect.isTrue (JToken.DeepEquals(before, after)) "Weight and all older fields are retained")
     ]
