@@ -23,4 +23,18 @@ public class TickLabelPositionTests
         Assert.Equal(-12, x.GetProperty("ticklabelstandoff").GetInt32());
         Assert.False(x.TryGetProperty("ticklabelstandoffsrc", out _));
     }
+
+    [Fact]
+    public void ShiftAndStandoffAreIndependentSignedScalars()
+    {
+        var axis = new LinearAxis().WithTickLabelStandoff(19);
+        Assert.Same(axis, axis.WithTickLabelShift(-8));
+        var points = Chart.Point<int, int, string>(new[] { 1, 2 }, new[] { 4, 5 }, UseDefaults: false);
+        var chart = Plotly.NET.Chart.withYAxis(axis, null).Invoke(points);
+        using var json = JsonDocument.Parse(GenericChart.toFigureJson(chart));
+        var y = json.RootElement.GetProperty("layout").GetProperty("yaxis");
+        Assert.Equal(-8, y.GetProperty("ticklabelshift").GetInt32());
+        Assert.Equal(19, y.GetProperty("ticklabelstandoff").GetInt32());
+        Assert.False(y.TryGetProperty("ticklabelshiftsrc", out _));
+    }
 }

@@ -20,6 +20,7 @@ Plotly.js 2.34.0 parity (unreleased):
 - Sort Cartesian categories by geometric mean with `WithGeometricMeanCategoryOrder`; existing `CategoryOrder` cases are unchanged.
 - Move labels to nearby minor ticks on Cartesian date and linear axes.
 - Move tick labels perpendicular to a Cartesian axis with `WithTickLabelStandoff`.
+- Move tick labels along a Cartesian axis with `WithTickLabelShift`, independently of standoff.
 
 Plotly.js 2.33.0 parity (unreleased):
 
