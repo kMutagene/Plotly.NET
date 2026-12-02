@@ -42,6 +42,10 @@ namespace Plotly.NET.CSharp
         public static GenericChart WithConeRawSizeMode(this GenericChart gChart, double? SizeRef = null) =>
             Plotly.NET.Chart.withConeRawSizeMode(SizeRef is double value ? FSharpOption<double>.Some(value) : null).Invoke(gChart);
 
+        /// <summary>Sets how hover extends across Cartesian subplots without changing the chart's hover mode.</summary>
+        public static GenericChart WithHoverSubplots(this GenericChart gChart, StyleParam.HoverSubplots hoverSubplots) =>
+            Plotly.NET.Chart.withHoverSubplots(hoverSubplots).Invoke(gChart);
+
         /// <summary>
         /// Saves the given Chart as html file at the given path (.html file extension is added if not present).
         /// Optionally opens the generated file in the browser.
