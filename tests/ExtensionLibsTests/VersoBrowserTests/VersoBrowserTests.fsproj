@@ -31,6 +31,7 @@
     <Compile Include="PlotlyJS234ScatterGlPanTests.fs" />
     <Compile Include="PlotlyJS234MixedHoverTests.fs" />
     <Compile Include="PlotlyJS234HoverToggleTests.fs" />
+    <Compile Include="PlotlyJS234OverlayZOrderTests.fs" />
     <EmbeddedResource Include="UpstreamFixtures/2.33.SurfaceTimeRange.json" />
     <Compile Include="PlotlyJS232TitleStandoffTests.fs" />
     <Compile Include="PlotlyJS232TickAnglesTests.fs" />
