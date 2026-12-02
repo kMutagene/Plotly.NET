@@ -175,3 +175,50 @@ let legendScrollbar =
                 Expect.equal (legendOutcomes obs) (true, true, editable) "Measured scroll, stationary anchor, and body movement only when editable"
             })
     })
+
+let projection source (session: Session) =
+    task {
+        let! _ = session.Page.AddScriptTagAsync(AddTagOptions(Content = source))
+        return! session.Page.EvaluateFunctionAsync<float[]>(
+            """async figures => {
+                const width=640, height=640;
+                const g=document.body.appendChild(document.createElement('div'));
+                const canvas=document.createElement('canvas'); canvas.width=width; canvas.height=height;
+                const ctx=canvas.getContext('2d');
+                const masks=[];
+                for(const f of figures.map(s=>JSON.parse(s))) {
+                    if (f.data[0].type!=='mesh3d') throw Error('Not the non-surface mesh3d probe');
+                    await Plotly.newPlot(g,f.data,f.layout,{staticPlot:true});
+                    if(!g._fullLayout.scene._scene || g._fullLayout.scene.camera.projection.type!=='orthographic') throw Error('Expected fixed 3D scene');
+                    const img=new Image(); img.src=await Plotly.toImage(g,{format:'png',width,height,scale:1}); await img.decode();
+                    ctx.clearRect(0,0,width,height); ctx.drawImage(img,0,0);
+                    const d=ctx.getImageData(0,0,width,height).data, mask=new Set();
+                    for(let i=0;i<d.length;i+=4) if(d[i]>180 && d[i+1]<80 && d[i+2]>180) mask.add(i/4);
+
+                    // Ensure the old/new samples use the exact same Float32-visible coordinates.
+                    if(!['x','y','z'].every(k=>f.data[0][k].every(v=>Math.fround(v)===v))) throw Error('A vertex is itself unrepresentable');
+                    masks.push(mask);
+                }
+                const [reference,high,ordinary]=masks;
+                if(reference.size<100 || ordinary.size<100) throw Error('Recentered or ordinary mesh did not draw');
+                const compare = a => {
+                    const inter=[...a].filter(k=>reference.has(k)).length;
+                    return inter/(a.size+reference.size-inter);
+                };
+                const right = a => [...a].reduce((x,k)=>Math.max(x,k%width),0);
+                const center = a => a.size ? [...a].reduce((x,k)=>x+(k%width),0)/a.size : -1;
+                return [compare(high),compare(ordinary),reference.size,high.size,ordinary.size,
+                    right(reference),right(high),right(ordinary),center(reference),center(high),center(ordinary)];
+            }""", [|box ([| 0.; highMeshOffset; 1024. |] |> Array.map (projectedTriangle >> json))|])
+    }
+
+[<Tests>]
+let projectionPrecision =
+    testCaseAsync "Large translated mesh preserves the recentered face projection (#6998)" (
+        run "2.33-3d-projection" rejectNetwork false (fun session -> task {
+            let! obs = projection plotlySource.Value session
+            printfn "2.33 mesh projection [IoU high/ordinary, areas, right edges, x centroids]: %A" obs
+            Expect.isGreaterThan obs[0] 0.95 "Large offsets preserve the reference silhouette"
+            Expect.isGreaterThan obs[1] 0.99 "Ordinary scale agrees with recentered reference"
+            Expect.isLessThan (abs(obs[5]-obs[6])) 2. "Projected right edge near recentered landmark"
+        }))
