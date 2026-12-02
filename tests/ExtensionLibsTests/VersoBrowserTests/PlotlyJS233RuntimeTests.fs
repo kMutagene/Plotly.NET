@@ -313,3 +313,92 @@ let smallTimeRange =
             Expect.isGreaterThan obs[6] 10000. "The time-axis surface really has a large offset"
             Expect.isLessThan (abs obs[7]) 0.001 "The numerical control is actually recentered"
         }))
+
+let private isoWires volume =
+    let cases = [|
+        [ "isomin", Some 3.; "isomax", None ]; [ "isomin", None; "isomax", Some 5. ]; []
+        [ "isomin", Some 3.; "isomax", Some 5. ]; [ "isomin", Some 3.; "isomax", Some 8. ]
+        [ "isomin", Some 2.; "isomax", Some 5. ]; [ "isomin", Some 2.; "isomax", Some 8. ]
+    |]
+    cases |> Array.map (fun bounds ->
+        let f = Newtonsoft.Json.Linq.JObject.Parse(json (isoGridChart volume))
+        let data = f.["data"].[0]
+        for key,value in bounds do
+            data.[key] <- match value with Some limit -> new Newtonsoft.Json.Linq.JValue(limit) | None -> Newtonsoft.Json.Linq.JValue.CreateNull()
+        f.ToString(Newtonsoft.Json.Formatting.None))
+
+let isoLimits source expectedVersion (session: Session) =
+    task {
+        let! _ = session.Page.AddScriptTagAsync(AddTagOptions(Content = source))
+        return! session.Page.EvaluateFunctionAsync<string>(
+            """async (expectedVersion, collections) => {
+                if(Plotly.version!==expectedVersion) throw Error('Wrong runtime '+Plotly.version);
+                const corrected=expectedVersion==='2.33.0';
+                const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+                const bounds=(t,k)=>Object.hasOwn(t,k)?t[k]:'omitted';
+                const actual=t=>[t._vMin,t._vMax,t.cmin,t.cmax];
+                const expectedWire=[[3,null],[null,5],['omitted','omitted'],[3,5],[3,8],[2,5],[2,8]];
+                const expected=[[3,8,3,8],[2,5,2,5],[2,8,2,8],[3,5,3,5],[3,8,3,8],[2,5,2,5],[2,8,2,8]];
+                const canvas=document.createElement('canvas'); canvas.width=420;canvas.height=360;
+                const ctx=canvas.getContext('2d');
+                const g=document.body.appendChild(document.createElement('div'));
+                const result=[];
+                let calc;
+                for(const figs of collections) {
+                    const rows=[], pixels=[];
+                    for(const [i,text] of figs.entries()) {
+                        const f=JSON.parse(text), t=f.data[0];
+                        const wire=['isomin','isomax'].map(k=>bounds(t,k));
+                        if(!same(wire,expectedWire[i])) throw Error('Unexpected .NET wire at '+i+': '+JSON.stringify(wire));
+                        await Plotly.newPlot(g,f.data,f.layout,{staticPlot:true});
+                        const full=g._fullData[0];
+                        if(calc && calc!==full._module.calc) throw Error('The volume and isosurface hooks are not shared');
+                        calc=full._module.calc;
+                        const publicBounds=['isomin','isomax'].map(k=>bounds(full,k));
+                        if (!same(publicBounds,wire.map(v=>v===null?'omitted':v)) || !same(actual(full),expected[i])) {
+                            throw Error(JSON.stringify({publicBounds,actual:actual(full),wire}));
+                        }
+                        const img=new Image(); img.src=await Plotly.toImage(g,{format:'png',width:420,height:360,scale:1}); await img.decode();
+                        ctx.clearRect(0,0,420,360);ctx.drawImage(img,0,0);
+                        const d=ctx.getImageData(0,0,420,360).data, p=[];
+                        for(let j=0;j<d.length;j+=4) if(d[j]>70 && d[j]>1.5*d[j+1] && d[j]>1.5*d[j+2]) p.push(j/4);
+                        if(!p.length) throw Error('No rendered trace pixels in '+full.type+' case '+i);
+                        pixels.push(p);
+                        // Public defaulting has already normalized away the nulls. This
+                        // separate hook probe restores the exact tested inputs on a copy.
+                        const normalized={...full};
+                        for(const [k,v] of ['isomin','isomax'].map((k,j)=>[k,wire[j]])) {
+                            if(v==='omitted') delete normalized[k]; else normalized[k]=v;
+                        }
+                        delete normalized.cmin;delete normalized.cmax;
+                        calc(g,normalized);
+                        const internal=actual(normalized);
+                        const want=corrected || i>1 ? expected[i] : [[3,null,2.5,3.5],[2,8,2,8]][i];
+                        if(!same(internal,want)) throw Error(JSON.stringify({type:full.type,wire,internal,want}));
+                        rows.push({type:full.type,wire,publicBounds,publicResolved:actual(full),internal,pixelCount:p.length,
+                            centroidX:p.reduce((sum,k)=>sum+k%420,0)/p.length});
+                        Plotly.purge(g);
+                    }
+                    const overlap=(a,b)=>{
+                        const other=new Set(b), shared=a.filter(k=>other.has(k)).length;
+                        return shared/(a.length+b.length-shared);
+                    };
+                    const matched=[[0,4],[1,5],[2,6]].map(([a,b])=>overlap(pixels[a],pixels[b]));
+                    const restricted=overlap(pixels[3],pixels[2]);
+                    if (matched.some(v=>v<0.995) || restricted > 0.995) {
+                        throw Error(JSON.stringify({type:rows[0].type,matched,restricted,measurements:rows.map(r=>[r.pixelCount,r.centroidX])}));
+                    }
+                    for(const row of rows) row.publicMaskOverlap={matched,restricted};
+                    result.push(rows);
+                }
+                return JSON.stringify(result);
+            }""", [|box expectedVersion;box [|isoWires false;isoWires true|]|])
+    }
+
+[<Tests>]
+let automaticIsoMax =
+    testCaseAsync "Null upper and lower limits are independent in shared isosurface/volume calc (#7002)" (
+        run "2.33-iso-limits" rejectNetwork false (fun session -> task {
+            let! obs = isoLimits plotlySource.Value "2.33.0" session
+            printfn "2.33 isosurface and volume: %s" obs
+        }))
