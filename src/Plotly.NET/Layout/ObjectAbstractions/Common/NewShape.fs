@@ -8,6 +8,10 @@ open System.Runtime.InteropServices
 type NewShape() =
     inherit DynamicObj()
 
+    /// Sets the default paint layer for interactively drawn shapes and returns the same object.
+    member this.WithLayer(layer: StyleParam.ShapeLayer) =
+        this |> DynObj.withProperty "layer" (StyleParam.ShapeLayer.convert layer)
+
     /// <summary>
     /// Returns Some(dynamic member value) of the NewShape object's underlying DynamicObj when a dynamic member with the given name exists, and None otherwise.
     /// </summary>
