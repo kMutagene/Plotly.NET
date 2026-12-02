@@ -15,6 +15,7 @@ As a consequence, the html dsl dependency switches back from `Giraffe.ViewEngine
 Plotly.js 2.34.0 parity (unreleased):
 
 - Bundle the official plotly.js 2.34.0 runtime and third-party notices; update the active CDN, offline and locale references.
+- Add multiline plot subtitles with `Title.WithSubtitle` and optional independent font styling.
 
 Plotly.js 2.33.0 parity (unreleased):
 
