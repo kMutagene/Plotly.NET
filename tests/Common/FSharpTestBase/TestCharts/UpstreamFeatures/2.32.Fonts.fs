@@ -14,3 +14,9 @@ let weight () =
     labels [ "Normal weight"; "Bold weight" ] (baseFont().WithWeights [ StyleParam.FontWeight.Normal; StyleParam.FontWeight.Bold ])
     |> Chart.withTitle("Bold title", TitleFont = baseFont().WithWeight StyleParam.FontWeight.Bold)
     |> Chart.withSize(560, 320)
+
+let style () =
+    labels [ "Normal style"; "Italic style" ]
+        (baseFont().WithWeight(StyleParam.FontWeight.Normal).WithStyles [ StyleParam.FontStyle.Normal; StyleParam.FontStyle.Italic ])
+    |> Chart.withTitle("Italic title", TitleFont = baseFont().WithStyle StyleParam.FontStyle.Italic)
+    |> Chart.withSize(560., 320.)
