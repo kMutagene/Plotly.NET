@@ -381,3 +381,26 @@ labelsAwayFromXAxis
 (*** hide ***)
 labelsAwayFromXAxis |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## Move tick labels along the axis
+
+`WithTickLabelShift` moves Cartesian labels **parallel** to the axis, in signed pixels.
+Reversing the axis reverses that displacement. Combine it with `WithTickLabelStandoff`
+for independent parallel and perpendicular offsets; neither moves the tick marks.
+*)
+
+let labelsAcrossXAxis =
+    let axis = LinearAxis.init(ShowLine = true, Ticks = StyleParam.TickOptions.Outside)
+    Chart.Point([ 1; 5; 9 ], [ 1; 5; 9 ], UseDefaults = false)
+    |> Chart.withXAxis (axis.WithTickLabelShift(14).WithTickLabelStandoff(19))
+
+(*** condition: ipynb ***)
+#if IPYNB
+labelsAcrossXAxis
+#endif // IPYNB
+
+(*** hide ***)
+labelsAcrossXAxis |> GenericChart.toChartHTML
+(*** include-it-raw ***)

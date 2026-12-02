@@ -20,3 +20,7 @@ let chart onY side inside reversed configure =
 
 let withStandoff onY side inside pixels =
     chart onY side inside false (fun axis -> axis.WithTickLabelStandoff(pixels))
+
+let withShift onY reversed shift standoff =
+    let side = if onY then StyleParam.Side.Left else StyleParam.Side.Bottom
+    chart onY side false reversed (fun axis -> axis.WithTickLabelShift(shift).WithTickLabelStandoff(standoff))
