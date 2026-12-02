@@ -32,6 +32,10 @@ namespace Plotly.NET.CSharp
         public static GenericChart WithFillGradient(this GenericChart gChart, FillGradient fillGradient) =>
             Plotly.NET.Chart.withFillGradient(fillGradient).Invoke(gChart);
 
+        /// <summary>Sets the stacking order of eligible SVG traces without reordering the chart's data.</summary>
+        public static GenericChart WithZOrder(this GenericChart gChart, int zOrder) =>
+            Plotly.NET.Chart.withZOrder(zOrder).Invoke(gChart);
+
         /// <summary>
         /// Saves the given Chart as html file at the given path (.html file extension is added if not present).
         /// Optionally opens the generated file in the browser.

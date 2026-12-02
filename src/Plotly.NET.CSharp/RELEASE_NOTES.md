@@ -1,5 +1,7 @@
 ### 0.14.0 - October 29 2026
 
+- Plotly.js 2.31.1 parity (unreleased): set SVG trace stacking order with `.WithZOrder`.
+
 - Plotly.js 2.30.1 parity (unreleased): use `.WithFillGradient` for Cartesian SVG scatter fills.
 - Set entry indentation on a selected legend with `.WithLegendIndentation`.
 
