@@ -221,3 +221,42 @@ twoXAxes2
 (***hide***)
 twoXAxes2 |> GenericChart.toChartHTML
 (***include-it-raw***)
+
+(**
+## Automatic rotation with boundary ticks and dividers
+
+With Plotly.js 2.32.0, automatic tick rotation respects `AutoTickAngles` when
+category ticks are on the boundaries or a multicategory axis shows dividers.
+Here the long labels need an angle and both axes select 30° from the list.
+An explicit `TickAngle` still takes precedence.
+*)
+
+open Plotly.NET.LayoutObjects
+
+let categoryLabels = [ "A very long title"; "short"; "Another very long title" ]
+let candidates = [ 0.; 30.; 90. ]
+let narrowDomain = StyleParam.Range.ofMinMax(0.22, 0.78)
+
+let boundaryExample =
+    Chart.Scatter(categoryLabels, [ 1; 4; 2 ], StyleParam.Mode.Markers, UseDefaults = false)
+    |> Chart.withXAxis(LinearAxis.initCategorical(
+        StyleParam.CategoryOrder.Trace, Domain = narrowDomain, Ticks = StyleParam.TickOptions.Outside,
+        TicksOn = StyleParam.CategoryTickAnchor.Boundaries, AutoTickAngles = candidates))
+    |> Chart.withSize(500., 500.)
+
+let dividerExample =
+    Chart.Scatter(MultiX = [ [ "North"; "North"; "South" ]; categoryLabels ], Y = [ 1; 4; 2 ],
+        Mode = StyleParam.Mode.Markers, UseDefaults = false)
+    |> Chart.withXAxis(LinearAxis.init(
+        AxisType = StyleParam.AxisType.MultiCategory, Domain = narrowDomain, ShowDividers = true,
+        Ticks = StyleParam.TickOptions.Outside, TicksOn = StyleParam.CategoryTickAnchor.Labels,
+        AutoTickAngles = candidates))
+    |> Chart.withSize(500., 500.)
+
+(*** hide ***)
+boundaryExample |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(*** hide ***)
+dividerExample |> GenericChart.toChartHTML
+(*** include-it-raw ***)
