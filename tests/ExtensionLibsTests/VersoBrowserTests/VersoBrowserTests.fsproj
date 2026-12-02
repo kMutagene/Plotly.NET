@@ -29,6 +29,7 @@
     <Compile Include="PlotlyJS234TickLabelPositionTests.fs" />
     <Compile Include="PlotlyJS234ShapeShiftTests.fs" />
     <Compile Include="PlotlyJS234ScatterGlPanTests.fs" />
+    <Compile Include="PlotlyJS234MixedHoverTests.fs" />
     <EmbeddedResource Include="UpstreamFixtures/2.33.SurfaceTimeRange.json" />
     <Compile Include="PlotlyJS232TitleStandoffTests.fs" />
     <Compile Include="PlotlyJS232TickAnglesTests.fs" />
