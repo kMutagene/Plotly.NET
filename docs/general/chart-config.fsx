@@ -166,3 +166,10 @@ let brazilianPortuguesePlot =
 
 Plotly.js 2.33.0 accounts for a transformed shadow host (for example, `transform: scale(2, 1)`) when translating pointer coordinates. Hover and drag can now use the plotted position even when the host is scaled. This is a runtime fix; there is no new Plotly.NET setting.
 *)
+
+
+(**
+## Editing legend position
+
+Use `Edits.init(LegendPosition = true)` to let readers move the legend by dragging its body. In Plotly.js 2.33.0, dragging the thumb on an overflowing legend scrolls the entries without moving the legend. See the [legend example]({{root}}chart-layout/legends.html#Scrolling-an-editable-legend).
+*)

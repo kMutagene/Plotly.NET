@@ -13,3 +13,11 @@ let pointerPoints () =
     |> Chart.withSize(480, 300)
     |> Chart.withXAxisStyle(MinMax = (0., 6.))
     |> Chart.withYAxisStyle(MinMax = (0., 4.))
+
+let overflowingLegend () =
+    [ 1 .. 22 ]
+    |> List.map (fun i -> Chart.Point([ 0; 1 ], [ i; i + 1 ], Name = $"Series {i:D2}", ShowLegend = true, UseDefaults = false))
+    |> Chart.combine
+    |> Chart.withSize(620, 330)
+    |> Chart.withLegendStyle(X = 0.68, Y = 1., XAnchor = StyleParam.XAnchorPosition.Left, YAnchor = StyleParam.YAnchorPosition.Top)
+    |> Chart.withConfig (Config.init(Edits = Plotly.NET.ConfigObjects.Edits.init(LegendPosition = true)))
