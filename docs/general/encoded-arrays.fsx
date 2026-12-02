@@ -30,7 +30,7 @@ Plotly.NET.Defaults.DefaultDisplayOptions <-
 [![Binder]({{root}}img/badge-binder.svg)](https://mybinder.org/v2/gh/plotly/plotly.net/gh-pages?urlpath=/tree/home/jovyan/{{fsdocs-source-basename}}.ipynb)&emsp;
 [![Notebook]({{root}}img/badge-notebook.svg)]({{root}}{{fsdocs-source-basename}}.ipynb)
 
-*Summary:* This page explains numeric encoded arrays in Plotly.NET and the selected C# chart overloads, using plotly.js 2.31.1.
+*Summary:* This page explains numeric encoded arrays in Plotly.NET and the selected C# chart overloads, using plotly.js 2.32.0.
 
 ### Table of contents
 
@@ -392,7 +392,7 @@ let displayOptions =
         PlotlyJSReference = PlotlyJSReference.NoReference,
         AdditionalHeadTags = [
             script [ _src "/lib/virtual-webgl.js" ] []
-            script [ _src "/lib/plotly-2.31.1.min.js" ] []
+            script [ _src "/lib/plotly-2.32.0.min.js" ] []
         ]
     )
 

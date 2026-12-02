@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="..\..\..\src\Plotly.NET\plotly-2.31.1.min.js" />
-    <EmbeddedResource Include="..\..\..\src\Plotly.NET\plotly-2.31.1.min.js.LICENSE.txt" />
+    <EmbeddedResource Include="..\..\..\src\Plotly.NET\plotly-2.32.0.min.js" />
+    <EmbeddedResource Include="..\..\..\src\Plotly.NET\plotly-2.32.0.min.js.LICENSE.txt" />
     <!--HTMLCodegen-->
     <Compile Include="HTMLCodegen\Chart2D.fs" />
     <Compile Include="HTMLCodegen\Chart3D.fs" />
@@ -43,6 +43,7 @@
     <Compile Include="UpstreamFeatures\2.28.fs" />
     <Compile Include="UpstreamFeatures\2.29.fs" />
     <Compile Include="UpstreamFeatures\2.30.LegendIndentation.fs" />
+    <Compile Include="UpstreamFeatures\2.32.Runtime.fs" />
     <Compile Include="UpstreamFeatures\2.31.HoverSubplots.fs" />
     <Compile Include="UpstreamFeatures\2.31.RawCone.fs" />
     <Compile Include="UpstreamFeatures\2.31.ShapeLayer.fs" />
