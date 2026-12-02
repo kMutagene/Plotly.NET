@@ -13,6 +13,46 @@ type Shape() =
     member this.WithLayer(layer: StyleParam.ShapeLayer) =
         this |> DynObj.withProperty "layer" (StyleParam.ShapeLayer.convert layer)
 
+    static member private CheckVertexShift(shift: float) =
+        if not (shift >= -1. && shift <= 1.) then
+            invalidArg "shift" "A category vertex shift must be finite and within [-1, 1]."
+        shift
+
+    static member private SnapshotCategoryPair(paramName: string, path: seq<string>) =
+        if isNull path then nullArg paramName
+        let pair = path |> Seq.truncate 3 |> Seq.toArray
+        if pair.Length <> 2 || Array.exists isNull pair then
+            invalidArg paramName "A multicategory bound must contain exactly two non-null category names."
+        pair
+
+    /// Shift the starting x coordinate by a fraction of a category interval, within [-1, 1]. Use -0.5 or 0.5 for a category edge.
+    member this.WithX0Shift(shift: float) =
+        this |> DynObj.withProperty "x0shift" (Shape.CheckVertexShift(shift))
+
+    /// Shift the ending x coordinate by a fraction of a category interval, within [-1, 1]. Use -0.5 or 0.5 for a category edge.
+    member this.WithX1Shift(shift: float) =
+        this |> DynObj.withProperty "x1shift" (Shape.CheckVertexShift(shift))
+
+    /// Shift the starting y coordinate by a fraction of a category interval, within [-1, 1]. Use -0.5 or 0.5 for a category edge.
+    member this.WithY0Shift(shift: float) =
+        this |> DynObj.withProperty "y0shift" (Shape.CheckVertexShift(shift))
+
+    /// Shift the ending y coordinate by a fraction of a category interval, within [-1, 1]. Use -0.5 or 0.5 for a category edge.
+    member this.WithY1Shift(shift: float) =
+        this |> DynObj.withProperty "y1shift" (Shape.CheckVertexShift(shift))
+
+    /// Set both x coordinates on a multicategory axis. Each bound is a two-level path, e.g. ["A"; "D"].
+    member this.WithXMultiCategoryBounds(x0: seq<string>, x1: seq<string>) =
+        let start = Shape.SnapshotCategoryPair("x0", x0)
+        let finish = Shape.SnapshotCategoryPair("x1", x1)
+        this |> DynObj.withProperty "x0" start |> DynObj.withProperty "x1" finish
+
+    /// Set both y coordinates on a multicategory axis. Each bound is a two-level path, e.g. ["A"; "D"].
+    member this.WithYMultiCategoryBounds(y0: seq<string>, y1: seq<string>) =
+        let start = Shape.SnapshotCategoryPair("y0", y0)
+        let finish = Shape.SnapshotCategoryPair("y1", y1)
+        this |> DynObj.withProperty "y0" start |> DynObj.withProperty "y1" finish
+
     /// <summary>
     /// Returns Some(dynamic member value) of the shape object's underlying DynamicObj when a dynamic member with the given name exists, and None otherwise.
     /// </summary>

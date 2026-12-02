@@ -47,6 +47,7 @@
     <Compile Include="UpstreamFeatures\2.34.Subtitle.fs" />
     <Compile Include="UpstreamFeatures\2.34.GeometricMean.fs" />
     <Compile Include="UpstreamFeatures\2.34.TickLabelIndex.fs" />
+    <Compile Include="UpstreamFeatures\2.34.ShapeShift.fs" />
     <Compile Include="UpstreamFeatures\2.32.Fonts.fs" />
     <Compile Include="UpstreamFeatures\2.33.Fonts.fs" />
     <Compile Include="UpstreamFeatures\2.32.TitleStandoff.fs" />
