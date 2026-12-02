@@ -19,6 +19,7 @@ Plotly.js 2.32.0 parity (unreleased):
 - Italic and normal styles in layout and trace text with `Font.WithStyle` and `Font.WithStyles`.
 - Capitalization variants in supported fonts with `Font.WithVariant` and `Font.WithVariants`.
 - Select a font family for each label in a 3D scatter plot with `Font.WithFamilies`.
+- Honor automatic tick-angle candidates on category boundaries and divided multicategory axes.
 
 Plotly.js 2.31.1 parity (unreleased):
 
