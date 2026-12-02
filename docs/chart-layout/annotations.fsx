@@ -169,3 +169,29 @@ annotations_paper_coupled
 (***hide***)
 annotations_paper_coupled |> GenericChart.toChartHTML
 (***include-it-raw***)
+
+
+(**
+## Underline or strike through part of a label
+
+Plotly.js supports `<u>…</u>` for underline and `<s>…</s>` for strike-through in SVG
+text, including annotations and hover labels. Pass the markup as part of the text string.
+The tags affect only the enclosed text. Use `Font.WithLinePosition` instead to decorate
+an entire text element with the same style.
+*)
+
+let decoratedNote =
+    Annotation.init(X = 2, Y = 4, Text = "Estimate: <s>3</s> <u>4</u> units", ShowArrow = false, YShift = 18)
+
+let annotatedEstimate =
+    Chart.Point([ 1; 2; 3 ], [ 1; 4; 2 ], UseDefaults = false)
+    |> Chart.withAnnotation decoratedNote
+
+(*** condition: ipynb ***)
+#if IPYNB
+annotatedEstimate
+#endif // IPYNB
+
+(*** hide ***)
+annotatedEstimate |> GenericChart.toChartHTML
+(*** include-it-raw ***)
