@@ -107,6 +107,18 @@ type Font() =
     member this.WithLinePositionSource(source: string) =
         this |> DynObj.withProperty "linepositionsrc" source
 
+    /// Set CSS text case without changing the original SVG label strings. Returns this font.
+    member this.WithTextCase(value: StyleParam.FontTextCase) =
+        this |> DynObj.withProperty "textcase" (StyleParam.FontTextCase.toWireString value)
+
+    /// Sets one value per point where supported, replacing any scalar value.
+    member this.WithTextCases(values: seq<StyleParam.FontTextCase>) =
+        this |> DynObj.withProperty "textcase" (values |> Seq.map StyleParam.FontTextCase.toWireString |> Seq.toArray)
+
+    /// Sets an explicit Chart Studio textcasesrc reference where supported. Does not fetch data.
+    member this.WithTextCaseSource(source: string) =
+        this |> DynObj.withProperty "textcasesrc" source
+
     /// Init Font()
     static member init
         (

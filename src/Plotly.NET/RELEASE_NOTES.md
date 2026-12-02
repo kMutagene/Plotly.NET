@@ -18,6 +18,7 @@ Plotly.js 2.33.0 parity (unreleased):
 - Set exact integer font weights, or mix them with named weights, in supported font contexts.
 - Set custom CSS or contrasting automatic text shadows on supported SVG fonts.
 - Underline, overline or strike through supported SVG text, individually or together.
+- Set CSS text case without changing the original SVG label strings.
 
 Plotly.js 2.32.0 parity (unreleased):
 
