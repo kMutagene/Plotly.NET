@@ -43,4 +43,19 @@ public class Plotly233FontParityTests
         Assert.Throws<System.ArgumentException>(() => font.WithNumericWeights(new[] { 300, 1001 }));
         Assert.True(JToken.DeepEquals(weights, Figure(chart)["data"]![0]!["textfont"]!["weight"]));
     }
+
+    [Fact]
+    public void Plotly233ShadowUsesOrdinaryScalarArrayAndSourceCalls()
+    {
+        var font = new Font().WithNumericWeight(537);
+        Assert.Same(font, font.WithShadows(new[] { "none", "1px 2px 3px red", "auto" }));
+        Assert.Same(font, font.WithShadowSource("account:grid:shadow"));
+        var chart = Labels(font).WithLegendStyle(Font: new Font().WithShadow("1px 2px 3px red, 0px 0px 2px blue"));
+        var figure = Figure(chart);
+        var text = figure["data"]![0]!["textfont"]!;
+        Assert.Equal(new[] { "none", "1px 2px 3px red", "auto" }, text["shadow"]!.Values<string>());
+        Assert.Equal("account:grid:shadow", (string?)text["shadowsrc"]);
+        Assert.Equal(537, (int)text["weight"]!);
+        Assert.Equal("1px 2px 3px red, 0px 0px 2px blue", (string?)figure["layout"]!["legend"]!["font"]!["shadow"]);
+    }
 }
