@@ -1,0 +1,68 @@
+(**
+---
+title: Fonts
+category: Chart Layout
+categoryindex: 2
+index: 13
+---
+*)
+
+(*** hide ***)
+
+(*** condition: prepare ***)
+#r "nuget: Newtonsoft.JSON, 13.0.3"
+#r "nuget: DynamicObj, 8.0.0"
+#r "nuget: Giraffe.ViewEngine, 1.4.0"
+#r "../../src/Plotly.NET/bin/Release/netstandard2.0/Plotly.NET.dll"
+
+Plotly.NET.Defaults.DefaultDisplayOptions <-
+    Plotly.NET.DisplayOptions.init (PlotlyJSReference = Plotly.NET.PlotlyJSReference.NoReference)
+
+(**
+# Fonts
+
+Plotly.js 2.32.0 supports font weight on layout fonts, titles, and supported trace text.
+Use the same `Font` objects you pass to chart APIs today. The fluent setters update
+that `Font` and return it; construct a new font if other charts should not see the change.
+
+## Weight
+
+Choose `Normal` or `Bold`. Here the title uses a single weight and the SVG scatter
+uses one weight per label. The array follows the order of the points.
+*)
+
+open Plotly.NET
+
+let labelChart (text: string list) (font: Font) =
+    Chart.Scatter(
+        x = [ 1 .. text.Length ], y = [ for _ in text -> 1 ], mode = StyleParam.Mode.Text,
+        MultiText = text, UseDefaults = false)
+    |> fun chart -> GenericChart.mapTrace (TraceStyle.TextLabel<string, Trace>(TextFont = font)) chart
+
+let labelFont () = Font.init(Family = StyleParam.FontFamily.Arial, Size = 20., Color = Color.fromString "purple")
+
+let weights =
+    labelFont().WithWeights [ StyleParam.FontWeight.Normal; StyleParam.FontWeight.Bold ]
+
+let weightedChart =
+    labelChart [ "Normal weight"; "Bold weight" ] weights
+    |> Chart.withTitle("Bold title", TitleFont = labelFont().WithWeight StyleParam.FontWeight.Bold)
+    |> Chart.withSize(560, 320)
+
+(*** hide ***)
+weightedChart |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(**
+Layout fonts and titles take scalar weights. Use the plural setter only where the
+Plotly.js schema supports per-point values, such as `scatter.textfont`. Calling
+`WithWeight` after `WithWeights` replaces the list with a scalar. If you call neither,
+Plotly.NET leaves `weight` out and Plotly.js picks its default.
+
+`WithWeightSource` writes the `weightsrc` reference on fonts that support Chart Studio
+sources. It does not fetch data, and it is not necessary for a local array.
+
+C# uses the same fluent calls, for example
+`new Font().WithWeight(StyleParam.FontWeight.Bold)` or
+`new Font().WithWeights(new[] { StyleParam.FontWeight.Normal, StyleParam.FontWeight.Bold })`.
+*)

@@ -15,6 +15,7 @@ As a consequence, the html dsl dependency switches back from `Giraffe.ViewEngine
 Plotly.js 2.32.0 parity (unreleased):
 
 - Bundle the official plotly.js 2.32.0 runtime and update active CDN and locale references.
+- Set normal or bold font weight with `Font.WithWeight` and `Font.WithWeights` in supported contexts.
 
 Plotly.js 2.31.1 parity (unreleased):
 

@@ -1,0 +1,38 @@
+using System.Linq;
+using Microsoft.FSharp.Core;
+using Newtonsoft.Json.Linq;
+using Plotly.NET;
+using Plotly.NET.CSharp;
+using Xunit;
+using Chart = Plotly.NET.CSharp.Chart;
+
+namespace CSharp.Tests.UpstreamFeatures;
+
+public class FontParityTests
+{
+    private static GenericChart Labels(Font font)
+    {
+        var chart = Chart.Scatter<int, int, string>(new[] { 1, 2 }, new[] { 1, 1 }, StyleParam.Mode.Text,
+            MultiText: new[] { "first", "second" }, UseDefaults: false);
+        var trace = GenericChart.getTraces(chart).Single();
+        TraceStyle.TextLabel<string, Trace>(null, null, null, null, null, null, null, null, null, null, null,
+            FSharpOption<Font>.Some(font)).Invoke(trace);
+        return chart;
+    }
+
+    private static JToken Figure(GenericChart chart) => JObject.Parse(GenericChart.toFigureJson(chart));
+
+    [Fact]
+    public void Plotly232WeightUsesOrdinaryScalarAndPerPointFontCalls()
+    {
+        var font = Font.init(StyleParam.FontFamily.Arial, 20.0, Color.fromString("purple"));
+        Assert.Same(font, font.WithWeights(new[] { StyleParam.FontWeight.Normal, StyleParam.FontWeight.Bold }));
+        font.WithWeightSource("account:grid:weights");
+        var figure = Figure(Labels(font).WithLegendStyle(Font: new Font().WithWeight(StyleParam.FontWeight.Bold)));
+        var text = figure["data"]![0]!["textfont"]!;
+        Assert.Equal(new[] { "normal", "bold" }, text["weight"]!.Values<string>());
+        Assert.Equal("account:grid:weights", (string?)text["weightsrc"]);
+        Assert.Equal("Arial", (string?)text["family"]);
+        Assert.Equal("bold", (string?)figure["layout"]!["legend"]!["font"]!["weight"]);
+    }
+}
