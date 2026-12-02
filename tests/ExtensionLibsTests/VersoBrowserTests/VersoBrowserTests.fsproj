@@ -19,6 +19,7 @@
     <Compile Include="RawConeTests.fs" />
     <Compile Include="HoverSubplotsTests.fs" />
     <Compile Include="ParcatsCountTests.fs" />
+    <Compile Include="PlotlyJS232FontsTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
   <ItemGroup>
