@@ -190,6 +190,11 @@ type Chart =
     static member withZOrder(zOrder: int) =
         fun (ch: GenericChart) -> ch |> GenericChart.mapTrace (Trace2DStyle.SetZOrder zOrder)
 
+    /// Displays cones in actual vector lengths without changing other traces.
+    /// An omitted size reference preserves an existing reference or leaves Plotly.js to supply its default.
+    static member withConeRawSizeMode([<Optional; DefaultParameterValue(null)>] ?SizeRef: float) =
+        fun (ch: GenericChart) -> ch |> GenericChart.mapTrace (Trace3DStyle.SetConeRawSizeMode(?SizeRef = SizeRef))
+
     /// <summary>
     /// Applies the given styles to the marker object(s) of the chart's trace(s). Overwrites attributes with the same name that are already set.
     /// </summary>
