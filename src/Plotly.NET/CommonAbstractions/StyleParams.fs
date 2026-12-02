@@ -1723,6 +1723,23 @@ module StyleParam =
 
         member this.Convert() = this |> HoverMode.convert
 
+    /// Controls how hover extends from the active Cartesian subplot to other subplots.
+    [<RequireQualifiedAccess>]
+    type HoverSubplots =
+        | Single
+        | Overlaying
+        | Axis
+
+        static member toString =
+            function
+            | Single -> "single"
+            | Overlaying -> "overlaying"
+            | Axis -> "axis"
+
+        static member convert = HoverSubplots.toString >> box
+        override this.ToString() = this |> HoverSubplots.toString
+        member this.Convert() = this |> HoverSubplots.convert
+
     [<RequireQualifiedAccess>]
     type HorizontalAlign =
         | Left
