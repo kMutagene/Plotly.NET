@@ -88,3 +88,25 @@ styleChart |> GenericChart.toChartHTML
 `WithStyleSource` writes an explicit Chart Studio `stylesrc` reference where supported.
 Omitting all three does not change the font or its Chart Studio reference.
 *)
+
+(**
+## Variant
+
+An SVG scatter can use all six variants shown below. A font may synthesize variants or lack particular glyph forms; the setting does not install a font.
+*)
+
+let variantChart =
+    labelChart [ "normal glyphs"; "small caps"; "all small caps"; "all petite caps"; "petite caps"; "unicase" ]
+        (labelFont().WithWeight(StyleParam.FontWeight.Normal).WithVariants [ StyleParam.FontVariant.Normal; StyleParam.FontVariant.SmallCaps; StyleParam.FontVariant.AllSmallCaps; StyleParam.FontVariant.AllPetiteCaps; StyleParam.FontVariant.PetiteCaps; StyleParam.FontVariant.Unicase ])
+    |> Chart.withTitle("small caps title", TitleFont = labelFont().WithVariant StyleParam.FontVariant.SmallCaps)
+    |> Chart.withSize(860., 320.)
+
+(*** hide ***)
+variantChart |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(**
+`WithVariant` sets one value and `WithVariants` sets a sequence in a font that accepts a per-point array.
+`WithVariantSource` writes an explicit Chart Studio `variantsrc` reference where supported.
+On `scatter3d.textfont`, `scattergl.textfont` and `scatterpolargl.textfont`, use only `Normal` or `SmallCaps`. Neither `scattermapbox.textfont` nor `layout.mapbox.layers[].symbol.textfont` supports a variant. That restriction is on those exact font objects, not all fonts in a GL or map chart.
+*)

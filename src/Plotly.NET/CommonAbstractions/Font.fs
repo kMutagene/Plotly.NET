@@ -32,6 +32,20 @@ type Font() =
     member this.WithStyleSource(source: string) =
         this |> DynObj.withProperty "stylesrc" source
 
+    /// Sets a single font variant, replacing any per-point values, and returns this font.
+    /// Use only Normal or SmallCaps in scatter3d, scattergl and scatterpolargl text fonts; not supported in Mapbox text fonts.
+    member this.WithVariant(variant: StyleParam.FontVariant) =
+        this |> DynObj.withProperty "variant" (StyleParam.FontVariant.toString variant)
+
+    /// Sets ordered variants in a font context that supports per-point values, and returns this font.
+    /// The same trace-specific restrictions as WithVariant apply.
+    member this.WithVariants(values: seq<StyleParam.FontVariant>) =
+        this |> DynObj.withProperty "variant" (values |> Seq.map StyleParam.FontVariant.toString |> Seq.toArray)
+
+    /// Sets an explicit Chart Studio variantsrc reference where supported. Does not fetch data.
+    member this.WithVariantSource(source: string) =
+        this |> DynObj.withProperty "variantsrc" source
+
     /// Init Font()
     static member init
         (
