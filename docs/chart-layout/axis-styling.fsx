@@ -328,3 +328,33 @@ geometricOrder
 (*** hide ***)
 geometricOrder |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## Label a nearby minor tick
+
+On a Cartesian date or linear axis, `WithTickLabelIndex(-1)` moves each major label to the
+previous minor tick without moving the tick marks. With yearly major ticks, monthly minor
+ticks and period labels, this labels the last month of the preceding year. The format must
+be precise enough for the minor interval: `%b %Y` describes a month; `%Y` does not.
+`WithTickLabelIndices` applies several offsets to each major tick, not one offset per data point.
+*)
+
+let periodEnds =
+    let months = Minor.init(DTick = "M1", Ticks = StyleParam.TickOptions.Outside)
+    let calendar =
+        LinearAxis.init(AxisType = StyleParam.AxisType.Date, TickMode = StyleParam.TickMode.Linear,
+            Tick0 = "2020-01-01", DTick = "M12", TickLabelMode = StyleParam.TickLabelMode.Period,
+            TickFormat = "%b %Y", Minor = months, Ticks = StyleParam.TickOptions.Outside)
+            .WithTickLabelIndex(-1)
+    Chart.Line([ "2019-10-01"; "2020-10-01"; "2021-10-01"; "2022-10-01" ], [ 3; 6; 4; 7 ], UseDefaults = false)
+    |> Chart.withXAxis calendar
+
+(*** condition: ipynb ***)
+#if IPYNB
+periodEnds
+#endif // IPYNB
+
+(*** hide ***)
+periodEnds |> GenericChart.toChartHTML
+(*** include-it-raw ***)
