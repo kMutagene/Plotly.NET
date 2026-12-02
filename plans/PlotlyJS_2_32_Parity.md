@@ -30,9 +30,40 @@ Keep the series linear. Each feature includes its own real chart fixture, F# and
 4. [x] **Font variant.** New `StyleParam.FontVariant` (`Normal`, `SmallCaps`, `AllSmallCaps`, `AllPetiteCaps`, `PetiteCaps`, `Unicase`), `Font.WithVariant`, `WithVariants`, `WithVariantSource` → `variant`/`variantsrc`. Test all six exact spellings on a full-capability SVG context; show a visible caps choice with lower/mixed-case text. Include valid restricted-WebGL and scalar-only Mapbox fixtures/controls without introducing a map service dependency. Verify the tag-specific limitations above from the actual runtime schema and distinguish schema acceptance from a real glyph/render assertion. Document these restrictions at the API and in the example; no universal Mapbox/GL font promise.[2][6]
 5. [x] **Per-point scatter3d font families.** `Font.WithFamilies(seq<StyleParam.FontFamily>)` writes an ordered string array to `family` using the existing family conversion (including `Custom`); `WithFamilySource(string)` sets only `familysrc`. Use a labeled 3D scatter with two distinct families; exercise F# and C#, the scalar family control, `Plotly.newPlot` and the actual resolved per-point values. Do not describe coercion as proof of a glyph raster if not measured. Treat the new description as documentation, not an extra API.
 6. [x] **Automatic tick angles on divided and boundary axes (#6967).** Runtime-only; use the existing `LinearAxis` `TicksOn`, `ShowDividers` and `AutoTickAngles`. Test **both** `tickson="boundaries"` and a real multicategory axis with `showdividers=true` (isolate each condition). Reuse the upstream cases and the repo's 2.29 category fixtures where applicable. Read the rotations of actual SVG tick labels at controlled widths/ranges, before/after relayout where applicable, and retain a no-overlap or explicit-angle control. Compare identical drawings on 2.31.1 vs the embedded 2.32.0; the upstream overlapping case changed from 90° to about 30°, not a new wire property.[3][11] Include a concise runnable illustration in `docs/chart-layout/axis-styling.fsx`.
-7. [ ] **Multiline axis-title standoff (#6970).** Runtime-only; use existing title/axis calls. Base the reproducer on the tagged `axis-title-standoff` / `zz-axis_title_standoff0` cases. For identical data, dimensions and fonts, measure nearest title line versus tick-label edge on the actual page, with one/two lines, zero and an explicit positive standoff; exercise opposite sides (bottom/right vs top/left). Record the old/new geometry and tolerant relational assertions; a `layout.xaxis.title.standoff` value or screenshot by itself cannot show correct positioning.[4][12] Extend the axis docs and close the implementation checklist with real results.
+7. [x] **Multiline axis-title standoff (#6970).** Runtime-only; use existing title/axis calls. Base the reproducer on the tagged `axis-title-standoff` / `zz-axis_title_standoff0` cases. For identical data, dimensions and fonts, measure nearest title line versus tick-label edge on the actual page, with one/two lines, zero and an explicit positive standoff; exercise opposite sides (bottom/right vs top/left). Record the old/new geometry and tolerant relational assertions; a `layout.xaxis.title.standoff` value or screenshot by itself cannot show correct positioning.[4][12] Extend the axis docs and close the implementation checklist with real results.
 
 Scalar/plural methods write **the same value key**: the last explicit call replaces the earlier scalar/array, preserving order and unrelated properties; string values are not serialized as F# union objects. A source setter neither synthesizes source refs on omission nor resolves or authenticates to Chart Studio. Do not infer `arrayOk` or `*src` support at a parent from another font: a reusable low-level `Font` has no parent context. Document which routes accept arrays and six variants, demonstrate only supported combinations, and add negative schema controls. Preserve chart data order, untouched traces/fonts and all old omissions. Do not bake a future weight representation, unrelated CSS properties, MapLibre or a new rendering backend into this minor.
+
+## Observed implementation results
+
+Staged-tree clean FAKE results through the tick-angle slice (each also has two
+inherited image-export skips):
+
+| Slice | Commit | Passed |
+|---|---|---:|
+| Runtime and pins | `d761eeb8214c` | 1222 |
+| Weight | `e2e04c6e0648` | 1226 |
+| Style | `57cf2eef61e1` | 1230 |
+| Variant | `51c58feb7e43` | 1235 |
+| Scatter3d families | `b23e71fc9851` | 1238 |
+| Automatic tick rotation | `df34beb23e6c` | 1241 |
+
+Chromium measured SVG weight `400`/`700`, normal/italic and all six variants
+against the submitted labels. The fonts browser suite also checks the actual
+GL and Mapbox variant schema controls, resolved scatter3d families, and the
+nonempty changed glyph raster against an otherwise identical scalar family.
+
+In the tagged controls, both boundary ticks and dividers went from 90° to 30°
+with overlap. No-overlap stayed 0° and explicit 45° took precedence on both
+runtimes. For the multiline title with zero standoff, bottom/right gaps went
+from about 25.5/24.5 pixels to near zero; top/left gaps went from about 10.3
+pixels to 1.9 pixels. A positive standoff increased the gap with both line
+counts. These are measured text-box gaps, not a claim that the gap exactly
+matches the configured baseline offset.
+
+Evidence for this last staged tree, the exact committed head and the remaining
+compatibility/docs/packaged checks belongs in the handoff under
+`tests/VersoTests/artifacts/impl-2.32.0/`, not in a self-referential commit hash.
 
 ## What counts as evidence
 
