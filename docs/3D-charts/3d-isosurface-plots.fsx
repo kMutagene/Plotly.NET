@@ -100,3 +100,21 @@ isoSurface
 (***hide***)
 isoSurface |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## An automatic upper limit
+
+Supply a lower limit and omit `IsoMax` to let Plotly derive the maximum from the data; the maximum here is 8. The same rule applies to volume traces. Plotly.js 2.33.0 also fixes the shared calculation when an explicit JSON `isomax: null` reaches it. Normal public chart defaulting can turn that null into an omitted bound before the calculation runs.
+*)
+
+let automaticUpperLimit =
+    let x, y, z = [ for i in 0..3 do for j in 0..3 do for k in 0..3 do yield i,j,k ] |> List.unzip3
+    let value = x |> List.map (fun v -> 2. + 2. * float v)
+    Chart.IsoSurface(x, y, z, value, IsoMin = 3., ShowScale = false, UseDefaults = false)
+    |> Chart.withTitle("Automatic upper limit")
+    |> Chart.withSize(500, 400)
+
+(*** hide ***)
+automaticUpperLimit |> GenericChart.toChartHTML
+(*** include-it-raw ***)
