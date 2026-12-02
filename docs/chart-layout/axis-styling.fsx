@@ -298,3 +298,33 @@ closeTitles |> GenericChart.toChartHTML
 (*** hide ***)
 spacedTitles |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## Order categories by geometric mean
+
+`WithGeometricMeanCategoryOrder` sorts categories on a Cartesian axis using their values
+across traces. It is separate from the arithmetic `CategoryOrder.MeanAscending` and
+`MeanDescending` options. For example, values 1 and 25 give the category `skewed` a geometric
+mean of 5 instead of an arithmetic mean of 13. Angular, radial and scene axes also declare
+these strings in the schema, but this release leaves the tested polar axes in trace order
+and can fail to draw a categorical 3D scene when asked to sort by value. Use these options
+for Cartesian sorting only.
+*)
+
+let geometricOrder =
+    let groups = [ "mid"; "balanced"; "skewed" ]
+    let axis = LinearAxis.init(AxisType = StyleParam.AxisType.Category)
+    [ Chart.Point(groups, [ 6; 8; 1 ], Name = "First sample", UseDefaults = false)
+      Chart.Point(groups, [ 6; 8; 25 ], Name = "Second sample", UseDefaults = false) ]
+    |> Chart.combine
+    |> Chart.withXAxis (axis.WithGeometricMeanCategoryOrder(StyleParam.GeometricMeanOrder.Ascending))
+
+(*** condition: ipynb ***)
+#if IPYNB
+geometricOrder
+#endif // IPYNB
+
+(*** hide ***)
+geometricOrder |> GenericChart.toChartHTML
+(*** include-it-raw ***)

@@ -9,6 +9,10 @@ open System.Runtime.InteropServices
 type RadialAxis() =
     inherit DynamicObj()
 
+    /// Set the geometric category-order token declared by the polar axis schema. Cartesian-style cross-trace sorting is not guaranteed on polar axes.
+    member this.WithGeometricMeanCategoryOrder(order: StyleParam.GeometricMeanOrder) =
+        this |> DynObj.withProperty "categoryorder" (string order)
+
     /// <summary>
     /// Initialize an AngularAxis object that can be used as a angular scale for polar coordinates.
     /// </summary>
