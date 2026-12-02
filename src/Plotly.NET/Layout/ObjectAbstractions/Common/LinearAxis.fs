@@ -9,6 +9,10 @@ open System.Runtime.InteropServices
 type LinearAxis() =
     inherit DynamicObj()
 
+    /// Sort Cartesian categories by the geometric mean across traces. The setting is also declared in the scene schema, but scene sorting is not guaranteed.
+    member this.WithGeometricMeanCategoryOrder(order: StyleParam.GeometricMeanOrder) =
+        this |> DynObj.withProperty "categoryorder" (string order)
+
     /// <summary>
     /// Initialize a LinearAxis object that can be used as a positional scale for Y, X or Z coordinates.
     /// </summary>
