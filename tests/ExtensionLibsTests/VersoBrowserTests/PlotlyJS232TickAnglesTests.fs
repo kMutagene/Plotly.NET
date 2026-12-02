@@ -46,7 +46,7 @@ let tests =
         testCaseAsync "Boundary ticks select 30 degrees on overlap before and after relayout (#6967)" (
             run "2.32-boundary-angles" rejectNetwork false (fun s -> task {
                 let! _ = s.Page.AddScriptTagAsync(AddTagOptions(Content = plotlySource.Value))
-                let! obs = measure s.Page (boundaryAngles ()) false "2.32.0"
+                let! obs = measure s.Page (boundaryAngles ()) false "2.33.0"
                 printfn "2.32 boundary labels: %A" obs
                 let cropped = List.take 2 longLabels
                 Expect.sequenceEqual obs [ angles 30 longLabels; angles 0 cropped; angles 30 cropped; angles 45 cropped ] "Main, no-overlap, wide-tick, and explicit-angle labels"
@@ -54,7 +54,7 @@ let tests =
         testCaseAsync "Dividers select an automatic angle independently of boundary ticks (#6967)" (
             run "2.32-divider-angles" rejectNetwork false (fun s -> task {
                 let! _ = s.Page.AddScriptTagAsync(AddTagOptions(Content = plotlySource.Value))
-                let! obs = measure s.Page (dividerAngles ()) true "2.32.0"
+                let! obs = measure s.Page (dividerAngles ()) true "2.33.0"
                 printfn "2.32 divider labels: %A" obs
                 Expect.sequenceEqual obs [ angles 30 longLabels; angles 45 longLabels ] "Automatic and explicit rotations with actual multicategory dividers"
             }))

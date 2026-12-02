@@ -43,7 +43,7 @@ let measure (page: IPage) flipped expectedVersion =
 let private assertSide flipped =
     run $"2.32-title-standoff-{flipped}" rejectNetwork false (fun s -> task {
         let! _ = s.Page.AddScriptTagAsync(AddTagOptions(Content = plotlySource.Value))
-        let! geometry = measure s.Page flipped "2.32.0"
+        let! geometry = measure s.Page flipped "2.33.0"
         printfn "2.32 title gaps (flipped=%b): %A" flipped geometry
         for axis in 0..1 do
             let oneZero, twoZero = geometry[0][axis], geometry[1][axis]
