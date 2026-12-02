@@ -22,6 +22,7 @@
     <Compile Include="TestCharts\UpstreamFeatures\2.30.LegendIndentation.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.HoverSubplots.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.32.Fonts.fs" />
+    <Compile Include="TestCharts\UpstreamFeatures\2.32.TickAngles.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.RawCone.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.ShapeLayer.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.ZOrder.fs" />
