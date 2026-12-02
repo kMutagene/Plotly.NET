@@ -63,3 +63,30 @@ let standoff =
                     closeTo d (wanted p)
                     axisUnchanged rows (3*i+n) (3*i)
         }))
+
+let shiftCases = [| for onY in [false;true] do for rev in [false;true] -> onY,rev |]
+
+let shiftFigures () =
+    shiftCases
+    |> Array.collect (fun (onY,rev) ->
+        [| for shift,standoff in [0,0; 14,0; -8,0; 14,19] -> onY,withShift onY rev shift standoff |])
+
+[<Tests>]
+let shift =
+    testCaseAsync "Tick-label shift is parallel, reverses with the axis, and composes with standoff (#7006)" (
+        run "2.34-ticklabel-shift" rejectNetwork false (fun session -> task {
+            let! result = measurePositions plotlySource.Value (shiftFigures ()) session
+            let observed=JObject.Parse result
+            let rows=observed.["rows"]
+            Expect.equal (string observed.["version"]) Globals.PLOTLYJS_VERSION "Pinned runtime"
+            for i in 0 .. shiftCases.Length - 1 do
+                let y,reversed=shiftCases[i]
+                let sign=if reversed then -1. else 1.
+                for n,p,s in [1,14.,0.;2,-8.,0.;3,14.,19.] do
+                    let d=delta rows (4*i+n) (4*i)
+                    // On an ordinary y axis the positive shift increases screen y.
+                    let wanted = if y then [|-s;p*sign|] else [|p*sign;s|]
+                    printfn "Shift y=%b reversed=%b shift=%g standoff=%g -> %A" y reversed p s d
+                    closeTo d wanted
+                    axisUnchanged rows (4*i+n) (4*i)
+        }))

@@ -29,6 +29,10 @@ type LinearAxis() =
     member this.WithTickLabelStandoff(standoff: int) =
         this |> DynObj.withProperty "ticklabelstandoff" standoff
 
+    /// Move tick labels parallel to a Cartesian axis by signed pixels. Reversing the axis reverses the displacement.
+    member this.WithTickLabelShift(shift: int) =
+        this |> DynObj.withProperty "ticklabelshift" shift
+
     /// <summary>
     /// Initialize a LinearAxis object that can be used as a positional scale for Y, X or Z coordinates.
     /// </summary>
