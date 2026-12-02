@@ -18,7 +18,7 @@ let private render session chart =
                 return Plotly.version;
             }""",
             [| box (GenericChart.toFigureJson chart) |])
-        Expect.equal version "2.33.0" "The regression must run against the exact core bundle."
+        Expect.equal version Globals.PLOTLYJS_VERSION "The regression must run against the exact core bundle."
     }
 
 [<Tests>]
