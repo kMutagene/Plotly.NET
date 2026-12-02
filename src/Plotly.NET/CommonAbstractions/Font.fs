@@ -8,6 +8,18 @@ open DynamicObj
 type Font() =
     inherit DynamicObj()
 
+    /// Sets a single font weight, replacing any per-point weights, and returns this font.
+    member this.WithWeight(weight: StyleParam.FontWeight) =
+        this |> DynObj.withProperty "weight" (StyleParam.FontWeight.toString weight)
+
+    /// Sets ordered weights in a font context that supports per-point values, and returns this font.
+    member this.WithWeights(weights: seq<StyleParam.FontWeight>) =
+        this |> DynObj.withProperty "weight" (weights |> Seq.map StyleParam.FontWeight.toString |> Seq.toArray)
+
+    /// Sets an explicit Chart Studio weightsrc reference where supported. Does not fetch data.
+    member this.WithWeightSource(source: string) =
+        this |> DynObj.withProperty "weightsrc" source
+
     /// Init Font()
     static member init
         (
