@@ -36,7 +36,7 @@ let unicode =
                 |> GenericChart.toEmbeddedHTML
             do! insert s "unicode" embedded
             let! labels = waitForUnicodeLabels s
-            Expect.sequenceEqual labels (Array.append [| "2.33.0" |] unicodeExpected) "Offline browser chart; this is not a change to the user data"
+            Expect.sequenceEqual labels (Array.append [| Globals.PLOTLYJS_VERSION |] unicodeExpected) "Offline browser chart; this is not a change to the user data"
             Expect.isEmpty s.ScriptRequests "Full does not fetch a script"
         }))
 
@@ -97,7 +97,7 @@ let shadowDom =
             do! run $"2.33-shadow-host-{useShadow}-{scaled}" rejectNetwork false (fun session -> task {
                 let! version, cursor, hover = shadowPointer plotlySource.Value useShadow scaled session
                 printfn "2.33 pointer shadow=%b scaled=%b cursor=%A hover=%A" useShadow scaled cursor hover
-                Expect.equal version "2.33.0" "Exact bundled script"
+                Expect.equal version Globals.PLOTLYJS_VERSION "Exact bundled script"
                 Expect.sequenceEqual hover [ "1:5:2"; "(5, 2)" ] "The pointer shows the second marker's coordinates and emits the matching point"
             })
     })
@@ -182,7 +182,7 @@ let legendScrollbar =
             do! run $"2.33-legend-scroll-{editable}" rejectNetwork false (fun session -> task {
                 let! version, obs = editLegend plotlySource.Value editable session
                 printfn "2.33 legend editable=%b: %A" editable obs
-                Expect.equal version "2.33.0" "Exact bundled script"
+                Expect.equal version Globals.PLOTLYJS_VERSION "Exact bundled script"
                 let scrolled, anchorStable, bodyAsExpected = legendOutcomes editable obs
                 Expect.isTrue scrolled "Later entries replace the first visible entry when the thumb is dragged"
                 Expect.isTrue anchorStable "The thumb leaves both the visible frame and saved anchor stationary"
@@ -416,7 +416,7 @@ let assertIndependentIsoLimits observation =
 let automaticIsoMax =
     testCaseAsync "Null upper and lower limits are independent in shared isosurface/volume calc (#7002)" (
         run "2.33-iso-limits" rejectNetwork false (fun session -> task {
-            let! obs = isoLimits plotlySource.Value "2.33.0" session
+            let! obs = isoLimits plotlySource.Value Globals.PLOTLYJS_VERSION session
             printfn "2.33 isosurface and volume: %s" obs
             assertIndependentIsoLimits obs
         }))

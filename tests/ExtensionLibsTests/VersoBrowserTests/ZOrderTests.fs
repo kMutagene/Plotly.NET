@@ -11,11 +11,11 @@ let tests =
             do! renderBundledFigure session (stacking ())
             let! order = session.Page.EvaluateFunctionAsync<string[]>(
                 """() => {
-                    const subplot = document.querySelector('#upstream-figure .subplot.xy');
+                    const cartesian = document.querySelector('#upstream-figure .cartesianlayer');
                     const marks = [
-                        ['line', subplot.querySelector('path.js-line')],
-                        ['bar', subplot.querySelector('.trace.bars .point path')],
-                        ['scatter', subplot.querySelector('.points path.point')]
+                        ['line', cartesian.querySelector('.subplot path.js-line')],
+                        ['bar', cartesian.querySelector('.subplot .trace.bars .point path')],
+                        ['scatter', cartesian.querySelector('.subplot .points path.point')]
                     ];
                     return marks.filter(([, node]) => node && node.getBoundingClientRect().height > 0)
                         .sort(([, a], [, b]) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
