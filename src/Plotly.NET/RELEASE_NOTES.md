@@ -22,6 +22,7 @@ Plotly.js 2.34.0 parity (unreleased):
 - Move tick labels perpendicular to a Cartesian axis with `WithTickLabelStandoff`.
 - Move tick labels along a Cartesian axis with `WithTickLabelShift`, independently of standoff.
 - Align shape bounds with category edges and select named two-level multicategory bounds.
+- Live ScatterGL remains visible while panning or zooming a date axis.
 
 Plotly.js 2.33.0 parity (unreleased):
 

@@ -30,6 +30,7 @@
     <Compile Include="TestCharts\UpstreamFeatures\2.34.TickLabelIndex.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.34.TickLabelPosition.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.34.ShapeShift.fs" />
+    <Compile Include="TestCharts\UpstreamFeatures\2.34.ScatterGlPan.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.32.TitleStandoff.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.32.TickAngles.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.RawCone.fs" />
