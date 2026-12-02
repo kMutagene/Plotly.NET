@@ -74,3 +74,68 @@ let tests =
             Expect.sequenceEqual (states |> Array.map(fun st->Seq.length st.["labels"])) [|1;0;1|] "Actual pointer response changes and recovers"
             Expect.equal (string obs.["pan"]) "pan" "Another Cartesian button still works"
         }))
+
+let checkConfigToggle source (session: Session) = task {
+    let page = session.Page
+    let figure =
+        chart None
+        |> Chart.withConfig (Config.init (
+            DisplayModeBar = true,
+            ModeBarButtonsToAdd = [ StyleParam.ModeBarButton.ToggleHover ]
+        ))
+        |> GenericChart.toJson
+
+    let wire = JObject.Parse figure
+    Expect.isNull (wire.SelectToken("layout.modebar.add")) "No layout opt-in"
+    Expect.sequenceEqual (wire.["config"].["modeBarButtonsToAdd"].ToObject<string[]>()) [| "toggleHover" |] "Typed Config wire value"
+
+    let! _ = page.AddScriptTagAsync(AddTagOptions(Content = source))
+    let! point = page.EvaluateFunctionAsync<decimal[]>("""async json => {
+        const f = JSON.parse(json);
+        const g = document.body.appendChild(document.createElement('div'));
+        g.id = 'config-toggle';
+        await Plotly.newPlot(g, f.data, f.layout, f.config);
+        const r = g.querySelectorAll('.scatterlayer .point')[1].getBoundingClientRect();
+        const xy = [r.left + r.width / 2, r.top + r.height / 2];
+        if (!document.elementFromPoint(...xy)?.classList.contains('nsewdrag')) throw Error('Hover point missed drag layer');
+        return xy;
+    }""", [| box figure |])
+
+    let toggle = "#config-toggle .modebar-btn[data-title='Toggle show closest data on hover']"
+    let! buttons = page.QuerySelectorAllAsync(toggle)
+    Expect.equal buttons.Length 1 "Config alone renders exactly one Cartesian hover toggle"
+    let! version = page.EvaluateFunctionAsync<string>("() => Plotly.version")
+    Expect.equal version Globals.PLOTLYJS_VERSION "Pinned runtime"
+
+    let sample expectLabels = task {
+        do! page.Mouse.MoveAsync(5M, 5M)
+        do! page.Mouse.MoveAsync(point[0], point[1])
+        if expectLabels then
+            let! _ = page.WaitForSelectorAsync("#config-toggle .hoverlayer .hovertext", WaitForSelectorOptions(Timeout = 5000))
+            ()
+        // Allow throttled hover to respond to the physical pointer even when no label is expected.
+        do! System.Threading.Tasks.Task.Delay(150)
+        let! state = page.EvaluateFunctionAsync<string>("""() => {
+            const g = document.getElementById('config-toggle');
+            return JSON.stringify({ mode: g._fullLayout.hovermode, count: g.querySelectorAll('.hoverlayer .hovertext').length });
+        }""")
+        return JObject.Parse state
+    }
+
+    let! initial = sample true
+    do! page.ClickAsync(toggle)
+    let! disabled = sample false
+    do! page.ClickAsync(toggle)
+    let! enabled = sample true
+    Expect.equal (initial.["mode"].ToObject<string>()) "closest" "Initially enabled"
+    Expect.equal (disabled.["mode"].Type) JTokenType.Boolean "First click sets a boolean hover mode"
+    Expect.equal (disabled.["mode"].ToObject<bool>()) false "First click disables hover"
+    Expect.equal (enabled.["mode"].ToObject<string>()) "x" "Second click enables Cartesian comparison hover"
+    Expect.sequenceEqual ([initial; disabled; enabled] |> List.map (fun state -> state.["count"].ToObject<int>())) [1; 0; 1] "Real pointer labels disappear and return"
+}
+
+[<Tests>]
+let configTests =
+    testCaseAsync "Config-only ToggleHover switches actual Cartesian hover off and back on (#5879/#7044)" (
+        run "2.34-config-toggle-hover" rejectNetwork false (checkConfigToggle plotlySource.Value)
+    )
