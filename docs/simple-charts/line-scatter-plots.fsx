@@ -166,3 +166,29 @@ stackedSvg
 (*** hide ***)
 stackedSvg |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## Pan a WebGL chart on a date axis
+
+Plotly.js 2.34.0 keeps the points visible while dragging an ISO-date axis, not just
+when the gesture ends. Set `UseWebGL = true` and drag this chart in pan mode.
+*)
+
+let datePan =
+    Chart.Point([ "2024-02-12T01:00:00Z"; "2024-02-12T01:01:00Z"; "2024-02-12T01:02:00Z" ],
+        [ 2; 5; 3 ], UseWebGL = true, UseDefaults = false,
+        Marker = TraceObjects.Marker.init(Color = Color.fromString "#ee11cc", Size = 14))
+    |> Chart.withXAxis (LayoutObjects.LinearAxis.init(AxisType = StyleParam.AxisType.Date))
+    |> Chart.withLayoutStyle(DragMode = StyleParam.DragMode.Pan)
+    |> Chart.withTitle("Pan a WebGL date axis")
+    |> Chart.withSize(600., 400.)
+
+(*** condition: ipynb ***)
+#if IPYNB
+datePan
+#endif // IPYNB
+
+(*** hide ***)
+datePan |> GenericChart.toChartHTML
+(*** include-it-raw ***)
