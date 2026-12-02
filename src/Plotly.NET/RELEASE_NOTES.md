@@ -20,6 +20,7 @@ Plotly.js 2.33.0 parity (unreleased):
 - Underline, overline or strike through supported SVG text, individually or together.
 - Set CSS text case without changing the original SVG label strings.
 - Update bundled D3 to remove Unicode identifiers without changing chart labels or seeded normal draws.
+- Keep pointer coordinates correct when a chart is inside a transformed shadow host.
 
 Plotly.js 2.32.0 parity (unreleased):
 

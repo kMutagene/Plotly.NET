@@ -159,3 +159,10 @@ order. Select the registered locale with `Config.init(Locale = "pt-BR")`.
 let brazilianPortuguesePlot =
     Chart.Point(x = [ 1; 2 ], y = [ 1234.5; 2345.6 ])
     |> Chart.withConfig (Config.init (Locale = "pt-BR"))
+
+
+(**
+## Charts inside a shadow root
+
+Plotly.js 2.33.0 accounts for a transformed shadow host (for example, `transform: scale(2, 1)`) when translating pointer coordinates. Hover and drag can now use the plotted position even when the host is scaled. This is a runtime fix; there is no new Plotly.NET setting.
+*)
