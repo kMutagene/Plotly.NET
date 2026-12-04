@@ -202,8 +202,11 @@ let projection source (session: Session) =
                 const masks=[];
                 for(const f of figures.map(s=>JSON.parse(s))) {
                     if (f.data[0].type!=='mesh3d') throw Error('Not the non-surface mesh3d probe');
-                    await Plotly.newPlot(g,f.data,f.layout,{staticPlot:true});
                     if(f.layout.scene.camera.projection.type!=='orthographic') throw Error('Expected fixed orthographic input');
+                    await Plotly.newPlot(g,f.data,f.layout,{staticPlot:true});
+                    // Matching silhouettes alone cannot detect a shared perspective fallback.
+                    const projection=g._fullLayout.scene.camera.projection.type;
+                    if(projection!=='orthographic') throw Error('Mesh3D must render with an orthographic camera: '+projection);
                     const img=new Image(); img.src=await Plotly.toImage(g,{format:'png',width,height,scale:1}); await img.decode();
                     ctx.clearRect(0,0,width,height); ctx.drawImage(img,0,0);
                     const d=ctx.getImageData(0,0,width,height).data, mask=new Set();
@@ -267,8 +270,8 @@ let surfacePrecision source (session: Session) =
                 const g=document.body.appendChild(document.createElement('div'));
                 const canvas=document.createElement('canvas'); canvas.width=width*scale; canvas.height=height*scale;
                 const ctx=canvas.getContext('2d');
-                const draw=async figure=>{
-                    await Plotly.newPlot(g,figure.data,figure.layout,{staticPlot:true,plotGlPixelRatio:scale});
+                const plot=figure=>Plotly.newPlot(g,figure.data,figure.layout,{staticPlot:true,plotGlPixelRatio:scale});
+                const capture=async ()=>{
                     const img=new Image(); img.src=await Plotly.toImage(g,{format:'png',width,height,scale}); await img.decode();
                     ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0);
                     const d=ctx.getImageData(0,0,canvas.width,canvas.height).data, mask=new Set();
@@ -276,16 +279,30 @@ let surfacePrecision source (session: Session) =
                     if(mask.size<1000) throw Error('No actual surface pixels: '+mask.size);
                     return mask;
                 };
-                const dated=await draw(f);
+                await plot(f);
+                const dated=await capture();
                 // Use the fitted date range, not a differently cropped numerical plot.
                 const axis=g._fullLayout.scene.yaxis;
                 const t=wrapped.y.map(value=>axis.r2l(value));
                 const center=(t[0]+t[1])/2;
-                if(center<1e12 || t[1]-t[0]!==3600000) throw Error('Expected a short span at a large date offset');
+                const span=t[1]-t[0];
+                if(center<1e12 || span!==3600000) throw Error('Expected a short span at a large date offset');
+                const fittedRange=axis.range.map(y=>axis.r2l(y)-center);
                 const control=structuredClone(f);
                 control.data[0].y=t.map(y=>y-center);
-                control.layout.scene.yaxis={type:'linear',range:axis.range.map(y=>axis.r2l(y)-center)};
-                const near=await draw(control);
+                control.layout.scene.yaxis={type:'linear',range:[...fittedRange]};
+                await plot(control);
+                // A second far-offset plot can match the dated silhouette even on the affected tag.
+                const y=g._fullData[0].y;
+                if(y.length!==2 || y[0]!==-span/2 || y[1]!==span/2) {
+                    throw Error('Surface reference y endpoints must be centered at zero: '+y);
+                }
+                const linear=g._fullLayout.scene.yaxis;
+                const [lo,hi]=linear.range;
+                if(linear.type!=='linear' || ![lo,hi].every((v,i)=>Math.abs(v-fittedRange[i])<1) || !(Math.abs(lo+hi)<2)) {
+                    throw Error('Surface reference must use the recentered fitted y range: '+linear.range);
+                }
+                const near=await capture();
                 const inter=[...dated].filter(k=>near.has(k)).length;
                 const union=dated.size+near.size-inter;
                 return [inter/union,union-inter,dated.size,near.size];
