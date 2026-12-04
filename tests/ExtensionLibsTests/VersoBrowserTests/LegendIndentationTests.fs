@@ -12,14 +12,22 @@ let tests =
             let! shifts = session.Page.EvaluateFunctionAsync<float[]>(
                 """async () => {
                     const gd = document.getElementById('upstream-figure');
-                    const positions = () => ['legend', 'legend2'].map(id => {
-                        const label = gd.querySelector(`.${id} .${id}text`);
-                        if (!label) throw Error(`Missing ${id} SVG label`);
-                        return Number(label.getAttribute('x'));
+                    const gaps = () => [['legend', 'Primary'], ['legend2', 'Secondary']].map(([id, name]) => {
+                        const legend = gd.querySelector(`.${id}`);
+                        const label = legend?.querySelector(`.${id}text`);
+                        const frame = legend?.querySelector('rect.bg');
+                        if (!label || label.textContent !== name || !frame) throw Error(`Missing ${name} label or frame in ${id}`);
+                        const textBox = label.getBoundingClientRect();
+                        const frameBox = frame.getBoundingClientRect();
+                        if (!textBox.width || !frameBox.width) throw Error(`Hidden label or frame in ${id}`);
+                        // Indentation moves the symbol with the text, so measure from the legend frame.
+                        return textBox.left - frameBox.left;
                     });
-                    const withIndentation = positions();
+                    const indented = gaps();
                     await Plotly.relayout(gd, {'legend.indentation': 0, 'legend2.indentation': 0});
-                    return positions().map((x, i) => withIndentation[i] - x);
+                    return gaps().map((gap, i) => indented[i] - gap);
                 }""")
-            Expect.sequenceEqual shifts [ 12.5; -15. ] "Offsets measured relative to the same unindented labels"
+            Expect.hasLength shifts 2 "Both legends have a measured offset"
+            Expect.isTrue (abs (shifts[0] - 12.5) < 0.25) $"Primary label shifts right by 12.5 px; got {shifts[0]:g} px"
+            Expect.isTrue (abs (shifts[1] + 15.) < 0.25) $"Secondary label shifts left by 15 px; got {shifts[1]:g} px"
         }))

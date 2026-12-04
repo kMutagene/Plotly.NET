@@ -12,7 +12,8 @@ let tests =
             let! stops = session.Page.EvaluateFunctionAsync<string[]>(
                 """() => {
                     const path = document.querySelector('#upstream-figure .scatterlayer path.js-fill');
-                    const ref = path && path.style.fill.match(/#([^"')]+)/);
+                    if (!path || !path.getBoundingClientRect().height || !path.getBoundingClientRect().width) return [];
+                    const ref = getComputedStyle(path).fill.match(/#([^"')]+)/);
                     const gradient = ref && document.getElementById(ref[1]);
                     if (!gradient || gradient.tagName !== 'linearGradient') return [];
                     return Array.from(gradient.querySelectorAll('stop'), node => getComputedStyle(node).stopColor);
