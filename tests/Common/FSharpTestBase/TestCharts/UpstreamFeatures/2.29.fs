@@ -24,6 +24,21 @@ let roundedHistogram () =
     )
     |> Chart.withLayout(Layout.init(BarCornerRadius = StyleParam.BarCornerRadius.Percent 25.))
 
+let legacyColumnMarker () =
+    column () |> Chart.withMarkerStyle(CornerRadius = 8)
+
+let overriddenColumnMarker () =
+    legacyColumnMarker ()
+    |> Chart.withMarkerStyle(CornerRadius = 3, BarCornerRadius = StyleParam.BarCornerRadius.Percent 17.5)
+
+let traceStyledColumn () =
+    column ()
+    |> GenericChart.mapTrace (TraceStyle.Marker(BarCornerRadius = StyleParam.BarCornerRadius.Pixels 5))
+
+let legacyTreemap () =
+    Chart.Treemap(labels = [ "Root"; "Child" ], parents = [ ""; "Root" ], UseDefaults = false)
+    |> Chart.withMarkerStyle(CornerRadius = 8)
+
 let cartesianAngles () =
     column ()
     |> Chart.withXAxis(LinearAxis.initCategorical(StyleParam.CategoryOrder.Trace, AutoTickAngles = angles))
@@ -51,11 +66,18 @@ let sankeyWithHoverColor () =
 let sankeyWithoutHoverColor () =
     Chart.Sankey([ "A"; "B"; "C" ], [ (0, 2); (1, 2) ], [ 2; 3 ], UseDefaults = false)
 
-let sankeyWithLinkObject () =
-    let links =
-        SankeyLinks.init(Source = [ 0; 1 ], Target = [ 2; 2 ], Value = [ 2; 3 ], HoverColor = hoverColors)
-        |> SankeyLinks.style(HoverColor = Color.fromKeyword Gold)
+let private sankeyLinks () =
+    SankeyLinks.init(Source = [ 0; 1 ], Target = [ 2; 2 ], Value = [ 2; 3 ], HoverColor = hoverColors)
+
+let private sankeyFromLinks links =
     Chart.Sankey(SankeyNodes.init(Label = [ "A"; "B"; "C" ]), links, UseDefaults = false)
+
+let sankeyWithInitialLinkObject () = sankeyLinks () |> sankeyFromLinks
+
+let sankeyWithLinkObject () =
+    sankeyLinks ()
+    |> SankeyLinks.style(HoverColor = Color.fromKeyword Gold)
+    |> sankeyFromLinks
 
 // Adapted from plotly.js #6885, with an explicit category axis type.
 let categoryBoundaries () =
@@ -87,7 +109,9 @@ let overlaidInsideRange () =
         )
 
     [ Chart.Column(values, UseDefaults = false)
-      Chart.Line([ 0; 1; 2; 3 ], values, UseDefaults = false) |> Chart.withAxisAnchor(Y = 2) ]
+      Chart.Line([ 0; 1; 2; 3 ], values, UseDefaults = false) |> Chart.withAxisAnchor(Y = 2)
+      // Visible landmarks at the requested bounds, independent of tick-label overlap suppression.
+      Chart.Point([ 1; 2 ], [ 500; 500 ], UseDefaults = false) ]
     |> Chart.combine
     |> Chart.withXAxis(LinearAxis.init(Anchor = StyleParam.LinearAxisId.Y 1, InsideRange = StyleParam.Range.ofMinMax(1, 2)))
     |> Chart.withYAxis(insideAxis StyleParam.Side.Right None)

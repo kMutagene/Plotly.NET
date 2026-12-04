@@ -16,9 +16,6 @@ namespace CSharp.Tests.HtmlCodegen.UpstreamFeatures;
 
 public class PlotlyJS229Tests
 {
-    private static JsonDocument RenderSection(GenericChart chart, string section) =>
-        JsonDocument.Parse(Regex.Match(GenericChart.toChartHTML(chart), $@"var {section} = (.*?);").Groups[1].Value);
-
     // The 2.28 arities are intentional: F# optional syntax alone does not let C# omit an argument.
     [Theory]
     [InlineData(typeof(Plotly.NET.Chart), "withLayoutStyle", 74, "BarCornerRadius")]
@@ -53,8 +50,7 @@ public class PlotlyJS229Tests
         Assert.Null(parameter.RawDefaultValue); // FSharpOption<T>.None
     }
 
-    [Fact]
-    public void OriginalPositionalMarkerInitStillWritesIntegerCornerRadius()
+    private static GenericChart LegacyMarkerColumn()
     {
         var marker = Marker.init(
             default, default, default, default, default, default,
@@ -64,16 +60,11 @@ public class PlotlyJS229Tests
             default, default, default, default, default, default,
             default, default, default, default);
 
-        var chart = Chart.Column<int, string, string>(new[] { 2, 3 }, Keys: new[] { "A", "B" },
+        return Chart.Column<int, string, string>(new[] { 2, 3 }, Keys: new[] { "A", "B" },
             Marker: marker, UseDefaults: false);
-        using var data = RenderSection(chart, "data");
-        var radius = data.RootElement[0].GetProperty("marker").GetProperty("cornerradius");
-        Assert.Equal(JsonValueKind.Number, radius.ValueKind);
-        Assert.Equal(7, radius.GetInt32());
     }
 
-    [Fact]
-    public void ColumnWrapperAcceptsTypedMarkerRadius()
+    private static GenericChart TypedMarkerColumn()
     {
         var marker = Marker.init(
             Angle: default, AngleRef: default, AutoColorScale: default, CAuto: default,
@@ -85,43 +76,70 @@ public class PlotlyJS229Tests
             StandOff: default, MultiStandOff: default, Symbol: default, MultiSymbol: default,
             Symbol3D: default, MultiSymbol3D: default, OutlierColor: default, OutlierWidth: default,
             BarCornerRadius: StyleParam.BarCornerRadius.NewPercent(12.5));
-        var chart = Chart.Column<int, string, string>(new[] { 2, 3 }, Keys: new[] { "A", "B" },
+        return Chart.Column<int, string, string>(new[] { 2, 3 }, Keys: new[] { "A", "B" },
             Marker: marker, UseDefaults: false);
-        using var data = RenderSection(chart, "data");
-        Assert.Equal("12.5%", data.RootElement[0].GetProperty("marker").GetProperty("cornerradius").GetString());
+    }
+
+    private static GenericChart FractionalAngleColumn()
+    {
+        IEnumerable<double> candidates = new double[] { 30.5, 0, -45.25 }.Select(v => v);
+        return Chart.Column<int, string, string>(new[] { 2, 3 }, Keys: new[] { "A", "B" }, UseDefaults: false)
+            .WithXAxisStyle<int, int, string>(AxisType: StyleParam.AxisType.Category, AutoTickAngles: candidates)
+            .WithYAxisStyle<int, int, int>(AutoTickAngles: candidates);
+    }
+
+    private static GenericChart Sankey(Optional<Color> hover = default) => Chart.Sankey<int, string>(
+        new[] { "A", "B", "C" }, new[] { (0, 2), (1, 2) }, new[] { 2, 3 },
+        UseDefaults: false, LinkHoverColor: hover);
+
+    private static GenericChart SankeyWithSingleHoverColor() => Sankey(Color.fromString("gold"));
+
+    private static GenericChart SankeyWithPerLinkHoverColors() =>
+        Sankey(Color.fromColors(new[] { "red", "blue" }.Select(Color.fromString)));
+
+    // Expected sections were rendered from these C# fixtures by generate-chart-markup.fsx.
+    [Fact]
+    public void OriginalPositionalMarkerInitStillWritesIntegerCornerRadius()
+    {
+        TestUtils.ChartGeneratedSectionEquals(LegacyMarkerColumn(), ChartMarkupSection.Data,
+            """var data = [{"type":"bar","x":["A","B"],"y":[2,3],"orientation":"v","marker":{"cornerradius":7,"pattern":{}}}];""");
+    }
+
+    [Fact]
+    public void ColumnWrapperAcceptsTypedMarkerRadius()
+    {
+        TestUtils.ChartGeneratedSectionEquals(TypedMarkerColumn(), ChartMarkupSection.Data,
+            """var data = [{"type":"bar","x":["A","B"],"y":[2,3],"orientation":"v","marker":{"cornerradius":"12.5%","pattern":{}}}];""");
     }
 
     [Fact]
     public void CartesianWrappersAcceptEnumerableFractionalAnglesInOrder()
     {
-        double[] expected = { 30.5, 0, -45.25 };
-        IEnumerable<double> candidates = expected.Select(v => v);
-        var chart = Chart.Column<int, string, string>(new[] { 2, 3 }, Keys: new[] { "A", "B" }, UseDefaults: false)
-            .WithXAxisStyle<int, int, string>(AxisType: StyleParam.AxisType.Category, AutoTickAngles: candidates)
-            .WithYAxisStyle<int, int, int>(AutoTickAngles: candidates);
-
-        using var layout = RenderSection(chart, "layout");
-        foreach (var axis in new[] { "xaxis", "yaxis" })
-        {
-            var actual = layout.RootElement.GetProperty(axis).GetProperty("autotickangles");
-            Assert.Equal(expected, actual.EnumerateArray().Select(a => a.GetDouble()));
-        }
+        TestUtils.ChartGeneratedSectionEquals(FractionalAngleColumn(), ChartMarkupSection.Layout,
+            """var layout = {"xaxis":{"title":{},"type":"category","autotickangles":[30.5,0.0,-45.25]},"yaxis":{"title":{},"autotickangles":[30.5,0.0,-45.25]}};""");
     }
 
     [Fact]
-    public void SankeyWrapperAcceptsSingleAndPerLinkHoverColorsAndKeepsOmission()
+    public void SankeyWrapperAcceptsSingleAndPerLinkHoverColors()
     {
-        GenericChart Sankey(Optional<Color> hover = default) => Chart.Sankey<int, string>(
-            new[] { "A", "B", "C" }, new[] { (0, 2), (1, 2) }, new[] { 2, 3 },
-            UseDefaults: false, LinkHoverColor: hover);
+        TestUtils.ChartGeneratedSectionEquals(SankeyWithSingleHoverColor(), ChartMarkupSection.Data,
+            """var data = [{"type":"sankey","node":{"label":["A","B","C"],"line":{}},"link":{"line":{},"source":[0,1],"target":[2,2],"value":[2,3],"hovercolor":"gold"}}];""");
+        TestUtils.ChartGeneratedSectionEquals(SankeyWithPerLinkHoverColors(), ChartMarkupSection.Data,
+            """var data = [{"type":"sankey","node":{"label":["A","B","C"],"line":{}},"link":{"line":{},"source":[0,1],"target":[2,2],"value":[2,3],"hovercolor":["red","blue"]}}];""");
+    }
 
-        var colors = new[] { "red", "blue" };
-        using var scalar = RenderSection(Sankey(Color.fromString("gold")), "data");
-        using var array = RenderSection(Sankey(Color.fromColors(colors.Select(Color.fromString))), "data");
-        using var omitted = RenderSection(Sankey(), "data");
-
-        Assert.Equal("gold", scalar.RootElement[0].GetProperty("link").GetProperty("hovercolor").GetString());
-        Assert.Equal(colors, array.RootElement[0].GetProperty("link").GetProperty("hovercolor").EnumerateArray().Select(c => c.GetString()));
-        Assert.False(omitted.RootElement[0].GetProperty("link").TryGetProperty("hovercolor", out _));
+    [Fact]
+    public void SankeyWrapperKeepsHoverColorOmitted()
+    {
+        // Omit the new argument at the call site and require an absent key, not a JSON null.
+        var chart = Chart.Sankey<int, string>(new[] { "A", "B", "C" }, new[] { (0, 2), (1, 2) },
+            new[] { 2, 3 }, UseDefaults: false);
+        foreach (var render in new Func<GenericChart, string>[] { GenericChart.toChartHTML, GenericChart.toEmbeddedHTML })
+        {
+            var match = Regex.Match(render(chart), @"var data = (.*?);");
+            Assert.True(match.Success, "Generated HTML contains chart data.");
+            using var data = JsonDocument.Parse(match.Groups[1].Value);
+            Assert.False(data.RootElement[0].GetProperty("link").TryGetProperty("hovercolor", out _));
+        }
     }
 }
