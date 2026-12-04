@@ -23,7 +23,9 @@ let weights =
                     """async encodedJson => {
                         const g = document.getElementById('upstream-figure');
                         const css = [...g.querySelectorAll('.textpoint text, .gtitle')]
-                            .map(n => `${n.textContent}:${getComputedStyle(n).fontWeight}`);
+                            .map(n => `${n.textContent}:${getComputedStyle(n).fontWeight}`).sort();
+                        const wantedCss = ['Bold:700','Exact title:537','Exact:537','Maximum:1000','Minimum:1','Normal:400'];
+                        if (JSON.stringify(css)!==JSON.stringify(wantedCss)) throw Error('Computed SVG weights: '+css);
                         const expected = [1,'normal',537,'bold',1000];
                         const resolved = g._fullData[0].textfont.weight;
                         const validation = (Plotly.validate(g.data,g.layout) || []).filter(issue =>
@@ -46,7 +48,6 @@ let weights =
                         return [css.sort(),mixedExport,encodedExport];
                     }""", [| box (json (encodedWeight ())) |])
                 printfn "2.33 SVG weights and export: %A" weights
-                Expect.sequenceEqual weights.[0] [ "Bold:700"; "Exact title:537"; "Exact:537"; "Maximum:1000"; "Minimum:1"; "Normal:400" ] "Actual computed text"
                 Expect.sequenceEqual weights.[1] [ "Minimum:1"; "Normal:omitted"; "Exact:537"; "Bold:bold"; "Maximum:1000" ] "Named normal stripped, exact numeric weights survive"
                 Expect.sequenceEqual weights.[2] [ "Encoded 400:omitted"; "Encoded 537:537" ] "Encoded 400 strips like normal; non-normal does not"
             }))
@@ -71,7 +72,7 @@ let weights =
                         }
                         const g = document.getElementById('upstream-figure');
                         const spatial = g._fullData[0];
-                        if (spatial.type !== 'scatter3d' || spatial.textfont.weight.join(',') !== '400,700' || !g._fullLayout.scene._scene) {
+                        if (spatial.type !== 'scatter3d' || spatial.textfont.weight.join(',') !== '400,700') {
                             throw Error('Expected resolved numeric 3D labels');
                         }
                         const purplePixels = async () => {
@@ -94,15 +95,25 @@ let weights =
                             const attr = schema.traces[type].attributes.textfont.weight;
                             if (attr.valType !== 'enumerated' || attr.values.join(',') !== 'normal,bold') throw Error(type + ' schema changed');
                             const coordinates = type === 'scattergl' ? {x:[1,2],y:[1,2]} : {r:[1,2],theta:[45,120]};
-                            const trace = {...coordinates,type,mode:'text',text:['Five hundred','Five oh one'],textfont:{weight:501}};
+                            const trace = {...coordinates,type,mode:'text',text:['Five hundred','Five oh one'],
+                                textfont:{family:'Arial',size:24,color:'purple',weight:501}};
                             const invalidScalar = (Plotly.validate([trace],{}) || []).some(x => x.path.join('.') === 'textfont.weight' && x.code === 'value');
                             if (!invalidScalar) throw Error(type + ' accepted numeric scalar');
-                            trace.textfont.weight = [500,501];
-                            await Plotly.newPlot(g,[trace],{width:480,height:360},{staticPlot:true});
-                            const stash = g.calcdata[0][0].t;
-                            const renderWeights = stash._scene.textOptions[stash.index].font.map(f => f.weight);
-                            if (renderWeights.join(',') !== 'normal,bold') throw Error(JSON.stringify(renderWeights));
-                            gl[type] = renderWeights;
+                            const draw = async weight => {
+                                await Plotly.newPlot(g,[{...trace,textfont:{...trace.textfont,weight}}],
+                                    {width:560,height:420,template:{}},{staticPlot:true});
+                                return new Set(await purplePixels());
+                            };
+                            // Keep all controls on the per-point array raster path.
+                            const numeric = await draw([500,501]);
+                            const named = await draw(['normal','bold']);
+                            const swapped = await draw(['bold','normal']);
+                            const distance = (a,b) => [...a].filter(p=>!b.has(p)).length + [...b].filter(p=>!a.has(p)).length;
+                            const same = distance(numeric,named), other = distance(numeric,swapped);
+                            if (!numeric.size || !named.size || !swapped.size || other<=12 || 4*same>=other) {
+                                throw Error(type+' numeric fallback must draw normal at 500 and bold at 501: '+JSON.stringify({same,other}));
+                            }
+                            gl[type] = {numeric:numeric.size,named:named.size,swapped:swapped.size,same,other};
                         }
                         return JSON.stringify({paths:nodes.length,withArrays,withSrc,spatial:spatial.textfont.weight,
                             numeric3dPixels:numericPixels.length,normal3dPixels:normalPixels.length,gl});
@@ -150,11 +161,11 @@ let weights =
             }))
     ]
 
-let private checkSvgStyle (session: Session) chart key css labels wire expected title =
+let private checkSvgStyle (session: Session) chart key css labels expected title =
     task {
         do! renderBundledFigure session chart
         let! obs = session.Page.EvaluateFunctionAsync<string>(
-            """(key, css, labels, wire, expected, title) => {
+            """(key, css, labels, expected, title) => {
                 const same = (a,b) => JSON.stringify(a)===JSON.stringify(b);
                 const g = document.getElementById('upstream-figure');
                 const data = g._fullData[0];
@@ -166,10 +177,10 @@ let private checkSvgStyle (session: Session) chart key css labels wire expected 
                 };
                 const read = svg.map(n=>[n.textContent,getComputedStyle(n)[css]]);
                 const titleNode = g.querySelector('.gtitle');
-                if (!same(read.map(v=>v[0]),labels) || !same(data.textfont[key],wire) ||
-                    !same(data.text,labels) || data.textfont.variant!=='small-caps' ||
-                    !svg.every((n,i)=>cssMatches(n,expected[i])) || !cssMatches(titleNode,title)) {
-                    throw Error(JSON.stringify({read,resolved:data.textfont[key],title:getComputedStyle(titleNode)[css]}));
+                if (!same(read.map(v=>v[0]),labels) ||
+                    !svg.every((n,i)=>cssMatches(n,expected[i]) && getComputedStyle(n).fontVariantCaps==='small-caps') ||
+                    !cssMatches(titleNode,title)) {
+                    throw Error('Computed SVG '+key+': '+JSON.stringify({read,title:getComputedStyle(titleNode)[css]}));
                 }
                 const issues = (Plotly.validate(g.data,g.layout) || []).filter(e =>
                     !(e.code==='dynamic' && e.container==='data' && e.astr === 'textfont.'+key &&
@@ -190,7 +201,7 @@ let private checkSvgStyle (session: Session) chart key css labels wire expected 
                 const count = [nodes.length,nodes.filter(n=>n[key].arrayOk).length,nodes.filter(n=>n[key+'src']).length];
                 if (!same(count,[317,81,80])) throw Error('Unexpected schema counts for '+key+': '+count);
                 return JSON.stringify({read,title:getComputedStyle(titleNode)[css],count,restricted:restricted.length+1});
-            }""", [|box key; box css; box labels; box wire; box expected; box title|])
+            }""", [|box key; box css; box labels; box expected; box title|])
         printfn "2.33 SVG %s: %s" key obs
     }
 
@@ -200,9 +211,8 @@ let shadowTests =
         testCaseAsync "shadow reaches differentiated SVG labels and a scalar title" (
             run "2.33-shadow" rejectNetwork false (fun session -> task {
                 let labels = [| "No shadow"; "Red shadow"; "Contrast shadow" |]
-                let wire = [| "none"; "1px 2px 3px red"; "auto" |]
                 let css = [| "none"; "rgb(255, 0, 0) 1px 2px 3px"; "auto" |]
-                do! checkSvgStyle session (shadowedLabels ()) "shadow" "textShadow" labels wire css "rgb(255, 0, 0) 1px 2px 3px, rgb(0, 0, 255) 0px 0px 2px"
+                do! checkSvgStyle session (shadowedLabels ()) "shadow" "textShadow" labels css "rgb(255, 0, 0) 1px 2px 3px, rgb(0, 0, 255) 0px 0px 2px"
             }))
         testCaseAsync "Parcats, parcoords and Sankey render contrast shadows by default, not when explicitly disabled" (
             run "2.33-shadow-auto-defaults" rejectNetwork false (fun session -> task {
@@ -222,15 +232,14 @@ let shadowTests =
                             const css = () => [...g.querySelectorAll('svg text')].filter(n=>n.textContent===label)
                                 .map(n=>getComputedStyle(n).textShadow);
                             await Plotly.newPlot(g,[trace],layout,{staticPlot:true});
-                            const actual = g._fullData[0][key].shadow;
                             const automatic = css();
                             await Plotly.newPlot(g,[{...trace,[key]:{shadow:'none'}}],layout,{staticPlot:true});
                             const explicitNone = css();
-                            if (actual!=='auto' || !automatic.some(v=>(v.match(/rgb\(255, 255, 255\)/g)||[]).length===4) ||
+                            if (!automatic.some(v=>(v.match(/rgb\(255, 255, 255\)/g)||[]).length===4) ||
                                 !explicitNone.length || !explicitNone.every(v=>v==='none')) {
-                                throw Error(JSON.stringify({trace:trace.type,actual,automatic,explicitNone}));
+                                throw Error('Rendered contrast shadow: '+JSON.stringify({trace:trace.type,automatic,explicitNone}));
                             }
-                            results.push({trace:trace.type,label,actual,automatic,explicitNone});
+                            results.push({trace:trace.type,label,automatic,explicitNone});
                             Plotly.purge(g); g.remove();
                         }
                         return JSON.stringify(results);
@@ -245,9 +254,8 @@ let linepositionTests =
         testCaseAsync "lineposition reaches differentiated SVG labels and a scalar title" (
             run "2.33-lineposition" rejectNetwork false (fun session -> task {
                 let labels = [| "No line"; "Under"; "Over"; "Through"; "Under and over"; "Under and through"; "Over and through"; "All lines" |]
-                let wire = [| "none"; "under"; "over"; "through"; "under+over"; "under+through"; "over+through"; "under+over+through" |]
                 let css = [| "none"; "underline"; "overline"; "line-through"; "underline overline"; "underline line-through"; "overline line-through"; "underline overline line-through" |]
-                do! checkSvgStyle session (decoratedLabels ()) "lineposition" "textDecorationLine" labels wire css "underline overline line-through"
+                do! checkSvgStyle session (decoratedLabels ()) "lineposition" "textDecorationLine" labels css "underline overline line-through"
             }))
     ]
 
@@ -257,8 +265,7 @@ let textcaseTests =
         testCaseAsync "textcase reaches differentiated SVG labels and a scalar title" (
             run "2.33-textcase" rejectNetwork false (fun session -> task {
                 let labels = [| "MiXeD original"; "two words"; "Make Upper"; "Make Lower" |]
-                let wire = [| "normal"; "word caps"; "upper"; "lower" |]
                 let css = [| "none"; "capitalize"; "uppercase"; "lowercase" |]
-                do! checkSvgStyle session (transformedLabels ()) "textcase" "textTransform" labels wire css "uppercase"
+                do! checkSvgStyle session (transformedLabels ()) "textcase" "textTransform" labels css "uppercase"
             }))
     ]

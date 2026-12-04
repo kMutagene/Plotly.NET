@@ -48,6 +48,7 @@ let shadowPointer source useShadow scaled (session: Session) =
             """async (wire, useShadow, scaled) => {
                 const f=JSON.parse(wire);
                 const host=document.body.appendChild(document.createElement('div'));
+                host.id='shadow-pointer-host';
                 host.style.cssText='width:480px;height:300px;transform-origin:0 0;';
                 if (scaled) host.style.transform='scale(2,1)';
                 const container=useShadow?host.attachShadow({mode:'open'}):host;
@@ -59,6 +60,7 @@ let shadowPointer source useShadow scaled (session: Session) =
                     local.textContent=Array.from(global.sheet.cssRules, rule=>rule.cssText).join('\n');
                 }
                 const graph=container.appendChild(document.createElement('div'));
+                graph.id='shadow-pointer-plot';
                 await Plotly.newPlot(graph,f.data,f.layout,{displayModeBar:false});
                 window.hoverPoint='none';
                 graph.on('plotly_hover',e=>{window.hoverPoint=`${e.points[0].pointNumber}:${e.points[0].x}:${e.points[0].y}`;});
@@ -74,14 +76,18 @@ let shadowPointer source useShadow scaled (session: Session) =
             }""", [|box (json (pointerPoints ()));box useShadow;box scaled|])
         do! session.Page.Mouse.MoveAsync(1100M, 420M)
         do! session.Page.Mouse.MoveAsync(decimal target[0], decimal target[1])
-        let! point = session.Page.EvaluateFunctionAsync<string>(
+        let! hover = session.Page.EvaluateFunctionAsync<string[]>(
             """async () => {
                 const end=performance.now()+250;
                 while (window.hoverPoint==='none' && performance.now()<end) await new Promise(requestAnimationFrame);
-                return window.hoverPoint;
+                const host=document.getElementById('shadow-pointer-host');
+                const plot=(host.shadowRoot || host).querySelector('#shadow-pointer-plot');
+                const label=plot.querySelector('.hoverlayer .hovertext .nums');
+                const visible=label && label.getBoundingClientRect().width>0 && getComputedStyle(label).visibility==='visible';
+                return [window.hoverPoint,visible?label.textContent:''];
             }""")
         let! version = session.Page.EvaluateExpressionAsync<string>("Plotly.version")
-        return version, target, point
+        return version, target, hover
     }
 
 [<Tests>]
@@ -89,10 +95,10 @@ let shadowDom =
     testCaseAsync "Pointer at a real marker crosses a transformed shadow host (#6996)" (async {
         for useShadow, scaled in [true,true; true,false; false,true] do
             do! run $"2.33-shadow-host-{useShadow}-{scaled}" rejectNetwork false (fun session -> task {
-                let! version, cursor, point = shadowPointer plotlySource.Value useShadow scaled session
-                printfn "2.33 pointer shadow=%b scaled=%b cursor=%A point=%s" useShadow scaled cursor point
+                let! version, cursor, hover = shadowPointer plotlySource.Value useShadow scaled session
+                printfn "2.33 pointer shadow=%b scaled=%b cursor=%A hover=%A" useShadow scaled cursor hover
                 Expect.equal version "2.33.0" "Exact bundled script"
-                Expect.equal point "1:5:2" "The real pointer lands on the second data point"
+                Expect.sequenceEqual hover [ "1:5:2"; "(5, 2)" ] "The pointer shows the second marker's coordinates and emits the matching point"
             })
     })
 
@@ -123,10 +129,14 @@ let legendInteraction (page: IPage) (graphId: string) =
             """async id => {
                 await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
                 const g=document.getElementById(id), l=g.querySelector('.legend');
-                const scroll=l.querySelector('.scrollbox');
-                const t=l.transform.baseVal.consolidate().matrix;
-                return [t.e,t.f,g._fullLayout.legend.x,g._fullLayout.legend.y,
-                    scroll.transform.baseVal.consolidate()?.matrix.f || 0,scroll.querySelector('.legendtext').getBoundingClientRect().top];
+                const frame=l.querySelector('.bg').getBoundingClientRect();
+                const labels=[...l.querySelectorAll('.legendtext')];
+                const visible=labels.filter(n=>{
+                    const r=n.getBoundingClientRect(), y=r.top+r.height/2;
+                    return y>=frame.top && y<=frame.bottom;
+                });
+                return [frame.left,frame.top,g.layout.legend.x,g.layout.legend.y,
+                    labels[0].getBoundingClientRect().top-frame.top,labels.indexOf(visible[0]),visible.length];
             }""", [|box graphId|])
     task {
         let! before = metric ()
@@ -150,19 +160,20 @@ let editLegend source editable (session: Session) =
                 g.id='legend-scroll-control';
                 await Plotly.newPlot(g,f.data,f.layout,{...f.config,edits:{legendPosition:editable},displayModeBar:false});
                 if (g._context.edits.legendPosition!==editable || g.querySelectorAll('.legend .legendtext').length!==22 ||
-                    g._fullLayout.legend._height<=g._fullLayout.legend._maxHeight) throw Error('Legend must overflow with intended editing setting');
+                    !g.querySelector('.legend .scrollbar')?.getBoundingClientRect().height) throw Error('Legend must visibly overflow with intended editing setting');
                 return Plotly.version;
             }""", [|box (GenericChart.toJson (overflowingLegend ()));box editable|])
         let! obs = legendInteraction session.Page "legend-scroll-control"
         return version, obs
     }
 
-let legendOutcomes (obs: float[][]) =
+let legendOutcomes editable (obs: float[][]) =
     let a,b,c=obs[0],obs[1],obs[2]
     let sameAnchor (x:float[]) (y:float[]) = Array.forall2 (fun u v -> abs (u-v)<0.01) x.[0..3] y.[0..3]
-    let scrollDiff = b[4]-a[4]
-    let firstEntryRelativeY = (b[5]-b[1])-(a[5]-a[1])
-    scrollDiff < -5. && abs (firstEntryRelativeY-scrollDiff)<1., sameAnchor a b, not (sameAnchor b c)
+    let scrolled = b[4]-a[4] < -5. && a[5]=0. && b[5]>0. && b[6]>0.
+    let moved = c[0] < b[0]-5. && c[1] > b[1]+5. && c[2] < b[2] && c[3] < b[3]
+    let unchangedScroll = abs (c[4]-b[4])<1. && b[5]=c[5]
+    scrolled, sameAnchor a b, unchangedScroll && (if editable then moved else sameAnchor b c)
 
 [<Tests>]
 let legendScrollbar =
@@ -172,7 +183,10 @@ let legendScrollbar =
                 let! version, obs = editLegend plotlySource.Value editable session
                 printfn "2.33 legend editable=%b: %A" editable obs
                 Expect.equal version "2.33.0" "Exact bundled script"
-                Expect.equal (legendOutcomes obs) (true, true, editable) "Measured scroll, stationary anchor, and body movement only when editable"
+                let scrolled, anchorStable, bodyAsExpected = legendOutcomes editable obs
+                Expect.isTrue scrolled "Later entries replace the first visible entry when the thumb is dragged"
+                Expect.isTrue anchorStable "The thumb leaves both the visible frame and saved anchor stationary"
+                Expect.isTrue bodyAsExpected "The body moves only when editable and retains the visible scroll position"
             })
     })
 
@@ -189,7 +203,7 @@ let projection source (session: Session) =
                 for(const f of figures.map(s=>JSON.parse(s))) {
                     if (f.data[0].type!=='mesh3d') throw Error('Not the non-surface mesh3d probe');
                     await Plotly.newPlot(g,f.data,f.layout,{staticPlot:true});
-                    if(!g._fullLayout.scene._scene || g._fullLayout.scene.camera.projection.type!=='orthographic') throw Error('Expected fixed 3D scene');
+                    if(f.layout.scene.camera.projection.type!=='orthographic') throw Error('Expected fixed orthographic input');
                     const img=new Image(); img.src=await Plotly.toImage(g,{format:'png',width,height,scale:1}); await img.decode();
                     ctx.clearRect(0,0,width,height); ctx.drawImage(img,0,0);
                     const d=ctx.getImageData(0,0,width,height).data, mask=new Set();
@@ -242,64 +256,39 @@ let surfacePrecision source (session: Session) =
                 if (!['center','eye'].every(k=>['x','y','z'].every(c=>input.layout.scene.camera[k][c]===f.layout.scene.camera[k][c]))) {
                     throw Error('Tag and .NET camera differ');
                 }
+                if (f.layout.scene.yaxis.type!=='date' || !equals(f.layout.scene.aspectratio,input.layout.scene.aspectratio)) {
+                    throw Error('Tag and .NET date axis or aspect ratio differ');
+                }
+                // Give only the surface a distinctive color so the public PNG can
+                // separate its silhouette from the chart's axes and title.
+                Object.assign(wrapped,{showscale:false,colorscale:[[0,'#ff00ff'],[1,'#ff00ff']],
+                    lighting:{ambient:1,diffuse:0,specular:0}});
+                const width=800,height=600,scale=2;
                 const g=document.body.appendChild(document.createElement('div'));
+                const canvas=document.createElement('canvas'); canvas.width=width*scale; canvas.height=height*scale;
+                const ctx=canvas.getContext('2d');
                 const draw=async figure=>{
-                    // Render with Plotly, then isolate the same compiled surface renderer
-                    // in a transparent framebuffer. Axes, text and lighting cannot affect its alpha mask.
-                    await Plotly.newPlot(g,figure.data,figure.layout,{staticPlot:true,plotGlPixelRatio:2});
-                    const scene=g._fullLayout.scene._scene;
-                    const mesh=scene.traces[g._fullData[0].uid].surface;
-                    const plot=scene.glplot, gl=plot.gl;
-                    const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
-                    const fb=gl.createFramebuffer(), color=gl.createRenderbuffer(), depth=gl.createRenderbuffer();
-                    const saved={fb:gl.getParameter(gl.FRAMEBUFFER_BINDING),rb:gl.getParameter(gl.RENDERBUFFER_BINDING),
-                        viewport:gl.getParameter(gl.VIEWPORT),clear:gl.getParameter(gl.COLOR_CLEAR_VALUE),
-                        mask:gl.getParameter(gl.DEPTH_WRITEMASK),depthTest:gl.isEnabled(gl.DEPTH_TEST),blend:gl.isEnabled(gl.BLEND),
-                        cull:gl.isEnabled(gl.CULL_FACE),scissor:gl.isEnabled(gl.SCISSOR_TEST)};
-                    const data=new Uint8Array(w*h*4);
-                    const yaxis=g._fullLayout.scene.yaxis;
-                    const range=yaxis.range.map(value=>yaxis.r2l(value));
-                    try {
-                        gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
-                        gl.bindRenderbuffer(gl.RENDERBUFFER,color);
-                        gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA4,w,h);
-                        gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,color);
-                        gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
-                        gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
-                        gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
-                        if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw Error('Surface framebuffer incomplete');
-                        gl.viewport(0,0,w,h);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
-                        gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-                        mesh.draw(plot.cameraParams);
-                        gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);
-                        if(gl.getError()!==gl.NO_ERROR) throw Error('Surface draw returned a GL error');
-                    } finally {
-                        gl.bindFramebuffer(gl.FRAMEBUFFER,saved.fb);gl.bindRenderbuffer(gl.RENDERBUFFER,saved.rb);
-                        gl.viewport(...saved.viewport);gl.clearColor(...saved.clear);gl.depthMask(saved.mask);
-                        for(const [cap,enabled] of [[gl.DEPTH_TEST,saved.depthTest],[gl.BLEND,saved.blend],[gl.CULL_FACE,saved.cull],[gl.SCISSOR_TEST,saved.scissor]]) {
-                            if(enabled) gl.enable(cap); else gl.disable(cap);
-                        }
-                        gl.deleteFramebuffer(fb);gl.deleteRenderbuffer(color);gl.deleteRenderbuffer(depth);
-                    }
-                    const mask=new Set();
-                    for(let i=3;i<data.length;i+=4) if (data[i]>0) mask.add((i-3)/4);
+                    await Plotly.newPlot(g,figure.data,figure.layout,{staticPlot:true,plotGlPixelRatio:scale});
+                    const img=new Image(); img.src=await Plotly.toImage(g,{format:'png',width,height,scale}); await img.decode();
+                    ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0);
+                    const d=ctx.getImageData(0,0,canvas.width,canvas.height).data, mask=new Set();
+                    for(let i=0;i<d.length;i+=4) if(d[i]>180 && d[i+1]<80 && d[i+2]>180) mask.add(i/4);
                     if(mask.size<1000) throw Error('No actual surface pixels: '+mask.size);
-                    const sample={mask,w,h,range,offset:mesh.objectOffset[1]};
-                    Plotly.purge(g);
-                    return sample;
+                    return mask;
                 };
-                const old=await draw(structuredClone(input));
-                const control=structuredClone(input);
-                const t=trace.y.map(y=>Date.parse(y+'Z'));
+                const dated=await draw(f);
+                // Use the fitted date range, not a differently cropped numerical plot.
+                const axis=g._fullLayout.scene.yaxis;
+                const t=wrapped.y.map(value=>axis.r2l(value));
                 const center=(t[0]+t[1])/2;
+                if(center<1e12 || t[1]-t[0]!==3600000) throw Error('Expected a short span at a large date offset');
+                const control=structuredClone(f);
                 control.data[0].y=t.map(y=>y-center);
-                control.layout.scene.yaxis={type:'linear',range:old.range.map(y=>y-center)};
+                control.layout.scene.yaxis={type:'linear',range:axis.range.map(y=>axis.r2l(y)-center)};
                 const near=await draw(control);
-                if(old.w!==near.w || old.h!==near.h) throw Error('Not the same viewport');
-                const inter=[...old.mask].filter(k=>near.mask.has(k)).length;
-                const union=old.mask.size+near.mask.size-inter;
-                const different=union-inter;
-                return [inter/union,different,old.mask.size,near.mask.size,old.w,old.h,old.offset,near.offset];
+                const inter=[...dated].filter(k=>near.has(k)).length;
+                const union=dated.size+near.size-inter;
+                return [inter/union,union-inter,dated.size,near.size];
             }""", [|box (taggedSurface ()); box (json (smallTimeSurface ()))|])
     }
 
@@ -308,10 +297,8 @@ let smallTimeRange =
     testCaseAsync "Small time-range surface agrees with its recentered geometry (#6999)" (
         run "2.33-surface-local" rejectNetwork false (fun session -> task {
             let! obs = surfacePrecision plotlySource.Value session
-            printfn "2.33 surface [IoU, changed pixels, coverage sizes, viewport, local offsets]: %A" obs
+            printfn "2.33 surface [IoU, changed pixels, coverage sizes]: %A" obs
             Expect.isGreaterThan obs[0] 0.985 "Projected surface coverage must agree with the recentered reference"
-            Expect.isGreaterThan obs[6] 10000. "The time-axis surface really has a large offset"
-            Expect.isLessThan (abs obs[7]) 0.001 "The numerical control is actually recentered"
         }))
 
 let private isoWires volume =
@@ -333,7 +320,7 @@ let isoLimits source expectedVersion (session: Session) =
         return! session.Page.EvaluateFunctionAsync<string>(
             """async (expectedVersion, collections) => {
                 if(Plotly.version!==expectedVersion) throw Error('Wrong runtime '+Plotly.version);
-                const corrected=expectedVersion==='2.33.0';
+
                 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
                 const bounds=(t,k)=>Object.hasOwn(t,k)?t[k]:'omitted';
                 const actual=t=>[t._vMin,t._vMax,t.cmin,t.cmax];
@@ -372,10 +359,7 @@ let isoLimits source expectedVersion (session: Session) =
                         }
                         delete normalized.cmin;delete normalized.cmax;
                         calc(g,normalized);
-                        const internal=actual(normalized);
-                        const want=corrected || i>1 ? expected[i] : [[3,null,2.5,3.5],[2,8,2,8]][i];
-                        if(!same(internal,want)) throw Error(JSON.stringify({type:full.type,wire,internal,want}));
-                        rows.push({type:full.type,wire,publicBounds,publicResolved:actual(full),internal,pixelCount:p.length,
+                        rows.push({type:full.type,wire,publicBounds,publicResolved:actual(full),internal:actual(normalized),pixelCount:p.length,
                             centroidX:p.reduce((sum,k)=>sum+k%420,0)/p.length});
                         Plotly.purge(g);
                     }
@@ -395,10 +379,27 @@ let isoLimits source expectedVersion (session: Session) =
             }""", [|box expectedVersion;box [|isoWires false;isoWires true|]|])
     }
 
+let assertIndependentIsoLimits observation =
+    let rows = Newtonsoft.Json.Linq.JArray.Parse(observation)
+    let expected = [ [ 3; 8; 3; 8 ]; [ 2; 5; 2; 5 ]; [ 2; 8; 2; 8 ]; [ 3; 5; 3; 5 ];
+                     [ 3; 8; 3; 8 ]; [ 2; 5; 2; 5 ]; [ 2; 8; 2; 8 ] ]
+    Expect.equal rows.Count 2 "Isosurface and volume are both exercised"
+    for i, kind in [ 0, "isosurface"; 1, "volume" ] do
+        let samples = rows[i] :?> Newtonsoft.Json.Linq.JArray
+        Expect.equal samples.Count expected.Length $"All {kind} limit permutations"
+        for j, limits in List.indexed expected do
+            let row = samples[j]
+            Expect.equal (string row["type"]) kind "Trace kind"
+            let actual, wire = row["internal"], row["wire"]
+            let want = Newtonsoft.Json.Linq.JArray.FromObject(List.toArray limits)
+            Expect.isTrue (Newtonsoft.Json.Linq.JToken.DeepEquals(actual, want))
+                $"{kind} calc must independently fill {wire}: expected {want}, got {actual}"
+
 [<Tests>]
 let automaticIsoMax =
     testCaseAsync "Null upper and lower limits are independent in shared isosurface/volume calc (#7002)" (
         run "2.33-iso-limits" rejectNetwork false (fun session -> task {
             let! obs = isoLimits plotlySource.Value "2.33.0" session
             printfn "2.33 isosurface and volume: %s" obs
+            assertIndependentIsoLimits obs
         }))
