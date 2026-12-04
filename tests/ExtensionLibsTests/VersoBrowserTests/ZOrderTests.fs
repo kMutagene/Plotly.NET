@@ -10,7 +10,16 @@ let tests =
         run "2.31-zorder" rejectNetwork false (fun session -> task {
             do! renderBundledFigure session (stacking ())
             let! order = session.Page.EvaluateFunctionAsync<string[]>(
-                """() => Array.from(document.querySelectorAll('#upstream-figure .subplot.xy .mlayer'),
-                       node => node.querySelector('g.trace')?.__data__?.[0]?.trace?.name)""")
-            Expect.sequenceEqual order [ "line"; "bar"; "scatter" ] "Back to front painting, not data array order or Plotly's internal class suffixes"
+                """() => {
+                    const subplot = document.querySelector('#upstream-figure .subplot.xy');
+                    const marks = [
+                        ['line', subplot.querySelector('path.js-line')],
+                        ['bar', subplot.querySelector('.trace.bars .point path')],
+                        ['scatter', subplot.querySelector('.points path.point')]
+                    ];
+                    return marks.filter(([, node]) => node && node.getBoundingClientRect().height > 0)
+                        .sort(([, a], [, b]) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+                        .map(([name]) => name);
+                }""")
+            Expect.sequenceEqual order [ "line"; "bar"; "scatter" ] "Visible SVG marks in back-to-front painting order"
         }))

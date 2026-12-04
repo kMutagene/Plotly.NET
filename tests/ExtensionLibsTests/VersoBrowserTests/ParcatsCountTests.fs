@@ -35,12 +35,13 @@ let tests =
                     const gd = document.body.appendChild(document.createElement('div'));
                     gd.id = 'parcats-figure';
                     await Plotly.newPlot(gd, data, layout);
-                    const bands = [...gd.querySelectorAll('.dimension rect.bandrect')];
-                    const band = bands.find(node => {
-                        const b = node.__data__, category = b.categoryViewModel;
-                        return category.model.dimensionInd === 0 && +category.model.categoryLabel === 1 &&
-                            category.bands.filter(s => s.color === b.color).reduce((sum,s) => sum+s.count,0) === 4;
-                    });
+                    const dimension = [...gd.querySelectorAll('.dimension')]
+                        .find(node => node.querySelector('.dimlabel')?.textContent === 'One');
+                    const category = [...dimension.querySelectorAll('.category')]
+                        .find(node => node.querySelector('.catlabel')?.textContent === '1');
+                    // Color 0 is gray. The two gray bands in this category belong to the same group.
+                    const band = [...category.querySelectorAll('rect.bandrect')]
+                        .find(node => getComputedStyle(node).fill === 'rgb(220, 220, 220)');
                     const {left, top, width, height} = band.getBoundingClientRect();
                     return [left + width / 2, top + height / 2];
                 }""", [| box (GenericChart.toFigureJson (chart ())) |])

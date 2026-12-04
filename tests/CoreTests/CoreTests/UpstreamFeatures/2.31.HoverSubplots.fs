@@ -1,30 +1,35 @@
 module CoreTests.UpstreamFeatures.PlotlyJS_2_31_HoverSubplots
 
 open Expecto
-open Newtonsoft.Json.Linq
+open TestUtils.HtmlCodegen
 open Plotly.NET
 open PlotlyJS_2_31_HoverSubplots_TestCharts
-
-let private figure chart = JObject.Parse(GenericChart.toFigureJson chart)
 
 [<Tests>]
 let tests =
     testList "Plotly.js 2.31 hover across subplots" [
+        // Full sections from generate-chart-markup.fsx check both renderers.
         testCase "axis hover preserves layout, hovermode and actual shared axes" (fun () ->
-            let before = figure (stacked ())
-            let after = figure (axis ())
-            let layout = after.["layout"] :?> JObject
-            Expect.equal (string layout.["hoversubplots"]) "axis" "Opt into stacked shared axes"
-            Expect.equal (string layout.["hovermode"]) "x" "Preserve the selected hover mode"
-            layout.Remove("hoversubplots") |> ignore
-            Expect.isTrue (JToken.DeepEquals(before, after)) "No other figure properties change"
-            let traces = after.["data"]
-            Expect.isNull traces.[1].["xaxis"] "The middle trace uses x, not x2 matched to x"
-            Expect.equal (string traces.[1].["yaxis"], string traces.[3].["xaxis"]) ("y2", "x2") "Keep separate-axis control")
+            let expectedData = """var data = [{"type":"scatter","name":"top","mode":"markers","x":[0,1,2],"y":[1,2,3],"marker":{},"line":{}},{"type":"scatter","name":"middle","mode":"markers","x":[0,1,2],"y":[10,20,30],"marker":{},"line":{},"yaxis":"y2"},{"type":"scatter","name":"bottom","mode":"markers","x":[0,1,2],"y":[100,200,300],"marker":{},"line":{},"yaxis":"y3"},{"type":"scatter","name":"right","mode":"markers","x":[0,1,2],"y":[10,20,30],"marker":{},"line":{},"xaxis":"x2","yaxis":"y2"}];"""
+            expectedData |> chartGeneratedContains (stacked ())
+            expectedData |> chartGeneratedContains (axis ())
+
+            """var layout = {"grid":{"rows":3,"columns":2,"pattern":"coupled"},"hovermode":"x","width":600,"height":550};"""
+            |> chartGeneratedContains (stacked ())
+
+            """var layout = {"grid":{"rows":3,"columns":2,"pattern":"coupled"},"hovermode":"x","width":600,"height":550,"hoversubplots":"axis"};"""
+            |> chartGeneratedContains (axis ()))
+
         testCase "all supported values serialize and omission stays absent" (fun () ->
-            let baseline = figure (stacked ())
-            Expect.isNull baseline.["layout"].["hoversubplots"] "Do not emit the upstream default"
-            for option, value in [ StyleParam.HoverSubplots.Single, "single"; StyleParam.HoverSubplots.Overlaying, "overlaying"; StyleParam.HoverSubplots.Axis, "axis" ] do
-                let after = stacked () |> GenericChart.mapLayout (Layout.setHoverSubplots option) |> figure
-                Expect.equal (string after.["layout"].["hoversubplots"]) value "Use the Plotly.js wire value")
+            """var layout = {"grid":{"rows":3,"columns":2,"pattern":"coupled"},"hovermode":"x","width":600,"height":550};"""
+            |> chartGeneratedContains (stacked ())
+
+            """var layout = {"grid":{"rows":3,"columns":2,"pattern":"coupled"},"hovermode":"x","width":600,"height":550,"hoversubplots":"single"};"""
+            |> chartGeneratedContains (withLayoutHoverSubplots StyleParam.HoverSubplots.Single)
+
+            """var layout = {"grid":{"rows":3,"columns":2,"pattern":"coupled"},"hovermode":"x","width":600,"height":550,"hoversubplots":"overlaying"};"""
+            |> chartGeneratedContains (withLayoutHoverSubplots StyleParam.HoverSubplots.Overlaying)
+
+            """var layout = {"grid":{"rows":3,"columns":2,"pattern":"coupled"},"hovermode":"x","width":600,"height":550,"hoversubplots":"axis"};"""
+            |> chartGeneratedContains (withLayoutHoverSubplots StyleParam.HoverSubplots.Axis))
     ]

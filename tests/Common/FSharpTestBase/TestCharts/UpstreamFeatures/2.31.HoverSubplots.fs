@@ -18,6 +18,8 @@ let stacked () =
 
 let axis () = stacked () |> Chart.withHoverSubplots(StyleParam.HoverSubplots.Axis)
 
+let withLayoutHoverSubplots value = stacked () |> GenericChart.mapLayout (Layout.setHoverSubplots value)
+
 // The #6965 duplicate probe leaves coincident points on distinct matrix cells intact.
 let splom () =
     let dims = [
