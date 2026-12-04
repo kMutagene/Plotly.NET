@@ -9,6 +9,7 @@
   <ItemGroup>
     <Compile Include="BrowserHarness.fs" />
     <Compile Include="RenderingTests.fs" />
+    <Compile Include="PlotlyJS229Tests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
   <ItemGroup>
@@ -19,5 +20,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/Plotly.NET.Verso/Plotly.NET.Verso.fsproj" />
+    <ProjectReference Include="../../Common/FSharpTestBase/FSharpTestBase.fsproj" />
   </ItemGroup>
 </Project>
