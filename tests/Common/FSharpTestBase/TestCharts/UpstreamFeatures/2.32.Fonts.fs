@@ -27,11 +27,14 @@ let variant () =
     |> Chart.withTitle("small caps title", TitleFont = baseFont().WithVariant StyleParam.FontVariant.SmallCaps)
     |> Chart.withSize(860., 320.)
 
-let restrictedGlVariant () =
-    let textFont = baseFont().WithVariants [ StyleParam.FontVariant.Normal; StyleParam.FontVariant.SmallCaps ]
+let glVariant (textFont: Font) =
     Chart.Scatter([ 1; 2 ], [ 1; 2 ], StyleParam.Mode.Text,
         MultiText = [ "plain"; "small caps" ], UseWebGL = true, UseDefaults = false)
     |> fun chart -> GenericChart.mapTrace (TraceStyle.TextLabel<string, Trace>(TextFont = textFont)) chart
+    |> Chart.withSize(560., 420.)
+
+let restrictedGlVariant () =
+    glVariant (baseFont().WithVariants [ StyleParam.FontVariant.Normal; StyleParam.FontVariant.SmallCaps ])
 
 let scalarMapboxFont () =
     let textFont = Font.init(Size = 20.).WithStyle(StyleParam.FontStyle.Italic).WithWeight(StyleParam.FontWeight.Bold)
