@@ -19,3 +19,5 @@ let mixed () =
         Chart.Point([ 1; 2 ], [ 3; 4 ], UseWebGL = true, UseDefaults = false)
         Chart.Point3D([ 1; 2 ], [ 2; 3 ], [ 3; 4 ], UseDefaults = false)
     ]
+
+let mixedWithZOrder () = mixed () |> Chart.withZOrder 3

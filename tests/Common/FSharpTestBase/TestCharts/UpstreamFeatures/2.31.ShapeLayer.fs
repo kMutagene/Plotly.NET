@@ -19,3 +19,13 @@ let drawing shape newShape =
 
 let between () =
     drawing (rectangle().WithLayer(StyleParam.ShapeLayer.Between)) (newRectangle().WithLayer(StyleParam.ShapeLayer.Between))
+
+let defaultLayers () = drawing (rectangle ()) (newRectangle ())
+
+let legacyLayers () =
+    drawing
+        (rectangle () |> Shape.style(Layer = StyleParam.Layer.Below))
+        (newRectangle () |> NewShape.style(Layer = StyleParam.Layer.Above))
+
+let typedLayers () =
+    drawing (rectangle().WithLayer(StyleParam.ShapeLayer.Below)) (newRectangle().WithLayer(StyleParam.ShapeLayer.Above))

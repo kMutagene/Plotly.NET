@@ -24,15 +24,18 @@ let tests =
             do! session.Page.Mouse.DownAsync()
             do! session.Page.Mouse.MoveAsync(decimal corners[2], decimal corners[3])
             do! session.Page.Mouse.UpAsync()
-            use! _drawn = session.Page.WaitForFunctionAsync("() => document.querySelectorAll('#shape-figure .layer-between .shape-group').length === 2")
-            let! painted = session.Page.EvaluateFunctionAsync<bool>(
+            use! _drawn = session.Page.WaitForFunctionAsync("() => document.querySelectorAll('#shape-figure .shape-group path').length === 2")
+            let! painted = session.Page.EvaluateFunctionAsync<string[]>(
                 """() => {
                     const gd = document.querySelector('#shape-figure');
                     const grid = gd.querySelector('.gridlayer .xgrid');
                     const trace = gd.querySelector('.scatterlayer path.js-line');
-                    const shapes = [...gd.querySelectorAll('.layer-between .shape-group')];
+                    const shapes = [...gd.querySelectorAll('.shape-group path')];
                     const follows = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-                    return shapes.length === 2 && shapes.every(s => follows(grid, s) && follows(s, trace)) && gd.layout.shapes[1].layer === 'between';
+                    return shapes.filter(s => {
+                        const {width, height} = s.getBoundingClientRect();
+                        return width > 0 && height > 0 && follows(grid, s) && follows(s, trace);
+                    }).map(s => getComputedStyle(s).fill);
                 }""")
-            Expect.isTrue painted "Grid paints first, then both shapes, then the SVG line"
+            Expect.sequenceEqual painted [ "rgb(255, 215, 0)"; "rgb(218, 112, 214)" ] "The gold configured and orchid drawn rectangles both paint between the grid and the line"
         }))

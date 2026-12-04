@@ -1,29 +1,22 @@
 module CoreTests.UpstreamFeatures.PlotlyJS_2_31_ShapeLayer
 
 open Expecto
-open Newtonsoft.Json.Linq
-open Plotly.NET
-open Plotly.NET.LayoutObjects
+open TestUtils.HtmlCodegen
 open PlotlyJS_2_31_ShapeLayer_TestCharts
-
-let private layout chart = JObject.Parse(GenericChart.toFigureJson chart).["layout"]
 
 [<Tests>]
 let tests =
     testList "Plotly.js 2.31 shape layering" [
+        // Full sections from generate-chart-markup.fsx check both renderers.
         testCase "shape and newshape both serialize between without losing their styles" (fun () ->
-            let before = layout (drawing (rectangle ()) (newRectangle ()))
-            let after = layout (between ())
-            for previous, styled in [ before.["shapes"].[0], after.["shapes"].[0]; before.["newshape"], after.["newshape"] ] do
-                Expect.isNull previous.["layer"] "Omission adds no layer"
-                Expect.equal (string styled.["layer"]) "between" "The shape-specific wire value"
-                let withoutLayer = styled.DeepClone() :?> JObject
-                withoutLayer.Remove("layer") |> ignore
-                Expect.isTrue (JToken.DeepEquals(previous, withoutLayer)) "Preserve all coordinates and styles"
-            Expect.equal (string after.["dragmode"]) "drawrect" "Keep the drawing mode")
+            """var layout = {"shapes":[{"fillcolor":"gold","opacity":0.4,"type":"rect","x0":0.5,"x1":2.5,"xref":"x","y0":0.5,"y1":2.5,"yref":"y"}],"dragmode":"drawrect","newshape":{"fillcolor":"orchid","opacity":0.35},"xaxis":{"title":{},"range":[0,3],"showgrid":true},"yaxis":{"title":{},"range":[0,3],"showgrid":true},"width":560,"height":400};"""
+            |> chartGeneratedContains (defaultLayers ())
+
+            """var layout = {"shapes":[{"fillcolor":"gold","opacity":0.4,"type":"rect","x0":0.5,"x1":2.5,"xref":"x","y0":0.5,"y1":2.5,"yref":"y","layer":"between"}],"dragmode":"drawrect","newshape":{"fillcolor":"orchid","opacity":0.35,"layer":"between"},"xaxis":{"title":{},"range":[0,3],"showgrid":true},"yaxis":{"title":{},"range":[0,3],"showgrid":true},"width":560,"height":400};"""
+            |> chartGeneratedContains (between ()))
+
         testCase "typed above and below match the existing shared layer values on shapes only" (fun () ->
-            let before =
-                drawing (rectangle () |> Shape.style(Layer = StyleParam.Layer.Below)) (newRectangle () |> NewShape.style(Layer = StyleParam.Layer.Above))
-            let after = drawing (rectangle().WithLayer(StyleParam.ShapeLayer.Below)) (newRectangle().WithLayer(StyleParam.ShapeLayer.Above))
-            Expect.isTrue (JToken.DeepEquals(layout before, layout after)) "The previous wire format is unchanged")
+            let expected = """var layout = {"shapes":[{"fillcolor":"gold","opacity":0.4,"type":"rect","x0":0.5,"x1":2.5,"xref":"x","y0":0.5,"y1":2.5,"yref":"y","layer":"below"}],"dragmode":"drawrect","newshape":{"fillcolor":"orchid","opacity":0.35,"layer":"above"},"xaxis":{"title":{},"range":[0,3],"showgrid":true},"yaxis":{"title":{},"range":[0,3],"showgrid":true},"width":560,"height":400};"""
+            expected |> chartGeneratedContains (legacyLayers ())
+            expected |> chartGeneratedContains (typedLayers ()))
     ]
