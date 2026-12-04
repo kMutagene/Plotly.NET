@@ -17,3 +17,10 @@ let indentedLegends () =
     legends ()
     |> Chart.withLegendIndentation(12.5)
     |> Chart.withLegendIndentation(-15., Id = 2)
+
+let unindentedDefaultLegend () =
+    legends () |> Chart.withLegendIndentation(0., ?Id = None)
+
+let styledLegend () =
+    let legend = Legend.init(X = 0.5) |> Legend.setIndentation(2.75) |> Legend.style(Y = 1.)
+    Chart.Point([ 0; 1 ], [ 2; 3 ], UseDefaults = false) |> Chart.withLegend legend

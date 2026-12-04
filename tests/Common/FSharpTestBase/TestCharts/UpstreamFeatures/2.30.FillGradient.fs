@@ -22,3 +22,21 @@ let mixed () =
         Chart.Line([ 0.; 1.; 2. ], [ 3.; 2.; 1. ], UseWebGL = true, UseDefaults = false)
         Chart.Column([ 1; 2 ], [ "A"; "B" ], UseDefaults = false)
     ]
+
+let replacementGradient () =
+    mixed ()
+    |> Chart.withFillGradient(
+        FillGradient.init(Type = StyleParam.GradientType.Vertical, ColorScale = StyleParam.Colorscale.Viridis)
+    )
+
+let private scatterWithMarkerGradient () =
+    let markerGradient = Gradient()
+    markerGradient |> Gradient.style(Type = StyleParam.GradientType.Radial)
+    let marker = Marker.init(Gradient = markerGradient)
+    Trace2D.initScatter (Trace2DStyle.Scatter(X = [ 1; 2 ], Y = [ 2; 3 ], Marker = marker))
+
+let markerGradientOnly () = scatterWithMarkerGradient () |> GenericChart.ofTraceObject false
+
+let explicitNone () =
+    let gradient = FillGradient.init() |> FillGradient.style(Type = StyleParam.GradientType.None)
+    scatterWithMarkerGradient () |> Trace2DStyle.SetFillGradient(gradient) |> GenericChart.ofTraceObject false
