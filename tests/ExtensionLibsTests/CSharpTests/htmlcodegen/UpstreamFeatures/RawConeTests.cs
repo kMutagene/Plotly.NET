@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Plotly.NET;
 using Plotly.NET.CSharp;
 using Xunit;
@@ -12,20 +11,20 @@ public class RawConeTests
         new[] { 0, 0 }, new[] { 0, 2 }, new[] { 0, 0 }, new[] { 1, 2 }, new[] { 0, 0 }, new[] { 0, 0 },
         SizeMode: StyleParam.ConeSizeMode.Absolute, UseDefaults: false);
 
-    private static JsonElement Trace(GenericChart chart)
-    {
-        using var doc = JsonDocument.Parse(GenericChart.toFigureJson(chart));
-        return doc.RootElement.GetProperty("data")[0].Clone();
-    }
+    private static GenericChart Raw() => Cone().WithConeRawSizeMode();
+    private static GenericChart Fractional() => Cone().WithConeRawSizeMode(0.625);
+    private static GenericChart OmitAfterFractional() => Fractional().WithConeRawSizeMode();
 
+    // Expected sections were rendered from these C# fixtures by generate-chart-markup.fsx.
     [Fact]
     public void OptionalDoubleCanBeOmittedOrPassedNormally()
     {
-        Assert.Equal("absolute", Trace(Cone()).GetProperty("sizemode").GetString());
-        var omitted = Trace(Cone().WithConeRawSizeMode());
-        Assert.Equal("raw", omitted.GetProperty("sizemode").GetString());
-        Assert.False(omitted.TryGetProperty("sizeref", out _));
-        Assert.Equal(0.625, Trace(Cone().WithConeRawSizeMode(0.625)).GetProperty("sizeref").GetDouble());
-        Assert.Equal(0.625, Trace(Cone().WithConeRawSizeMode(0.625).WithConeRawSizeMode()).GetProperty("sizeref").GetDouble());
+        TestUtils.ChartGeneratedSectionEquals(Cone(), ChartMarkupSection.Data,
+            """var data = [{"type":"cone","x":[0,0],"y":[0,2],"z":[0,0],"u":[1,2],"v":[0,0],"w":[0,0],"sizemode":"absolute"}];""");
+        TestUtils.ChartGeneratedSectionEquals(Raw(), ChartMarkupSection.Data,
+            """var data = [{"type":"cone","x":[0,0],"y":[0,2],"z":[0,0],"u":[1,2],"v":[0,0],"w":[0,0],"sizemode":"raw"}];""");
+        const string fractional = """var data = [{"type":"cone","x":[0,0],"y":[0,2],"z":[0,0],"u":[1,2],"v":[0,0],"w":[0,0],"sizemode":"raw","sizeref":0.625}];""";
+        TestUtils.ChartGeneratedSectionEquals(Fractional(), ChartMarkupSection.Data, fractional);
+        TestUtils.ChartGeneratedSectionEquals(OmitAfterFractional(), ChartMarkupSection.Data, fractional);
     }
 }

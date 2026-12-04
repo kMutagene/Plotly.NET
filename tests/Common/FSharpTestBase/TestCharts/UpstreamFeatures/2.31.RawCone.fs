@@ -24,5 +24,20 @@ let cone () =
 let raw () = cone () |> Chart.withConeRawSizeMode()
 let smaller () = cone () |> Chart.withConeRawSizeMode(SizeRef = 0.5)
 
-let lowLevel () =
+let private lowLevel () =
     Trace3D.initCone (Trace3DStyle.Cone(X = [ 0; 1 ], Y = [ 0; 1 ], Z = [ 0; 1 ], U = [ 1; 3 ], V = [ 0; 0 ], W = [ 0; 0 ], SizeMode = StyleParam.ConeSizeMode.Absolute, SizeRef = 0.75))
+
+let absolute () = lowLevel () |> GenericChart.ofTraceObject false
+
+let rawWithPriorReference () =
+    lowLevel () |> Trace3DStyle.SetConeRawSizeMode() |> GenericChart.ofTraceObject false
+
+let mixed () =
+    Chart.combine [
+        cone ()
+        Chart.Point3D([ 0; 1 ], [ 1; 2 ], [ 2; 3 ], Marker = Plotly.NET.TraceObjects.Marker.init(Size = 4), UseDefaults = false)
+        Trace3D.initStreamTube (Trace3DStyle.StreamTube(X = [ 0; 1 ], Y = [ 0; 1 ], Z = [ 0; 1 ], U = [ 1; 2 ], V = [ 0; 0 ], W = [ 0; 0 ], SizeRef = 0.8))
+        |> GenericChart.ofTraceObject false
+    ]
+
+let mixedWithRawCone () = mixed () |> Chart.withConeRawSizeMode(0.25)
