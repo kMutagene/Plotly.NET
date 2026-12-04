@@ -6,7 +6,7 @@ open PlotlyJS_2_32_TitleStandoff_TestCharts
 open PuppeteerSharp
 open BrowserHarness
 
-let measure (page: IPage) flipped expectedVersion =
+let private measure (page: IPage) flipped expectedVersion =
     let figures =
         [| for standoff in [ 0; 24 ] do
                for multiline in [ false; true ] do
@@ -20,18 +20,25 @@ let measure (page: IPage) flipped expectedVersion =
                 if (Plotly.version !== version) throw Error('Wrong Plotly runtime: ' + Plotly.version);
                 await Plotly.newPlot(g, data, layout, {staticPlot: true});
                 const measure = (axis, side) => {
-                    if (g._fullLayout[`${axis}axis`].side !== side) throw Error('Wrong axis side');
                     const title = g.querySelector(`.${axis}title`);
                     const labels = [...g.querySelectorAll(`.${axis}tick > text`)].map(t => t.getBoundingClientRect());
-                    if (!title || labels.length !== 4) throw Error('Expected a title and four rendered ticks');
+                    if (!title || labels.length !== 4 || labels.some(r => !r.width || !r.height)) {
+                        throw Error('Expected a title and four rendered ticks');
+                    }
                     const lines = title.querySelectorAll('.line');
                     if ((lines.length || 1) !== 1 + (i % 2)) throw Error('Wrong title line count');
                     const rect = title.getBoundingClientRect();
                     if (!rect.width || !rect.height) throw Error('Empty title geometry');
-                    if (side === 'top') return Math.min(...labels.map(r => r.top)) - rect.bottom;
-                    if (side === 'bottom') return rect.top - Math.max(...labels.map(r => r.bottom));
-                    if (side === 'left') return Math.min(...labels.map(r => r.left)) - rect.right;
-                    return rect.left - Math.max(...labels.map(r => r.right));
+                    const horizontal = axis === 'x';
+                    const low = horizontal ? 'top' : 'left';
+                    const high = horizontal ? 'bottom' : 'right';
+                    const center = r => (r[low] + r[high]) / 2;
+                    if (side === low) {
+                        if (!labels.every(r => center(rect) < center(r))) throw Error(`Title not drawn to the ${side}`);
+                        return Math.min(...labels.map(r => r[low])) - rect[high];
+                    }
+                    if (!labels.every(r => center(rect) > center(r))) throw Error(`Title not drawn to the ${side}`);
+                    return rect[low] - Math.max(...labels.map(r => r[high]));
                 };
                 results.push([measure('x', flipped ? 'top' : 'bottom'), measure('y', flipped ? 'left' : 'right')]);
                 Plotly.purge(g);
@@ -42,7 +49,7 @@ let measure (page: IPage) flipped expectedVersion =
 
 let private assertSide flipped =
     run $"2.32-title-standoff-{flipped}" rejectNetwork false (fun s -> task {
-        let! _ = s.Page.AddScriptTagAsync(AddTagOptions(Content = plotlySource.Value))
+        use! _script = s.Page.AddScriptTagAsync(AddTagOptions(Content = plotlySource.Value))
         let! geometry = measure s.Page flipped "2.32.0"
         printfn "2.32 title gaps (flipped=%b): %A" flipped geometry
         for axis in 0..1 do
