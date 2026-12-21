@@ -39,6 +39,26 @@ let legacyTreemap () =
     Chart.Treemap(labels = [ "Root"; "Child" ], parents = [ ""; "Root" ], UseDefaults = false)
     |> Chart.withMarkerStyle(CornerRadius = 8)
 
+let private mixedMarkers () =
+    [ column ()
+      Chart.Histogram(X = [ 1; 2; 2; 3 ], UseDefaults = false)
+      legacyTreemap ()
+      Chart.Point([ 1; 2 ], [ 3; 4 ], UseDefaults = false) ]
+    |> Chart.combine
+
+let mixedBarRadius () =
+    mixedMarkers () |> Chart.withMarkerStyle(BarCornerRadius = StyleParam.BarCornerRadius.Percent 25.)
+
+let mixedRadiiAndColor () =
+    mixedMarkers ()
+    |> GenericChart.mapTrace (
+        TraceStyle.Marker(CornerRadius = 6, BarCornerRadius = StyleParam.BarCornerRadius.Pixels 4, Color = Color.fromString "red")
+    )
+
+let barRadiusOnSankey () =
+    Chart.Sankey([ "A"; "B" ], [ (0, 1) ], [ 2 ], UseDefaults = false)
+    |> Chart.withMarkerStyle(BarCornerRadius = StyleParam.BarCornerRadius.Percent 25.)
+
 let private singleUseAngles () =
     let mutable consumed = false
     seq {

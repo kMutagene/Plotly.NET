@@ -82,8 +82,10 @@ Set a chart-wide default with `Chart.withLayoutStyle(BarCornerRadius = ...)`, or
 pixels; `Percent 25.` means 25% of the bar width. In stack or relative mode, Plotly uses the
 first trace's explicit radius for the whole stack.
 
-If you supply both marker options, the typed `BarCornerRadius` wins over the legacy integer
-`CornerRadius`. Keep using `CornerRadius` for treemaps.
+On a mixed chart, `Chart.withMarkerStyle(BarCornerRadius = ...)` rounds only bars,
+columns and histograms. It leaves treemap corners alone. Use `CornerRadius` for a pixel
+radius on treemaps. If you pass both options, bars and histograms use `BarCornerRadius`
+and treemaps use `CornerRadius`.
 *)
 
 open Plotly.NET.TraceObjects

@@ -44,6 +44,15 @@ let tests =
         testCase "treemap still accepts the integer radius" (fun () ->
             """var data = [{"type":"treemap","parents":["","Root"],"labels":["Root","Child"],"marker":{"line":{},"pattern":{},"cornerradius":8}}];"""
             |> chartGeneratedContains (legacyTreemap ()))
+        testCase "bar radius only rounds bars and histograms in a mixed chart" (fun () ->
+            """var data = [{"type":"bar","x":["A","B"],"y":[2,3],"orientation":"v","marker":{"pattern":{},"cornerradius":"25%"}},{"type":"histogram","x":[1,2,2,3],"marker":{"pattern":{},"cornerradius":"25%"}},{"type":"treemap","parents":["","Root"],"labels":["Root","Child"],"marker":{"line":{},"pattern":{},"cornerradius":8}},{"type":"scatter","mode":"markers","x":[1,2],"y":[3,4],"marker":{},"line":{}}];"""
+            |> chartGeneratedContains (mixedBarRadius ()))
+        testCase "trace styling selects the supported radius without dropping other marker styles" (fun () ->
+            """var data = [{"type":"bar","x":["A","B"],"y":[2,3],"orientation":"v","marker":{"pattern":{},"color":"red","cornerradius":4}},{"type":"histogram","x":[1,2,2,3],"marker":{"pattern":{},"color":"red","cornerradius":4}},{"type":"treemap","parents":["","Root"],"labels":["Root","Child"],"marker":{"line":{},"pattern":{},"cornerradius":6,"color":"red"}},{"type":"scatter","mode":"markers","x":[1,2],"y":[3,4],"marker":{"color":"red"},"line":{}}];"""
+            |> chartGeneratedContains (mixedRadiiAndColor ()))
+        testCase "an unsupported radius does not add an empty marker" (fun () ->
+            """var data = [{"type":"sankey","node":{"label":["A","B"],"line":{}},"link":{"line":{},"source":[0],"target":[1],"value":[2]}}];"""
+            |> chartGeneratedContains (barRadiusOnSankey ()))
         testCase "radius is omitted when not provided" (fun () ->
             let chart = column ()
             for render in [ GenericChart.toChartHTML; GenericChart.toEmbeddedHTML ] do
