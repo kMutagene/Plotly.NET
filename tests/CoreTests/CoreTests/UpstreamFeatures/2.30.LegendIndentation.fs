@@ -22,6 +22,13 @@ let tests =
 
             """var layout = {"legend":{"borderwidth":1.0,"x":0.1,"indentation":0.0},"legend2":{"borderwidth":2.0,"x":0.65}};"""
             |> chartGeneratedContains (unindentedDefaultLegend ()))
+        testCase "reusing an indentation function keeps each chart's legend independent" (fun () ->
+            let first, second, later = reusedIndentation ()
+            let plain = """var layout = {"legend":{"indentation":7.0}};"""
+            plain |> chartGeneratedContains first
+            """var layout = {"legend":{"indentation":7.0,"borderwidth":4.0}};"""
+            |> chartGeneratedContains second
+            plain |> chartGeneratedContains later)
         testCase "Legend.setIndentation composes with Legend.style" (fun () ->
             """var layout = {"legend":{"x":0.5,"indentation":2.75,"y":1.0}};"""
             |> chartGeneratedContains (styledLegend ()))

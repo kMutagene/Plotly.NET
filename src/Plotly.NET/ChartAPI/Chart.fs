@@ -2594,8 +2594,9 @@ type Chart =
             indentation: float,
             [<Optional; DefaultParameterValue(null)>] ?Id: int
         ) =
-        let legend = Legend() |> Legend.setIndentation indentation
-        Chart.withLegend(legend, ?Id = Id)
+        fun (ch: GenericChart) ->
+            let legend = Legend() |> Legend.setIndentation indentation
+            ch |> Chart.withLegend(legend, ?Id = Id)
 
     /// <summary>
     /// Sets the given Legend styles on the input chart's Legend, optionally passing a target Legend id.

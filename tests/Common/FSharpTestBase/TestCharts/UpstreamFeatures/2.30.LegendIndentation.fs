@@ -24,3 +24,10 @@ let unindentedDefaultLegend () =
 let styledLegend () =
     let legend = Legend.init(X = 0.5) |> Legend.setIndentation(2.75) |> Legend.style(Y = 1.)
     Chart.Point([ 0; 1 ], [ 2; 3 ], UseDefaults = false) |> Chart.withLegend legend
+
+let reusedIndentation () =
+    let indent = Chart.withLegendIndentation 7.
+    let chart () = Chart.Point([ 0; 1 ], [ 2; 3 ], UseDefaults = false) |> indent
+    let first = chart ()
+    let second = chart () |> Chart.withLegendStyle(BorderWidth = 4.)
+    first, second, chart ()
