@@ -1043,7 +1043,7 @@ type LinearAxis() =
             |> DynObj.withOptionalProperty "ticktext" TickText
             |> DynObj.withOptionalPropertyBy "ticks" Ticks StyleParam.TickOptions.convert
             |> DynObj.withOptionalPropertyBy "tickson" TicksOn StyleParam.CategoryTickAnchor.convert
-            |> DynObj.withOptionalProperty "autotickangles" AutoTickAngles
+            |> DynObj.withOptionalPropertyBy "autotickangles" AutoTickAngles Seq.toArray
             |> DynObj.withOptionalPropertyBy "ticklabelmode" TickLabelMode StyleParam.TickLabelMode.convert
             |> DynObj.withOptionalPropertyBy "ticklabelposition" TickLabelPosition StyleParam.TickLabelPosition.convert
             |> DynObj.withOptionalProperty "ticklabelstep" TickLabelStep

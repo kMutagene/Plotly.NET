@@ -39,6 +39,21 @@ let legacyTreemap () =
     Chart.Treemap(labels = [ "Root"; "Child" ], parents = [ ""; "Root" ], UseDefaults = false)
     |> Chart.withMarkerStyle(CornerRadius = 8)
 
+let private singleUseAngles () =
+    let mutable consumed = false
+    seq {
+        if consumed then failwith "AutoTickAngles was enumerated more than once"
+        consumed <- true
+        yield! angles
+    }
+
+let singleUseCartesianAngles () =
+    column () |> Chart.withXAxisStyle(AutoTickAngles = singleUseAngles ())
+
+let singleUseRadialAngles () =
+    Chart.PointPolar(r = [ 1; 2 ], theta = [ 0; 90 ], UseDefaults = false)
+    |> Chart.withRadialAxis(RadialAxis.init(AutoTickAngles = singleUseAngles ()))
+
 let cartesianAngles () =
     column ()
     |> Chart.withXAxis(LinearAxis.initCategorical(StyleParam.CategoryOrder.Trace, AutoTickAngles = angles))

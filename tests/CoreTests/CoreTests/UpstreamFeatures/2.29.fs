@@ -61,6 +61,12 @@ let tests =
             |> chartGeneratedContains (polarAngles ())
             """var layout = {"polar":{"radialaxis":{"autotickangles":[30.5,0.0,-45.25]}}};"""
             |> chartGeneratedContains (polarAnglesStyle ()))
+        testCase "both renderers can use Cartesian angles from a single-use sequence" (fun () ->
+            """var layout = {"xaxis":{"title":{},"autotickangles":[30.5,0.0,-45.25]}};"""
+            |> chartGeneratedContains (singleUseCartesianAngles ()))
+        testCase "both renderers can use radial angles from a single-use sequence" (fun () ->
+            """var layout = {"polar":{"radialaxis":{"autotickangles":[30.5,0.0,-45.25]}}};"""
+            |> chartGeneratedContains (singleUseRadialAngles ()))
         testCase "axis candidates are omitted when not provided" (fun () ->
             let chart = column () |> Chart.withXAxisStyle(TitleText = "Category")
             for render in [ GenericChart.toChartHTML; GenericChart.toEmbeddedHTML ] do

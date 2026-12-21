@@ -332,7 +332,7 @@ type RadialAxis() =
             |> DynObj.withOptionalProperty   "separatethousands"  SeparateThousands   
             |> DynObj.withOptionalProperty   "tickfont"           TickFont            
             |> DynObj.withOptionalProperty   "tickangle"          TickAngle           
-            |> DynObj.withOptionalProperty "autotickangles" AutoTickAngles
+            |> DynObj.withOptionalPropertyBy "autotickangles"     AutoTickAngles Seq.toArray
             |> DynObj.withOptionalProperty   "tickformat"         TickFormat          
             |> DynObj.withOptionalProperty   "tickformatstops"    TickFormatStops     
             |> DynObj.withOptionalProperty   "labelalias"         LabelAlias          
