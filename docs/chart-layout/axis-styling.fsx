@@ -72,19 +72,6 @@ let labelAngles =
     |> Chart.withXAxisStyle(AutoTickAngles = [ 0.; 30.5; 90. ])
 
 (**
-From C#, pass an `IEnumerable<double>` to `WithXAxisStyle` or `WithYAxisStyle`:
-
-[lang=csharp]
-```
-using Plotly.NET.CSharp;
-
-var chart = Chart.Column<int, string, string>(new[] { 2, 6, 4 },
-        Keys: new[] { "North America", "South America", "Northern Europe" })
-    .WithXAxisStyle<int, int, string>(AutoTickAngles: new[] { 0.0, 30.5, 90.0 });
-```
-*)
-
-(**
 For even more fine-grained control, initialize a new axis and replace the old one of the plot with `Chart.with*_Axis`.
 The following example creates two mirrored axes with inside ticks, one of them with a log scale:
 *)

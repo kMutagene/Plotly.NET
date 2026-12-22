@@ -131,17 +131,3 @@ sankeyHover
 (***hide***)
 sankeyHover |> GenericChart.toChartHTML
 (***include-it-raw***)
-
-(**
-The C# convenience accepts the same `Color` values:
-
-[lang=csharp]
-```
-using Plotly.NET;
-using Chart = Plotly.NET.CSharp.Chart;
-
-var chart = Chart.Sankey<int, string>(
-    new[] { "Source A", "Source B", "Sink" }, new[] { (0, 2), (1, 2) }, new[] { 8, 4 },
-    LinkHoverColor: Color.fromString("gold"));
-```
-*)
