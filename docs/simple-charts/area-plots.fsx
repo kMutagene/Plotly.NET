@@ -122,13 +122,3 @@ shadedArea
 (*** hide ***)
 shadedArea |> GenericChart.toChartHTML
 (*** include-it-raw ***)
-
-(**
-In C#, import `Plotly.NET.CSharp` for the extension method:
-
-```csharp
-var shadedArea = Plotly.NET.CSharp.Chart.Area<double, double, string>(x, y)
-    .WithFillGradient(Plotly.NET.TraceObjects.FillGradient.init(
-        Type: StyleParam.GradientType.Vertical, ColorScale: StyleParam.Colorscale.Viridis));
-```
-*)

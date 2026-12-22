@@ -226,7 +226,5 @@ indentedLegends |> GenericChart.toChartHTML
 (*** include-it-raw ***)
 
 (**
-Use `.WithLegendIndentation(12.5)` for the default legend or
-`.WithLegendIndentation(-15.0, Id: 2)` to style legend 2 from C#.
 At the layout-object level, compose `Legend.setIndentation` with `Legend.style`.
 *)
