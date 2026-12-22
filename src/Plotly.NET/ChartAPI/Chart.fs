@@ -193,7 +193,7 @@ type Chart =
     /// <param name="ColorAxis">Sets a reference to a shared color axis. References to these shared color axes are "coloraxis", "coloraxis2", "coloraxis3", etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis.</param>
     /// <param name="ColorBar">Sets the marker's color bar.</param>
     /// <param name="Colorscale">Sets the colorscale. Has an effect only if colors is set to a numerical array. The colorscale must be an array containing arrays mapping a normalized value to an rgb, rgba, hex, hsl, hsv, or named color string. At minimum, a mapping for the lowest (0) and highest (1) values are required. For example, `[[0, 'rgb(0,0,255)'], [1, 'rgb(255,0,0)']]`. To control the bounds of the colorscale in color space, use `marker.cmin` and `marker.cmax`. Alternatively, `colorscale` may be a palette name string of the following list: Blackbody,Bluered,Blues,Cividis,Earth,Electric,Greens,Greys,Hot,Jet,Picnic,Portland,Rainbow,RdBu,Reds,Viridis,YlGnBu,YlOrRd.</param>
-    /// <param name="CornerRadius">Sets the maximum rounding of corners (in px).</param>
+    /// <param name="CornerRadius">Sets the corner radius in pixels on bars, histograms and treemaps.</param>
     /// <param name="Gradient">Sets the marker's gradient</param>
     /// <param name="Outline">Sets the marker's outline.</param>
     /// <param name="Opacity">Sets the marker opacity.</param>
@@ -215,6 +215,7 @@ type Chart =
     /// <param name="MultiSymbol3D">Sets the individual marker symbols for 3d traces.</param>
     /// <param name="OutlierColor">Sets the color of the outlier sample points.</param>
     /// <param name="OutlierWidth">Sets the width of the outlier sample points.</param>
+    /// <param name="BarCornerRadius">Overrides <c>CornerRadius</c> on bars and histograms only, in pixels or as a percentage of bar width.</param>
     static member withMarkerStyle
         (
             ?Angle: float,
@@ -250,7 +251,8 @@ type Chart =
             ?Symbol3D: StyleParam.MarkerSymbol3D,
             ?MultiSymbol3D: seq<StyleParam.MarkerSymbol3D>,
             ?OutlierColor: Color,
-            ?OutlierWidth: int
+            ?OutlierWidth: int,
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         fun (ch: GenericChart) ->
             ch
@@ -269,6 +271,7 @@ type Chart =
                     ?ColorBar = ColorBar,
                     ?Colorscale = Colorscale,
                     ?CornerRadius = CornerRadius,
+                    ?BarCornerRadius = BarCornerRadius,
                     ?Gradient = Gradient,
                     ?Outline = Outline,
                     ?Size = Size,
@@ -895,6 +898,7 @@ type Chart =
     /// <param name="Images">A collection containing all Images of this layout. </param>
     /// <param name="Sliders">A collection containing all Sliders of this layout. </param>
     /// <param name="UpdateMenus">A collection containing all UpdateMenus of this layout. </param>
+    /// <param name="BarCornerRadius">Sets bar and histogram corner rounding in pixels or as a percentage of bar width.</param>
     static member withLayoutStyle
         (
             ?Title: Title,
@@ -970,7 +974,8 @@ type Chart =
             ?Selections: seq<Selection>,
             ?Images: seq<LayoutImage>,
             ?Sliders: seq<Slider>,
-            ?UpdateMenus: seq<UpdateMenu>
+            ?UpdateMenus: seq<UpdateMenu>,
+            [<Optional; DefaultParameterValue(null)>] ?BarCornerRadius: StyleParam.BarCornerRadius
         ) =
         (fun (ch: GenericChart) ->
 
@@ -1018,6 +1023,7 @@ type Chart =
                     ?ScatterGap = ScatterGap,
                     ?ScatterMode = ScatterMode,
                     ?BarGap = BarGap,
+                    ?BarCornerRadius = BarCornerRadius,
                     ?BarGroupGap = BarGroupGap,
                     ?BarMode = BarMode,
                     ?BarNorm = BarNorm,
@@ -1182,6 +1188,7 @@ type Chart =
     /// <param name="BackgroundColor">Sets the background color of this axis' wall. (Only has an effect on 3D scenes)</param>
     /// <param name="ShowBackground">Sets whether or not this axis' wall has a background color. (Only has an effect on 3D scenes)</param>
     /// <param name="Id">The target axis id on which the styles should be applied. Default is 1.</param>
+    /// <param name="AutoTickAngles">Sets the ordered candidate angles (in degrees) for automatic tick label rotation. Only supported on Cartesian axes, not scene axes.</param>
     static member withXAxisStyle
         (
             ?TitleText: string,
@@ -1213,7 +1220,8 @@ type Chart =
             ?RangeSelector: RangeSelector,
             ?BackgroundColor: Color,
             ?ShowBackground: bool,
-            ?Id: StyleParam.SubPlotId
+            ?Id: StyleParam.SubPlotId,
+            [<Optional; DefaultParameterValue(null)>] ?AutoTickAngles: seq<float>
         ) =
         let range =
             MinMax |> Option.map StyleParam.Range.ofMinMax
@@ -1226,8 +1234,14 @@ type Chart =
             |> Option.defaultValue (Plotly.NET.Title())
             |> Plotly.NET.Title.style (?Text = TitleText, ?Font = TitleFont, ?Standoff = TitleStandoff)
 
+        let autoTickAngles =
+            match Id with
+            | Some (StyleParam.SubPlotId.Scene _) -> None
+            | _ -> AutoTickAngles
+
         let xaxis =
             LinearAxis.init (
+                ?AutoTickAngles = autoTickAngles,
                 Title = title,
                 ?Range = range,
                 ?Domain = domain,
@@ -1317,6 +1331,7 @@ type Chart =
     /// <param name="BackgroundColor">Sets the background color of this axis' wall. (Only has an effect on 3D scenes)</param>
     /// <param name="ShowBackground">Sets whether or not this axis' wall has a background color. (Only has an effect on 3D scenes)</param>
     /// <param name="Id">The target axis id on which the styles should be applied. Default is 1.</param>
+    /// <param name="AutoTickAngles">Sets the ordered candidate angles (in degrees) for automatic tick label rotation. Only supported on Cartesian axes, not scene axes.</param>
     static member withYAxisStyle
         (
             ?TitleText: string,
@@ -1350,7 +1365,8 @@ type Chart =
             ?RangeSelector: RangeSelector,
             ?BackgroundColor: Color,
             ?ShowBackground: bool,
-            ?Id: StyleParam.SubPlotId
+            ?Id: StyleParam.SubPlotId,
+            [<Optional; DefaultParameterValue(null)>] ?AutoTickAngles: seq<float>
         ) =
         let range =
             MinMax |> Option.map StyleParam.Range.ofMinMax
@@ -1363,8 +1379,14 @@ type Chart =
             |> Option.defaultValue (Plotly.NET.Title())
             |> Plotly.NET.Title.style (?Text = TitleText, ?Font = TitleFont, ?Standoff = TitleStandoff)
 
+        let autoTickAngles =
+            match Id with
+            | Some (StyleParam.SubPlotId.Scene _) -> None
+            | _ -> AutoTickAngles
+
         let yaxis =
             LinearAxis.init (
+                ?AutoTickAngles = autoTickAngles,
                 Title = title,
                 ?Range = range,
                 ?Domain = domain,

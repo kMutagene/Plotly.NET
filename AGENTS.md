@@ -6,7 +6,9 @@ Guidance for AI coding agents working in the Plotly.NET repo. This is a first dr
 
 Plotly.NET is an interactive charting library for .NET, built on top of plotly.js. The core is written in F# and wraps the plotly.js JSON schema with multiple API layers (high-level type-safe `Chart` API down to low-level object manipulation). See [README.md](README.md) for user-facing docs and the [F1000Research paper](https://doi.org/10.12688/f1000research.123971.1) for design rationale.
 
-Currently targeted plotly.js version: **2.28.0** (bundled at [src/Plotly.NET/plotly-2.28.0.min.js](src/Plotly.NET/plotly-2.28.0.min.js)).
+Currently targeted plotly.js version: **2.29.1** (bundled at [src/Plotly.NET/plotly-2.29.1.min.js](src/Plotly.NET/plotly-2.29.1.min.js)).
+
+When implementing an upstream plotly.js update, contributors (including coding agents) can and should update the version and bundle link above in the same change that replaces the bundled runtime. Both must match the exact version shipped, not a version that is only planned.
 
 ## Packages (monorepo layout)
 
@@ -99,6 +101,9 @@ Verso's packaged CLI/web-host smoke uses `RunVersoIntegrationTests` separately f
 Use the fast targets during implementation, but **always run a full `./build.cmd runTestsAll` before committing changes** so the clean end-to-end pipeline is exercised at least once.
 
 ### Writing tests
+- Follow the established pattern for the contract under test. Start with an existing test in the same suite. Before introducing a new testing pattern, framework, dependency, harness, or assertion strategy, explain what the existing approach cannot verify and obtain explicit maintainer approval. Do not implement the alternative while approval is pending.
+- For ordinary generated chart markup, reuse shared fixtures and check both `toChartHTML` and `toEmbeddedHTML`: use `chartGeneratedContains` in F# and `TestUtils.ChartGeneratedSectionEquals` in C# `htmlcodegen`. Generate expected sections with the baseline harness below. Direct `toFigureJson` property access is not a substitute for either renderer.
+- Use structural JSON checks when structure itself is the contract (such as token types, omitted or duplicate keys). Use the existing browser harness for genuine rendering and interaction regressions; assert the visible result rather than private plotly.js state when both establish the same behavior.
 - Use `FSharpTestBase` helpers: `substringIsInChart`, `chartGeneratedContains`, `getFullPlotlyJS`, etc.
 - **Set `UseDefaults = false` on test charts** to avoid dumping the large default template HTML into test output and making diffs unreadable.
 - When overriding `PlotlyJSReference` in tests, prefer `Chart.withDisplayOptions` (full replacement) over `Chart.withDisplayOptionsStyle` (merge) — the merge form doesn't reliably override CDN defaults.

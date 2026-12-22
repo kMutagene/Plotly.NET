@@ -107,3 +107,27 @@ sankeyAligned
 (***hide***)
 sankeyAligned |> GenericChart.toChartHTML
 (***include-it-raw***)
+
+(**
+## Link hover colors
+
+Pass `LinkHoverColor` to the label/link convenience, or `HoverColor` to `SankeyLinks.init`
+or `SankeyLinks.style`. Use one `Color` for all links, or `Color.fromColors` with one color
+per link in input order. If omitted, Plotly makes the hovered link slightly more opaque.
+*)
+
+let sankeyHover =
+    Chart.Sankey(
+        [ "Source A"; "Source B"; "Sink" ], [ (0, 2); (1, 2) ], [ 8; 4 ],
+        LinkHoverColor = Color.fromColors [ Color.fromString "gold"; Color.fromString "darkorange" ],
+        UseDefaults = false
+    )
+
+(*** condition: ipynb ***)
+#if IPYNB
+sankeyHover
+#endif // IPYNB
+
+(***hide***)
+sankeyHover |> GenericChart.toChartHTML
+(***include-it-raw***)

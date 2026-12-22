@@ -137,3 +137,25 @@ responsivePlot
 (***hide***)
 responsivePlot |> GenericChart.toChartHTML
 (***include-it-raw***)
+
+(**
+## Brazilian Portuguese locale
+
+The Plotly.js core bundle does not register `pt-BR`. In a page you host, load the separate locale
+script **after** Plotly.js and **before** any charts using that locale are rendered. With the
+2.29.1 locale, the formatted number `1,234.5` becomes `1.234,5`.
+
+[lang=html]
+```
+<script src="https://cdn.plot.ly/plotly-2.29.1.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-locale-pt-br-2.29.1.js"></script>
+```
+
+When embedding chart markup in such a page, use `PlotlyJSReference.NoReference` so the markup
+uses the scripts already on the page. For offline hosting, serve both files locally in the same
+order. Select the registered locale with `Config.init(Locale = "pt-BR")`.
+*)
+
+let brazilianPortuguesePlot =
+    Chart.Point(x = [ 1; 2 ], y = [ 1234.5; 2345.6 ])
+    |> Chart.withConfig (Config.init (Locale = "pt-BR"))
