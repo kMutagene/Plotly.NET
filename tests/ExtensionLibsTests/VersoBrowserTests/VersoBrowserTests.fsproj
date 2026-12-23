@@ -22,6 +22,16 @@
     <Compile Include="PlotlyJS232FontsTests.fs" />
     <Compile Include="PlotlyJS233FontTests.fs" />
     <Compile Include="PlotlyJS233RuntimeTests.fs" />
+    <Compile Include="PlotlyJS234SubtitleTests.fs" />
+    <Compile Include="PlotlyJS234InlineDecorationTests.fs" />
+    <Compile Include="PlotlyJS234GeometricMeanTests.fs" />
+    <Compile Include="PlotlyJS234TickLabelIndexTests.fs" />
+    <Compile Include="PlotlyJS234TickLabelPositionTests.fs" />
+    <Compile Include="PlotlyJS234ShapeShiftTests.fs" />
+    <Compile Include="PlotlyJS234ScatterGlPanTests.fs" />
+    <Compile Include="PlotlyJS234MixedHoverTests.fs" />
+    <Compile Include="PlotlyJS234HoverToggleTests.fs" />
+    <Compile Include="PlotlyJS234OverlayZOrderTests.fs" />
     <EmbeddedResource Include="UpstreamFixtures/2.33.SurfaceTimeRange.json" />
     <Compile Include="PlotlyJS232TitleStandoffTests.fs" />
     <Compile Include="PlotlyJS232TickAnglesTests.fs" />

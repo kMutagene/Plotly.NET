@@ -9,6 +9,30 @@ open System.Runtime.InteropServices
 type LinearAxis() =
     inherit DynamicObj()
 
+    /// Sort Cartesian categories by the geometric mean across traces. The setting is also declared in the scene schema, but scene sorting is not guaranteed.
+    member this.WithGeometricMeanCategoryOrder(order: StyleParam.GeometricMeanOrder) =
+        this |> DynObj.withProperty "categoryorder" (string order)
+
+    /// Draw each major tick's label at the minor tick this many positions away. Only Cartesian date or linear axes use this property.
+    member this.WithTickLabelIndex(index: int) =
+        this |> DynObj.withProperty "ticklabelindex" index
+
+    /// Draw labels at several offsets around each major tick. Only Cartesian date or linear axes use this property.
+    member this.WithTickLabelIndices(indices: seq<int>) =
+        this |> DynObj.withProperty "ticklabelindex" (Seq.toArray indices)
+
+    /// Set the source reference for tick-label offsets on a Cartesian date or linear axis.
+    member this.WithTickLabelIndexSource(source: string) =
+        this |> DynObj.withProperty "ticklabelindexsrc" source
+
+    /// Move tick labels perpendicular to a Cartesian axis by signed pixels, independently of the axis title and ticks.
+    member this.WithTickLabelStandoff(standoff: int) =
+        this |> DynObj.withProperty "ticklabelstandoff" standoff
+
+    /// Move tick labels parallel to a Cartesian axis by signed pixels. Reversing the axis reverses the displacement.
+    member this.WithTickLabelShift(shift: int) =
+        this |> DynObj.withProperty "ticklabelshift" shift
+
     /// <summary>
     /// Initialize a LinearAxis object that can be used as a positional scale for Y, X or Z coordinates.
     /// </summary>

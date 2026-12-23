@@ -143,12 +143,12 @@ responsivePlot |> GenericChart.toChartHTML
 
 The Plotly.js core bundle does not register `pt-BR`. In a page you host, load the separate locale
 script **after** Plotly.js and **before** any charts using that locale are rendered. With the
-2.33.0 locale, the formatted number `1,234.5` becomes `1.234,5`.
+2.34.0 locale, the formatted number `1,234.5` becomes `1.234,5`.
 
 [lang=html]
 ```
-<script src="https://cdn.plot.ly/plotly-2.33.0.min.js"></script>
-<script src="https://cdn.plot.ly/plotly-locale-pt-br-2.33.0.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.34.0.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-locale-pt-br-2.34.0.js"></script>
 ```
 
 When embedding chart markup in such a page, use `PlotlyJSReference.NoReference` so the markup
@@ -173,3 +173,42 @@ Plotly.js 2.33.0 accounts for a transformed shadow host (for example, `transform
 
 Use `Edits.init(LegendPosition = true)` to let readers move the legend by dragging its body. In Plotly.js 2.33.0, dragging the thumb on an overflowing legend scrolls the entries without moving the legend. See the [legend example]({{root}}chart-layout/legends.html#Scrolling-an-editable-legend).
 *)
+
+
+(**
+## Toggle Cartesian hover from the modebar
+
+With Plotly.js 2.34.0, the Cartesian hover toggle is opt-in. The example below adds
+the lowercase name `togglehover` to `layout.modebar.add`. Click once to hide hover
+labels and again to enable comparison hover (along the x axis in this example).
+The toggle is not included by default or by the legacy `v1hovermode` group.
+*)
+
+let hoverToggle =
+    Chart.Point([ 0; 1; 2 ], [ 1; 3; 1 ], UseDefaults = false)
+    |> Chart.withLayoutStyle(HoverMode = StyleParam.HoverMode.Closest,
+        ModeBar = LayoutObjects.ModeBar.init(Add = [ "togglehover" ]))
+    |> Chart.withConfig (Config.init(DisplayModeBar = true))
+    |> Chart.withTitle("Toggle Cartesian hover")
+    |> Chart.withSize(600., 400.)
+
+(*** condition: ipynb ***)
+#if IPYNB
+hoverToggle
+#endif // IPYNB
+
+(*** hide ***)
+hoverToggle |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(**
+Alternatively, leave `layout.modebar.add` unset and apply the following config with
+`Chart.withConfig hoverToggleConfig`. The typed button `StyleParam.ModeBarButton.ToggleHover`
+serializes as the camel-case `"toggleHover"` in `config.modeBarButtonsToAdd`.
+*)
+
+let hoverToggleConfig =
+    Config.init (
+        DisplayModeBar = true,
+        ModeBarButtonsToAdd = [ StyleParam.ModeBarButton.ToggleHover ]
+    )

@@ -901,6 +901,17 @@ module StyleParam =
         override this.ToString() = this |> CategoryOrder.toString
         member this.Convert() = this |> CategoryOrder.convert
 
+    /// Sort categories by the geometric mean of their values on Cartesian axes.
+    [<RequireQualifiedAccess>]
+    type GeometricMeanOrder =
+        | Ascending
+        | Descending
+
+        override this.ToString() =
+            match this with
+            | Ascending -> "geometric mean ascending"
+            | Descending -> "geometric mean descending"
+
     ///The shape of connector lines in Waterfall charts.
     [<RequireQualifiedAccess>]
     type ConnectorMode =

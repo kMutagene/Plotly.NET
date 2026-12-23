@@ -388,3 +388,35 @@ Chart.Point(xy = [ 1, 2 ]) |> GenericChart.getTraceID
 |> Chart.combine
 |> GenericChart.getTraceIDs
 (***include-it***)
+
+
+(**
+## Stack traces across overlaying axes
+
+In Plotly.js 2.34.0, `Chart.withZOrder` applies to eligible SVG traces even if they
+use different overlaying Cartesian axes. Higher values draw on top without changing
+trace order in the data. This does not change WebGL trace stacking.
+*)
+
+let overlayZOrder =
+    [ Chart.Line([ 0; 1; 2 ], [ 1; 2; 3 ], Name = "On top", LineWidth = 8.,
+          LineColor = Color.fromString "#df0030", UseDefaults = false)
+      |> Chart.withZOrder(3)
+      Chart.Line([ 0; 1; 2 ], [ 3; 2; 1 ], Name = "Below", LineWidth = 8.,
+          LineColor = Color.fromString "#1030df", UseDefaults = false)
+      |> Chart.withAxisAnchor(X = 2, Y = 2)
+      |> Chart.withZOrder(1) ]
+    |> Chart.combine
+    |> Chart.withXAxis (LayoutObjects.LinearAxis.init(Overlaying = StyleParam.LinearAxisId.X 1, Side = StyleParam.Side.Top), Id = StyleParam.SubPlotId.XAxis 2)
+    |> Chart.withYAxis (LayoutObjects.LinearAxis.init(Overlaying = StyleParam.LinearAxisId.Y 1, Side = StyleParam.Side.Right), Id = StyleParam.SubPlotId.YAxis 2)
+    |> Chart.withTitle("Stack overlaid Cartesian traces")
+    |> Chart.withSize(600., 400.)
+
+(*** condition: ipynb ***)
+#if IPYNB
+overlayZOrder
+#endif // IPYNB
+
+(*** hide ***)
+overlayZOrder |> GenericChart.toChartHTML
+(*** include-it-raw ***)

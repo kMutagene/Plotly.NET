@@ -46,8 +46,8 @@
     <None Include="RELEASE_NOTES.md" />
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\docs\img\logo.png" Pack="true" PackagePath="\" />
-    <EmbeddedResource Include="plotly-2.33.0.min.js" />
-    <EmbeddedResource Include="plotly-2.33.0.min.js.LICENSE.txt" />
+    <EmbeddedResource Include="plotly-2.34.0.min.js" />
+    <EmbeddedResource Include="plotly-2.34.0.min.js.LICENSE.txt" />
     <Compile Include="Globals.fs" />
     <Compile Include="InternalUtils.fs" />
     <Compile Include="CommonAbstractions\ColorKeyword.fs" />

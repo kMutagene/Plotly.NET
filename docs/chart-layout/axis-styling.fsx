@@ -295,3 +295,109 @@ closeTitles |> GenericChart.toChartHTML
 (*** hide ***)
 spacedTitles |> GenericChart.toChartHTML
 (*** include-it-raw ***)
+
+
+(**
+## Order categories by geometric mean
+
+`WithGeometricMeanCategoryOrder` sorts categories on a Cartesian axis using their values
+across traces. It is separate from the arithmetic `CategoryOrder.MeanAscending` and
+`MeanDescending` options. For example, values 1 and 25 give the category `skewed` a geometric
+mean of 5 instead of an arithmetic mean of 13. Angular, radial and scene axes also declare
+these strings in the schema, but this release leaves the tested polar axes in trace order
+and can fail to draw a categorical 3D scene when asked to sort by value. Use these options
+for Cartesian sorting only.
+*)
+
+let geometricOrder =
+    let groups = [ "mid"; "balanced"; "skewed" ]
+    let axis = LinearAxis.init(AxisType = StyleParam.AxisType.Category)
+    [ Chart.Point(groups, [ 6; 8; 1 ], Name = "First sample", UseDefaults = false)
+      Chart.Point(groups, [ 6; 8; 25 ], Name = "Second sample", UseDefaults = false) ]
+    |> Chart.combine
+    |> Chart.withXAxis (axis.WithGeometricMeanCategoryOrder(StyleParam.GeometricMeanOrder.Ascending))
+
+(*** condition: ipynb ***)
+#if IPYNB
+geometricOrder
+#endif // IPYNB
+
+(*** hide ***)
+geometricOrder |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+
+(**
+## Label a nearby minor tick
+
+On a Cartesian date or linear axis, `WithTickLabelIndex(-1)` moves each major label to the
+previous minor tick without moving the tick marks. With yearly major ticks, monthly minor
+ticks and period labels, this labels the last month of the preceding year. The format must
+be precise enough for the minor interval: `%b %Y` describes a month; `%Y` does not.
+`WithTickLabelIndices` applies several offsets to each major tick, not one offset per data point.
+*)
+
+let periodEnds =
+    let months = Minor.init(DTick = "M1", Ticks = StyleParam.TickOptions.Outside)
+    let calendar =
+        LinearAxis.init(AxisType = StyleParam.AxisType.Date, TickMode = StyleParam.TickMode.Linear,
+            Tick0 = "2020-01-01", DTick = "M12", TickLabelMode = StyleParam.TickLabelMode.Period,
+            TickFormat = "%b %Y", Minor = months, Ticks = StyleParam.TickOptions.Outside)
+            .WithTickLabelIndex(-1)
+    Chart.Line([ "2019-10-01"; "2020-10-01"; "2021-10-01"; "2022-10-01" ], [ 3; 6; 4; 7 ], UseDefaults = false)
+    |> Chart.withXAxis calendar
+
+(*** condition: ipynb ***)
+#if IPYNB
+periodEnds
+#endif // IPYNB
+
+(*** hide ***)
+periodEnds |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+
+(**
+## Move tick labels away from the axis
+
+`WithTickLabelStandoff` moves Cartesian tick labels **perpendicular** to their axis, in pixels.
+A positive value sends outside labels farther out and inside labels deeper into the plot.
+A negative value reverses that movement. This setting does not move the tick marks and is
+separate from the axis title's `Standoff`.
+*)
+
+let labelsAwayFromXAxis =
+    Chart.Point([ 1; 5; 9 ], [ 1; 5; 9 ], UseDefaults = false)
+    |> Chart.withXAxis (LinearAxis.init(ShowLine = true, Ticks = StyleParam.TickOptions.Outside).WithTickLabelStandoff(19))
+
+(*** condition: ipynb ***)
+#if IPYNB
+labelsAwayFromXAxis
+#endif // IPYNB
+
+(*** hide ***)
+labelsAwayFromXAxis |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+
+(**
+## Move tick labels along the axis
+
+`WithTickLabelShift` moves Cartesian labels **parallel** to the axis, in signed pixels.
+Reversing the axis reverses that displacement. Combine it with `WithTickLabelStandoff`
+for independent parallel and perpendicular offsets; neither moves the tick marks.
+*)
+
+let labelsAcrossXAxis =
+    let axis = LinearAxis.init(ShowLine = true, Ticks = StyleParam.TickOptions.Outside)
+    Chart.Point([ 1; 5; 9 ], [ 1; 5; 9 ], UseDefaults = false)
+    |> Chart.withXAxis (axis.WithTickLabelShift(14).WithTickLabelStandoff(19))
+
+(*** condition: ipynb ***)
+#if IPYNB
+labelsAcrossXAxis
+#endif // IPYNB
+
+(*** hide ***)
+labelsAcrossXAxis |> GenericChart.toChartHTML
+(*** include-it-raw ***)

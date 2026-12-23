@@ -12,6 +12,21 @@ As a consequence, the html dsl dependency switches back from `Giraffe.ViewEngine
 
 - Bump bundled plotly.js to **2.28.0**
 
+Plotly.js 2.34.0 parity (unreleased):
+
+- Bundle the official plotly.js 2.34.0 runtime and third-party notices; update the active CDN, offline and locale references.
+- Add multiline plot subtitles with `Title.WithSubtitle` and optional independent font styling.
+- Use `<u>` and `<s>` to underline or strike through selected parts of SVG and hover text.
+- Sort Cartesian categories by geometric mean with `WithGeometricMeanCategoryOrder`; existing `CategoryOrder` cases are unchanged.
+- Move labels to nearby minor ticks on Cartesian date and linear axes.
+- Move tick labels perpendicular to a Cartesian axis with `WithTickLabelStandoff`.
+- Move tick labels along a Cartesian axis with `WithTickLabelShift`, independently of standoff.
+- Align shape bounds with category edges and select named two-level multicategory bounds.
+- Live ScatterGL remains visible while panning or zooming a date axis.
+- Keep mixed bar and scatter hover labels separated.
+- Use the Cartesian `togglehover` button through `layout.modebar.add`.
+- Respect existing SVG `Chart.withZOrder` across overlaying Cartesian axes.
+
 Plotly.js 2.33.0 parity (unreleased):
 
 - Bundle the official plotly.js 2.33.0 runtime and update active CDN and locale references.
