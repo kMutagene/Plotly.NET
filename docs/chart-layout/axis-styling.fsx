@@ -70,6 +70,16 @@ overlap. Candidates can be fractional. This option is not supported on 3D scene 
 let labelAngles =
     Chart.Column([ 2; 6; 4 ], Keys = [ "North America"; "South America"; "Northern Europe" ])
     |> Chart.withXAxisStyle(AutoTickAngles = [ 0.; 30.5; 90. ])
+    |> Chart.withSize(360., 360.)
+
+(*** condition: ipynb ***)
+#if IPYNB
+labelAngles
+#endif // IPYNB
+
+(***hide***)
+labelAngles |> GenericChart.toChartHTML
+(***include-it-raw***)
 
 (**
 For even more fine-grained control, initialize a new axis and replace the old one of the plot with `Chart.with*_Axis`.

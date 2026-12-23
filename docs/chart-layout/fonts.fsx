@@ -61,10 +61,6 @@ Plotly.NET leaves `weight` out and Plotly.js picks its default.
 
 `WithWeightSource` writes the `weightsrc` reference on fonts that support Chart Studio
 sources. It does not fetch data, and it is not necessary for a local array.
-
-C# uses the same fluent calls, for example
-`new Font().WithWeight(StyleParam.FontWeight.Bold)` or
-`new Font().WithWeights(new[] { StyleParam.FontWeight.Normal, StyleParam.FontWeight.Bold })`.
 *)
 
 (**
