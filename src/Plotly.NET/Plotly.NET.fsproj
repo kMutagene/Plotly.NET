@@ -46,8 +46,8 @@
     <None Include="RELEASE_NOTES.md" />
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\docs\img\logo.png" Pack="true" PackagePath="\" />
-    <EmbeddedResource Include="plotly-2.29.1.min.js" />
-    <EmbeddedResource Include="plotly-2.29.1.min.js.LICENSE.txt" />
+    <EmbeddedResource Include="plotly-2.30.1.min.js" />
+    <EmbeddedResource Include="plotly-2.30.1.min.js.LICENSE.txt" />
     <Compile Include="Globals.fs" />
     <Compile Include="InternalUtils.fs" />
     <Compile Include="CommonAbstractions\ColorKeyword.fs" />
@@ -111,6 +111,7 @@
     <Compile Include="Layout\Layout.fs" />
     <Compile Include="Traces\ObjectAbstractions\Pattern.fs" />
     <Compile Include="Traces\ObjectAbstractions\Gradient.fs" />
+    <Compile Include="Traces\ObjectAbstractions\FillGradient.fs" />
     <Compile Include="Traces\ObjectAbstractions\Marker.fs" />
     <Compile Include="Traces\ObjectAbstractions\Projection.fs" />
     <Compile Include="Traces\ObjectAbstractions\Surface.fs" />

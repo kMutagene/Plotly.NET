@@ -24,6 +24,15 @@ namespace Plotly.NET.CSharp
         public static Trace [] GetTraces(this GenericChart gChart) => GenericChart.getTraces(gChart).ToArray();
 
         /// <summary>
+        /// Replaces the fill gradient on the chart's Cartesian SVG scatter traces.
+        /// Does not change fill mode, fill color, or other trace types (including WebGL scatter).
+        /// </summary>
+        /// <param name="gChart">The chart to style.</param>
+        /// <param name="fillGradient">The gradient to apply to each eligible trace.</param>
+        public static GenericChart WithFillGradient(this GenericChart gChart, FillGradient fillGradient) =>
+            Plotly.NET.Chart.withFillGradient(fillGradient).Invoke(gChart);
+
+        /// <summary>
         /// Saves the given Chart as html file at the given path (.html file extension is added if not present).
         /// Optionally opens the generated file in the browser.
         /// </summary>
@@ -403,6 +412,13 @@ namespace Plotly.NET.CSharp
                     legend: legend,
                     Id: Id.ToOption()
                 ).Invoke(gChart);
+
+        /// <summary>Sets entry indentation on the selected legend, preserving its other styles.</summary>
+        /// <param name="gChart">The chart to style.</param>
+        /// <param name="indentation">Indentation in pixels (minimum -15).</param>
+        /// <param name="Id">The target legend ID. Defaults to 1.</param>
+        public static GenericChart WithLegendIndentation(this GenericChart gChart, double indentation, Optional<int> Id = default) =>
+            Plotly.NET.Chart.withLegendIndentation(indentation, Id.ToOption()).Invoke(gChart);
 
         /// <summary>
         /// Sets the given Legend styles on the input chart's Legend, optionally passing a target Legend id.

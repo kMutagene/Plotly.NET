@@ -12,6 +12,12 @@ As a consequence, the html dsl dependency switches back from `Giraffe.ViewEngine
 
 - Bump bundled plotly.js to **2.28.0**
 
+Plotly.js 2.30.1 parity (unreleased):
+
+- Bundle plotly.js 2.30.1, including the rendering fixes from 2.30.0 and 2.30.1.
+- Add typed `FillGradient` styling for existing Cartesian SVG scatter fills, including area charts.
+- Set entry indentation in pixels on the default or a numbered legend with `Chart.withLegendIndentation`.
+
 Plotly.js 2.29.1 parity (unreleased):
 
 - Bundle plotly.js 2.29.1, including the runtime fixes from 2.29.0 and 2.29.1. Load the separate `pt-BR` locale asset to use its corrected number separators.

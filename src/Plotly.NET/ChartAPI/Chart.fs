@@ -179,6 +179,14 @@ type Chart =
         (fun (ch: GenericChart) -> ch |> Chart.setMarker (marker, true))
 
     /// <summary>
+    /// Replaces the fill gradient on the chart's Cartesian SVG scatter traces.
+    /// Other trace types (including WebGL scatter), fill mode, and fill color are unchanged.
+    /// </summary>
+    /// <param name="fillGradient">The gradient to apply to each eligible trace.</param>
+    static member withFillGradient(fillGradient: FillGradient) =
+        fun (ch: GenericChart) -> ch |> GenericChart.mapTrace (Trace2DStyle.SetFillGradient fillGradient)
+
+    /// <summary>
     /// Applies the given styles to the marker object(s) of the chart's trace(s). Overwrites attributes with the same name that are already set.
     /// </summary>
     /// <param name="Angle">Sets the marker angle in respect to `angleref`.</param>
@@ -2577,6 +2585,18 @@ type Chart =
 
         fun (ch: GenericChart) ->
             ch |> Chart.setLegend (legend, id, Combine = true)
+
+    /// <summary>Sets the entry indentation on the selected legend, preserving its other styles.</summary>
+    /// <param name="indentation">Indentation in pixels (minimum -15).</param>
+    /// <param name="Id">The target legend ID. Defaults to 1.</param>
+    static member withLegendIndentation
+        (
+            indentation: float,
+            [<Optional; DefaultParameterValue(null)>] ?Id: int
+        ) =
+        fun (ch: GenericChart) ->
+            let legend = Legend() |> Legend.setIndentation indentation
+            ch |> Chart.withLegend(legend, ?Id = Id)
 
     /// <summary>
     /// Sets the given Legend styles on the input chart's Legend, optionally passing a target Legend id.

@@ -15,6 +15,13 @@ let correctJson = """[[0.0,"rgba(255, 0, 0, 1.0)"],[1.0,"rgba(0, 0, 255, 1.0)"]]
 let ``StyleParams tests`` =
     testList "CommonAbstractions.StyleParams tests" [
         testList "ColorScale" [
+            testCase "named yellow palettes use the Plotly.js spellings" (fun () ->
+                let names =
+                    [ StyleParam.Colorscale.YIOrRd; StyleParam.Colorscale.YIGnBu ]
+                    |> List.map StyleParam.Colorscale.convert
+                    |> JsonConvert.SerializeObject
+                Expect.equal names """["YlOrRd","YlGnBu"]""" "Fill gradients require the canonical palette names"
+            )
             testCase "JSON serialization" (fun () ->
                 let actual = cScale |> StyleParam.Colorscale.convert |> JsonConvert.SerializeObject
                 Expect.equal actual correctJson "Custom colorscale not converted properly"

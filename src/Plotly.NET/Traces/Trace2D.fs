@@ -97,6 +97,15 @@ type Trace2D(traceTypeName) =
 /// Create various functions for applying 2D chart styles to traces
 type Trace2DStyle() =
 
+    /// <summary>Replaces the fill gradient on a Cartesian SVG scatter trace. Other trace types are unchanged.</summary>
+    /// <param name="fillGradient">The gradient to use for the existing fill.</param>
+    static member SetFillGradient(fillGradient: FillGradient) =
+        fun (trace: 'T :> Trace) ->
+            if trace.``type`` = "scatter" then
+                trace.SetProperty("fillgradient", fillGradient)
+
+            trace
+
     /// Sets the given axis anchor id(s) on a Trace object.
     static member SetAxisAnchor
         (
