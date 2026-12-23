@@ -1,0 +1,130 @@
+(**
+---
+title: Fonts
+category: Chart Layout
+categoryindex: 2
+index: 13
+---
+*)
+
+(*** hide ***)
+
+(*** condition: prepare ***)
+#r "nuget: Newtonsoft.JSON, 13.0.3"
+#r "nuget: DynamicObj, 8.0.0"
+#r "nuget: Giraffe.ViewEngine, 1.4.0"
+#r "../../src/Plotly.NET/bin/Release/netstandard2.0/Plotly.NET.dll"
+
+Plotly.NET.Defaults.DefaultDisplayOptions <-
+    Plotly.NET.DisplayOptions.init (PlotlyJSReference = Plotly.NET.PlotlyJSReference.NoReference)
+
+(**
+# Fonts
+
+Plotly.js 2.32.0 supports font weight on layout fonts, titles, and supported trace text.
+Use the same `Font` objects you pass to chart APIs today. The fluent setters update
+that `Font` and return it; construct a new font if other charts should not see the change.
+
+## Weight
+
+Choose `Normal` or `Bold`. Here the title uses a single weight and the SVG scatter
+uses one weight per label. The array follows the order of the points.
+*)
+
+open Plotly.NET
+
+let labelChart (text: string list) (font: Font) =
+    Chart.Scatter(
+        x = [ 1 .. text.Length ], y = [ for _ in text -> 1 ], mode = StyleParam.Mode.Text,
+        MultiText = text, UseDefaults = false)
+    |> fun chart -> GenericChart.mapTrace (TraceStyle.TextLabel<string, Trace>(TextFont = font)) chart
+
+let labelFont () = Font.init(Family = StyleParam.FontFamily.Arial, Size = 20., Color = Color.fromString "purple")
+
+let weights =
+    labelFont().WithWeights [ StyleParam.FontWeight.Normal; StyleParam.FontWeight.Bold ]
+
+let weightedChart =
+    labelChart [ "Normal weight"; "Bold weight" ] weights
+    |> Chart.withTitle("Bold title", TitleFont = labelFont().WithWeight StyleParam.FontWeight.Bold)
+    |> Chart.withSize(560, 320)
+
+(*** hide ***)
+weightedChart |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(**
+Layout fonts and titles take scalar weights. Use the plural setter only where the
+Plotly.js schema supports per-point values, such as `scatter.textfont`. Calling
+`WithWeight` after `WithWeights` replaces the list with a scalar. If you call neither,
+Plotly.NET leaves `weight` out and Plotly.js picks its default.
+
+`WithWeightSource` writes the `weightsrc` reference on fonts that support Chart Studio
+sources. It does not fetch data, and it is not necessary for a local array.
+*)
+
+(**
+## Style
+
+Use `Normal` or `Italic`. Style can be combined with weight.
+*)
+
+let styleChart =
+    labelChart [ "Normal style"; "Italic style" ]
+        (labelFont().WithWeight(StyleParam.FontWeight.Normal).WithStyles [ StyleParam.FontStyle.Normal; StyleParam.FontStyle.Italic ])
+    |> Chart.withTitle("Italic title", TitleFont = labelFont().WithStyle StyleParam.FontStyle.Italic)
+    |> Chart.withSize(560., 320.)
+
+(*** hide ***)
+styleChart |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(**
+`WithStyle` sets one value and `WithStyles` sets a sequence in a font that accepts a per-point array.
+`WithStyleSource` writes an explicit Chart Studio `stylesrc` reference where supported.
+Omitting all three does not change the font or its Chart Studio reference.
+*)
+
+(**
+## Variant
+
+An SVG scatter can use all six variants shown below. A font may synthesize variants or lack particular glyph forms; the setting does not install a font.
+*)
+
+let variantChart =
+    labelChart [ "normal glyphs"; "small caps"; "all small caps"; "all petite caps"; "petite caps"; "unicase" ]
+        (labelFont().WithWeight(StyleParam.FontWeight.Normal).WithVariants [ StyleParam.FontVariant.Normal; StyleParam.FontVariant.SmallCaps; StyleParam.FontVariant.AllSmallCaps; StyleParam.FontVariant.AllPetiteCaps; StyleParam.FontVariant.PetiteCaps; StyleParam.FontVariant.Unicase ])
+    |> Chart.withTitle("small caps title", TitleFont = labelFont().WithVariant StyleParam.FontVariant.SmallCaps)
+    |> Chart.withSize(860., 320.)
+
+(*** hide ***)
+variantChart |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(**
+`WithVariant` sets one value and `WithVariants` sets a sequence in a font that accepts a per-point array.
+`WithVariantSource` writes an explicit Chart Studio `variantsrc` reference where supported.
+On `scatter3d.textfont`, `scattergl.textfont` and `scatterpolargl.textfont`, use only `Normal` or `SmallCaps`. Neither `scattermapbox.textfont` nor `layout.mapbox.layers[].symbol.textfont` supports a variant. That restriction is on those exact font objects, not all fonts in a GL or map chart.
+*)
+
+(**
+## One font family per 3D label
+
+A scalar family can be a fallback list, such as `Custom "Arial, sans-serif"`.
+A sequence passed to `WithFamilies` is different: `scatter3d.textfont` uses one
+family string per point. Each entry can itself be a fallback list. Use this setter
+only where the schema allows a family array. An explicit `WithFamilySource`
+sets `familysrc` on supported fonts without loading Chart Studio data.
+*)
+
+let familyChart =
+    let font = labelFont().WithFamilies [ StyleParam.FontFamily.Arial; StyleParam.FontFamily.Custom "monospace" ]
+    Chart.Scatter3D(
+        x = [ 1; 2 ], y = [ 1; 2 ], z = [ 1; 2 ], mode = StyleParam.Mode.Text,
+        MultiText = [ "Arial label"; "Monospace label" ], UseDefaults = false)
+    |> fun chart -> GenericChart.mapTrace (TraceStyle.TextLabel<string, Trace>(TextFont = font)) chart
+    |> Chart.withSize(560., 420.)
+
+(*** hide ***)
+familyChart |> GenericChart.toChartHTML
+(*** include-it-raw ***)

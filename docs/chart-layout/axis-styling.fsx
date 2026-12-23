@@ -70,6 +70,16 @@ overlap. Candidates can be fractional. This option is not supported on 3D scene 
 let labelAngles =
     Chart.Column([ 2; 6; 4 ], Keys = [ "North America"; "South America"; "Northern Europe" ])
     |> Chart.withXAxisStyle(AutoTickAngles = [ 0.; 30.5; 90. ])
+    |> Chart.withSize(360., 360.)
+
+(*** condition: ipynb ***)
+#if IPYNB
+labelAngles
+#endif // IPYNB
+
+(***hide***)
+labelAngles |> GenericChart.toChartHTML
+(***include-it-raw***)
 
 (**
 For even more fine-grained control, initialize a new axis and replace the old one of the plot with `Chart.with*_Axis`.
@@ -208,3 +218,80 @@ twoXAxes2
 (***hide***)
 twoXAxes2 |> GenericChart.toChartHTML
 (***include-it-raw***)
+
+(**
+## Automatic rotation with boundary ticks and dividers
+
+With Plotly.js 2.32.0, automatic tick rotation respects `AutoTickAngles` when
+category ticks are on the boundaries or a multicategory axis shows dividers.
+Here the long labels need an angle and both axes select 30° from the list.
+An explicit `TickAngle` still takes precedence.
+*)
+
+open Plotly.NET.LayoutObjects
+
+let categoryLabels = [ "A very long title"; "short"; "Another very long title" ]
+let candidates = [ 0.; 30.; 90. ]
+let narrowDomain = StyleParam.Range.ofMinMax(0.22, 0.78)
+
+let boundaryExample =
+    Chart.Scatter(categoryLabels, [ 1; 4; 2 ], StyleParam.Mode.Markers, UseDefaults = false)
+    |> Chart.withXAxis(LinearAxis.initCategorical(
+        StyleParam.CategoryOrder.Trace, Domain = narrowDomain, Ticks = StyleParam.TickOptions.Outside,
+        TicksOn = StyleParam.CategoryTickAnchor.Boundaries, AutoTickAngles = candidates))
+    |> Chart.withSize(500., 500.)
+
+let dividerExample =
+    Chart.Scatter(MultiX = [ [ "North"; "North"; "South" ]; categoryLabels ], Y = [ 1; 4; 2 ],
+        Mode = StyleParam.Mode.Markers, UseDefaults = false)
+    |> Chart.withXAxis(LinearAxis.init(
+        AxisType = StyleParam.AxisType.MultiCategory, Domain = narrowDomain, ShowDividers = true,
+        Ticks = StyleParam.TickOptions.Outside, TicksOn = StyleParam.CategoryTickAnchor.Labels,
+        AutoTickAngles = candidates))
+    |> Chart.withSize(500., 500.)
+
+(*** hide ***)
+boundaryExample |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(*** hide ***)
+dividerExample |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(**
+## Multiline axis-title spacing
+
+An axis title can use `<br>` for line breaks. In Plotly.js 2.32.0 the line
+nearest the tick labels stays in the same place when you add another line.
+Set `TitleStandoff` (or `Title.init(Standoff = …)`) to request a gap in pixels.
+Leave enough margin for the title; standoff does not create unlimited space.
+The visible gap can differ from the requested offset because of font metrics
+and Plotly's collision avoidance.
+These examples use the same two-line titles and change the requested gap from
+0 to 24 pixels, with the axes on opposite sides.
+*)
+
+let titleSpacing flipped standoff =
+    let horizontal, vertical =
+        if flipped then StyleParam.Side.Top, StyleParam.Side.Left
+        else StyleParam.Side.Bottom, StyleParam.Side.Right
+    let axis side text =
+        LinearAxis.init(
+            Side = side, Ticks = StyleParam.TickOptions.Outside,
+            Title = Title.init(Text = text, Font = Font.init(Size = 24.), Standoff = standoff))
+    Chart.Point([ 100; 200; 300; 400; 500 ], [ 200; 300; 400; 500; 600 ], UseDefaults = false)
+    |> Chart.withXAxis(axis horizontal "Elapsed<br>Time")
+    |> Chart.withYAxis(axis vertical "Measured<br>Distance")
+    |> Chart.withMarginSize(Left = 115, Right = 115, Top = 115, Bottom = 115)
+    |> Chart.withSize(600., 480.)
+
+let closeTitles = titleSpacing false 0
+let spacedTitles = titleSpacing true 24
+
+(*** hide ***)
+closeTitles |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(*** hide ***)
+spacedTitles |> GenericChart.toChartHTML
+(*** include-it-raw ***)

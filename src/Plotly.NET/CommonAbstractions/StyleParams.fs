@@ -1227,6 +1227,59 @@ module StyleParam =
         override this.ToString() = this |> FunnelMode.toString
         member this.Convert() = this |> FunnelMode.convert
 
+    /// Named font weights supported by Plotly.js 2.32.
+    [<RequireQualifiedAccess>]
+    type FontWeight =
+        | Normal
+        | Bold
+
+        static member toString =
+            function
+            | Normal -> "normal"
+            | Bold -> "bold"
+
+        static member convert = FontWeight.toString >> box
+        override this.ToString() = this |> FontWeight.toString
+        member this.Convert() = this |> FontWeight.convert
+
+    /// Named font styles supported by Plotly.js 2.32.
+    [<RequireQualifiedAccess>]
+    type FontStyle =
+        | Normal
+        | Italic
+
+        static member toString =
+            function
+            | Normal -> "normal"
+            | Italic -> "italic"
+
+        static member convert = FontStyle.toString >> box
+        override this.ToString() = this |> FontStyle.toString
+        member this.Convert() = this |> FontStyle.convert
+
+    /// Capitalization variants for SVG text. GL scatter text fonts only accept Normal and SmallCaps; Mapbox text fonts do not accept variants.
+    [<RequireQualifiedAccess>]
+    type FontVariant =
+        | Normal
+        | SmallCaps
+        | AllSmallCaps
+        | AllPetiteCaps
+        | PetiteCaps
+        | Unicase
+
+        static member toString =
+            function
+            | Normal -> "normal"
+            | SmallCaps -> "small-caps"
+            | AllSmallCaps -> "all-small-caps"
+            | AllPetiteCaps -> "all-petite-caps"
+            | PetiteCaps -> "petite-caps"
+            | Unicase -> "unicase"
+
+        static member convert = FontVariant.toString >> box
+        override this.ToString() = this |> FontVariant.toString
+        member this.Convert() = this |> FontVariant.convert
+
     /// Names of installed font families
     [<RequireQualifiedAccess>]
     type FontFamily =

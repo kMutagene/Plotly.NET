@@ -12,6 +12,16 @@ As a consequence, the html dsl dependency switches back from `Giraffe.ViewEngine
 
 - Bump bundled plotly.js to **2.28.0**
 
+Plotly.js 2.32.0 parity (unreleased):
+
+- Bundle the official plotly.js 2.32.0 runtime and update active CDN and locale references.
+- Set normal or bold font weight with `Font.WithWeight` and `Font.WithWeights` in supported contexts.
+- Italic and normal styles in layout and trace text with `Font.WithStyle` and `Font.WithStyles`.
+- Capitalization variants in supported fonts with `Font.WithVariant` and `Font.WithVariants`.
+- Select a font family for each label in a 3D scatter plot with `Font.WithFamilies`.
+- Honor automatic tick-angle candidates on category boundaries and divided multicategory axes.
+- Keep multiline Cartesian titles at the requested standoff from their tick labels.
+
 Plotly.js 2.31.1 parity (unreleased):
 
 - Bundle plotly.js 2.31.1, including the runtime changes and fixes from 2.31.0 and 2.31.1.

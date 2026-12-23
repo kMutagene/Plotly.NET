@@ -7,8 +7,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\..\docs\img\logo.png" />
-    <EmbeddedResource Include="..\..\..\src\Plotly.NET\plotly-2.31.1.min.js" />
-    <EmbeddedResource Include="..\..\..\src\Plotly.NET\plotly-2.31.1.min.js.LICENSE.txt" />
+    <EmbeddedResource Include="..\..\..\src\Plotly.NET\plotly-2.32.0.min.js" />
+    <EmbeddedResource Include="..\..\..\src\Plotly.NET\plotly-2.32.0.min.js.LICENSE.txt" />
   </ItemGroup>
 
   <ItemGroup>
@@ -21,6 +21,9 @@
     <Compile Include="TestCharts\UpstreamFeatures\2.29.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.30.LegendIndentation.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.HoverSubplots.fs" />
+    <Compile Include="TestCharts\UpstreamFeatures\2.32.Fonts.fs" />
+    <Compile Include="TestCharts\UpstreamFeatures\2.32.TitleStandoff.fs" />
+    <Compile Include="TestCharts\UpstreamFeatures\2.32.TickAngles.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.RawCone.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.ShapeLayer.fs" />
     <Compile Include="TestCharts\UpstreamFeatures\2.31.ZOrder.fs" />
