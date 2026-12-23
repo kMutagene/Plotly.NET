@@ -94,10 +94,6 @@ an array reaching the GL renderer may be reduced to those two weights. The Mapbo
 trace and symbol-layer text fonts take scalar weights and map them to weights
 available for supported families, such as Metropolis or Open Sans. They do not
 use arbitrary CSS weights. Font availability also affects how SVG renders a weight.
-
-From C#, call `font.WithNumericWeight(537)`, `font.WithNumericWeights(new[] { 400, 537 })`,
-or pass values created with `StyleParam.FontWeightValue.NewNamed` and
-`StyleParam.FontWeightValue.NewNumeric` to `WithWeightValues`.
 *)
 
 (**
@@ -173,7 +169,7 @@ familyChart |> GenericChart.toChartHTML
 Use a CSS `text-shadow` string, `none`, or `auto` for a contrasting shadow. A comma-separated CSS shadow list is one scalar; use `WithShadows` for a different value per point. The default is `auto` on `parcats.tickfont`, `parcoords.tickfont` and `sankey.textfont`, otherwise `none`.
 
 `WithShadowSource` writes an explicit `shadowsrc` reference in contexts that support it.
-C# callers use the same fluent methods. A scalar call replaces an earlier array and vice versa.
+A scalar call replaces an earlier array and vice versa.
 The three SVG-only font fields are not available on `scatter3d.textfont`,
 `scattergl.textfont`, `scatterpolargl.textfont`, `scattermapbox.textfont` or
 `layout.mapbox.layers[].symbol.textfont`. This does not restrict SVG titles or
@@ -197,7 +193,7 @@ shadowedLabels |> GenericChart.toChartHTML
 Use `WithLinePosition` to set one decoration. `UnderOverThrough` draws all three lines on the same label; it is not an array. Use `WithLinePositions` to decorate different labels. `None` draws no line.
 
 `WithLinePositionSource` writes an explicit `linepositionsrc` reference in contexts that support it.
-C# callers use the same fluent methods. A scalar call replaces an earlier array and vice versa.
+A scalar call replaces an earlier array and vice versa.
 
 *)
 
@@ -218,7 +214,7 @@ decoratedLabels |> GenericChart.toChartHTML
 Use `WithTextCase` or `WithTextCases` to transform SVG text at display time. `WordCaps` uses CSS `capitalize`. `Upper` and `Lower` set uppercase and lowercase. The original strings and font variant are not changed.
 
 `WithTextCaseSource` writes an explicit `textcasesrc` reference in contexts that support it.
-C# callers use the same fluent methods. A scalar call replaces an earlier array and vice versa.
+A scalar call replaces an earlier array and vice versa.
 
 *)
 
