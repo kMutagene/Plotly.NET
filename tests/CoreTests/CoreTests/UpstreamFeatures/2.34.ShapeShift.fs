@@ -4,6 +4,7 @@ open System
 open Expecto
 open Newtonsoft.Json.Linq
 open Plotly.NET
+open TestUtils.HtmlCodegen
 open Plotly.NET.LayoutObjects
 open PlotlyJS_2_34_ShapeShift_TestCharts
 
@@ -16,14 +17,8 @@ let tests =
             let legacy=(shapes (reversed false)).[0]
             Expect.equal (string legacy.["x0"]) "A" "Old scalar category"
             Expect.isNull legacy.["x0shift"] "Shift is opt-in"
-            let shift=(shapes (reversed true)).[0]
-            Expect.equal (float shift.["x0shift"]) 0.5 "First endpoint"
-            Expect.equal (float shift.["x1shift"]) -0.5 "Second endpoint"
-            let nested=(shapes (nested true)).[1]
-            Expect.sequenceEqual (nested.["y0"] |> Seq.map string) ["A";"D"] "Named first pair"
-            Expect.sequenceEqual (nested.["y1"] |> Seq.map string) ["B";"D"] "Named second pair"
-            Expect.equal (float nested.["y0shift"]) -0.5 "First y offset"
-            Expect.equal (float nested.["y1shift"]) 0.25 "Second y offset")
+            """var layout = {"xaxis":{"type":"category","autorange":"reversed"},"yaxis":{"range":[0,5]},"shapes":[{"label":{"texttemplate":"slope: %{slope:.1f}"},"type":"line","x0":"A","x1":"C","y0":4.5,"y1":3.0,"x0shift":0.5,"x1shift":-0.5},{"label":{"text":"paper and linear"},"type":"line","x0":0.05,"x1":0.25,"xref":"paper","y0":1.0,"y1":2.0,"x0shift":0.5,"x1shift":-0.5,"y0shift":-0.5,"y1shift":0.5}],"width":600,"height":470};""" |> chartGeneratedContains (reversed true)
+            """var layout = {"shapes":[{"label":{"text":"around A,D"},"type":"rect","x0":0.05,"x1":0.25,"xref":"paper","y0":["A","D"],"y1":["A","D"],"y0shift":-0.5,"y1shift":0.5},{"label":{"text":"A,D to B,D"},"type":"line","x0":0.3,"x1":0.8,"xref":"paper","y0":["A","D"],"y1":["B","D"],"y0shift":-0.5,"y1shift":0.25}],"width":600,"height":430};""" |> chartGeneratedContains (nested true))
         testCase "All setters enforce finite [-1,1] before changing a value" (fun () ->
             let shape=Shape.init(Name = "keep")
             for setter,key in [ shape.WithX0Shift,"x0shift";shape.WithX1Shift,"x1shift";shape.WithY0Shift,"y0shift";shape.WithY1Shift,"y1shift" ] do

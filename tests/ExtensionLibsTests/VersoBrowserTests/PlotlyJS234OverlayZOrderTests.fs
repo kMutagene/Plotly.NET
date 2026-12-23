@@ -26,8 +26,7 @@ let observeOverlay source overlays (session: Session) = task {
             const point=[b.left+b.width/2,b.top+b.height/2];
             return {index,point,hit:document.elementFromPoint(...point)?.getAttribute('class')};
         }).sort((a,b)=>a.index-b.index);
-        const routes=Object.fromEntries(Object.entries(l._plots).map(([id,p])=>[id,p.overlays?.map(o=>o.id)]));
-        return JSON.stringify({version:Plotly.version,crossing:xy(.75,1.75),markers,routes,overlay:[l.xaxis2?.overlaying??null,l.yaxis2?.overlaying??null],anchors:g._fullData.map(t=>t.xaxis+t.yaxis)});
+        return JSON.stringify({version:Plotly.version,crossing:xy(.75,1.75),markers,overlay:[l.xaxis2?.overlaying??null,l.yaxis2?.overlaying??null],anchors:g._fullData.map(t=>t.xaxis+t.yaxis)});
     }""",[|box (chart overlays |> GenericChart.toJson)|])
     let info=JObject.Parse setup
     let capture () = task {

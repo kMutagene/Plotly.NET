@@ -1,28 +1,21 @@
 module CoreTests.UpstreamFeatures.PlotlyJS_2_34_GeometricMean
 
 open Expecto
-open Newtonsoft.Json.Linq
 open Plotly.NET
+open TestUtils.HtmlCodegen
 open Plotly.NET.LayoutObjects
 open PlotlyJS_2_34_GeometricMean_TestCharts
-
-let private layout chart = JObject.Parse(GenericChart.toFigureJson chart).["layout"]
 
 [<Tests>]
 let tests =
     testList "2.34.0 geometric category order (#6223)" [
         testCase "Serializes the exact tokens at all seven category-order axis slots" (fun () ->
-            let a = "geometric mean ascending"
-            let d = "geometric mean descending"
-            let x = layout (geometric false StyleParam.GeometricMeanOrder.Ascending)
-            let y = layout (geometric true StyleParam.GeometricMeanOrder.Descending)
-            Expect.equal (string x.["xaxis"].["categoryorder"]) a "xaxis"
-            Expect.equal (string y.["yaxis"].["categoryorder"]) d "yaxis"
-            let scene = (layout (scenes ())).["scene"]
-            for k in ["xaxis";"yaxis";"zaxis"] do Expect.equal (string scene.[k].["categoryorder"]) a k
-            let p = polars () |> Array.map layout
-            Expect.equal (string p[0].["polar"].["angularaxis"].["categoryorder"]) a "polar angularaxis"
-            Expect.equal (string p[1].["polar"].["radialaxis"].["categoryorder"]) d "polar radialaxis")
+            """var layout = {"xaxis":{"type":"category","categoryorder":"geometric mean ascending"},"width":580,"height":360};""" |> chartGeneratedContains (geometric false StyleParam.GeometricMeanOrder.Ascending)
+            """var layout = {"yaxis":{"type":"category","categoryorder":"geometric mean descending"},"width":580,"height":360};""" |> chartGeneratedContains (geometric true StyleParam.GeometricMeanOrder.Descending)
+            """var layout = {"scene":{"camera":{"projection":{"type":"perspective"}},"xaxis":{"categoryorder":"geometric mean ascending"},"yaxis":{"categoryorder":"geometric mean ascending"},"zaxis":{"categoryorder":"geometric mean ascending"}},"width":580,"height":360};""" |> chartGeneratedContains (scenes ())
+            let polar = polars ()
+            """var layout = {"width":580,"height":360,"polar":{"angularaxis":{"type":"category","categoryorder":"geometric mean ascending"}}};""" |> chartGeneratedContains polar[0]
+            """var layout = {"width":580,"height":360,"polar":{"radialaxis":{"type":"category","categoryorder":"geometric mean descending"}}};""" |> chartGeneratedContains polar[1])
         testCase "The old option and new fluent setter share one key with no default" (fun () ->
             let axis = LinearAxis.init(Title = Title.init(Text = "Category"))
             Expect.isNone (axis.TryGetTypedPropertyValue<string>("categoryorder")) "No implicit change"

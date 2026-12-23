@@ -1,5 +1,5 @@
 using System;
-using System.Text.Json;
+using CSharp.Tests;
 using Plotly.NET;
 using Plotly.NET.LayoutObjects;
 using Xunit;
@@ -20,11 +20,8 @@ public class ShapeShiftTests
         Assert.Throws<ArgumentException>(() => shape.WithXMultiCategoryBounds(new[] { "changed", "pair" }, new[] { "missing" }));
         var points = Chart.Point<int, int, string>(new[] { 1, 2 }, new[] { 4, 5 }, UseDefaults: false);
         var chart = Plotly.NET.Chart.withShapes(new[] { shape }, null).Invoke(points);
-        using var json = JsonDocument.Parse(GenericChart.toFigureJson(chart));
-        var s = json.RootElement.GetProperty("layout").GetProperty("shapes")[0];
-        Assert.Equal("[\"A\",\"D\"]", s.GetProperty("x0").GetRawText());
-        Assert.Equal("[\"B\",\"C\"]", s.GetProperty("x1").GetRawText());
-        Assert.Equal(0.5, s.GetProperty("x1shift").GetDouble());
-        Assert.Equal(1.0, s.GetProperty("y1shift").GetDouble());
+
+        TestUtils.ChartGeneratedSectionEquals(chart, ChartMarkupSection.Layout,
+            """var layout = {"shapes":[{"x0":["A","D"],"x1":["B","C"],"y0":["North","one"],"y1":["South","two"],"x0shift":-0.5,"x1shift":0.5,"y0shift":-1.0,"y1shift":1.0}]};""");
     }
 }

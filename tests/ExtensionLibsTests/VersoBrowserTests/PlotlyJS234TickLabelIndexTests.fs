@@ -22,9 +22,9 @@ let measureTickLabelIndex source (session: Session) = task {
             for(const json of cases){
                 const {data,layout}=JSON.parse(json);
                 await Plotly.newPlot(g,data,layout,{staticPlot:true});
-                const labels=[...g.querySelectorAll('.xtick text')].map(t=>({text:t.textContent,x:t.getBoundingClientRect().left,val:t.__data__.value})).sort((a,b)=>a.x-b.x);
+                const labels=[...g.querySelectorAll('.xtick text')].map(t=>({text:t.textContent,x:t.getBoundingClientRect().left})).sort((a,b)=>a.x-b.x);
                 const marks=[...g.querySelectorAll('path.xtick.ticks')].map(p=>[p.getAttribute('d'),p.getAttribute('transform')]);
-                rows.push({labels,marks,range:g._fullLayout.xaxis.range});
+                rows.push({labels,marks});
             }
             return JSON.stringify({version:Plotly.version,rows});
         }""",[|box (cases |> Array.map GenericChart.toFigureJson)|])

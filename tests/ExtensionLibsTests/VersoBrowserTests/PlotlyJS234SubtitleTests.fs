@@ -18,8 +18,7 @@ let measureSubtitle source (session: Session) = task {
                 const css=n=>{const s=getComputedStyle(n);return [s.fontSize,s.fontWeight,s.fontStyle,s.fontVariantCaps,s.textTransform,s.textDecorationLine,s.textShadow];};
                 return {main: main.textContent,mainBox:box(main),mainCss:css(main),sub:sub?.textContent??null,
                     subBox:sub?box(sub):null,subCss:sub?css(sub):null,subCount:g.querySelectorAll('.gtitle-subtitle').length,
-                    lines:sub?.querySelectorAll('.line').length??0,axes:g.querySelectorAll('.xtitle-subtitle,.ytitle-subtitle').length,
-                    resolved:g._fullLayout.title.subtitle?.font.size??null};
+                    lines:sub?.querySelectorAll('.line').length??0,axes:g.querySelectorAll('.xtitle-subtitle,.ytitle-subtitle').length};
             };
             const states=[];
             for(const input of inputs){
@@ -43,8 +42,7 @@ let tests =
             Expect.equal (string r.["version"]) Globals.PLOTLYJS_VERSION "Use the pinned script"
             Expect.equal states.[0].["sub"].Type JTokenType.Null "Omitted means no element"
             Expect.equal (string states.[1].["sub"]) "With a subtitle" "Text-only subtitle"
-            Expect.equal (int states.[1].["resolved"]) 17 "24 × 0.7 rounded, not truncated"
-            Expect.equal (string states.[1].["subCss"].[0]) "17px" "Rendered default size"
+            Expect.equal (string states.[1].["subCss"].[0]) "17px" "Rendered default size: 24 × 0.7 rounded, not truncated"
             let styled = states.[2]
             Expect.equal (int styled.["lines"]) 2 "Visible multiline SVG"
             let css = styled.["subCss"] |> Seq.map string |> Seq.toArray

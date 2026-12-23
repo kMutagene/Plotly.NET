@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CSharp.Tests;
 using Plotly.NET;
 using Plotly.NET.LayoutObjects;
 using Xunit;
@@ -18,9 +19,12 @@ public class TickLabelPositionTests
         Assert.False(layout.TryGetProperty("xaxis", out var xaxis) && xaxis.TryGetProperty("ticklabelstandoff", out _));
         Assert.Same(axis, axis.WithTickLabelStandoff(-12));
         var chart = Plotly.NET.Chart.withXAxis(axis, null).Invoke(points);
+
+        TestUtils.ChartGeneratedSectionEquals(chart, ChartMarkupSection.Layout,
+            """var layout = {"xaxis":{"ticklabelstandoff":-12}};""");
+
         using var json = JsonDocument.Parse(GenericChart.toFigureJson(chart));
         var x = json.RootElement.GetProperty("layout").GetProperty("xaxis");
-        Assert.Equal(-12, x.GetProperty("ticklabelstandoff").GetInt32());
         Assert.False(x.TryGetProperty("ticklabelstandoffsrc", out _));
     }
 
@@ -31,10 +35,12 @@ public class TickLabelPositionTests
         Assert.Same(axis, axis.WithTickLabelShift(-8));
         var points = Chart.Point<int, int, string>(new[] { 1, 2 }, new[] { 4, 5 }, UseDefaults: false);
         var chart = Plotly.NET.Chart.withYAxis(axis, null).Invoke(points);
+
+        TestUtils.ChartGeneratedSectionEquals(chart, ChartMarkupSection.Layout,
+            """var layout = {"yaxis":{"ticklabelstandoff":19,"ticklabelshift":-8}};""");
+
         using var json = JsonDocument.Parse(GenericChart.toFigureJson(chart));
         var y = json.RootElement.GetProperty("layout").GetProperty("yaxis");
-        Assert.Equal(-8, y.GetProperty("ticklabelshift").GetInt32());
-        Assert.Equal(19, y.GetProperty("ticklabelstandoff").GetInt32());
         Assert.False(y.TryGetProperty("ticklabelshiftsrc", out _));
     }
 }

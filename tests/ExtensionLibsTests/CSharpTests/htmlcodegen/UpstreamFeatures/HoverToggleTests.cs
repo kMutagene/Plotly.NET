@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using Microsoft.FSharp.Core;
 using Plotly.NET.LayoutObjects;
-using System.Text.Json;
-using Plotly.NET;
 using Xunit;
 using Chart = Plotly.NET.CSharp.Chart;
 
@@ -19,9 +17,10 @@ public class HoverToggleTests
         layout.SetProperty("modebar", bar);
         var points = Chart.Point<int, int, string>(new[] { 0, 1 }, new[] { 2, 3 }, UseDefaults: false);
         var chart = Plotly.NET.Chart.withLayout(layout).Invoke(points);
-        using var json = JsonDocument.Parse(GenericChart.toJson(chart));
-        Assert.Equal("togglehover", json.RootElement.GetProperty("layout").GetProperty("modebar").GetProperty("add")[0].GetString());
-        var config = json.RootElement.GetProperty("config");
-        Assert.False(config.TryGetProperty("modeBarButtonsToAdd", out _));
+
+        TestUtils.ChartGeneratedSectionEquals(chart, ChartMarkupSection.Layout,
+            """var layout = {"modebar":{"add":["togglehover"]}};""");
+        TestUtils.ChartGeneratedSectionEquals(chart, ChartMarkupSection.Config,
+            """var config = {};""");
     }
 }

@@ -1,4 +1,4 @@
-using System.Text.Json;
+using CSharp.Tests;
 using Plotly.NET;
 using Xunit;
 using Chart = Plotly.NET.CSharp.Chart;
@@ -17,11 +17,8 @@ public class SubtitleTests
         Assert.Same(title, title.WithSubtitle(subtitle));
         var points = Chart.Point<int, int, string>(new[] { 1, 2 }, new[] { 3, 4 }, UseDefaults: false);
         var chart = Plotly.NET.Chart.withTitle(title).Invoke(points);
-        using var figure = JsonDocument.Parse(GenericChart.toFigureJson(chart));
-        var serialized = figure.RootElement.GetProperty("layout").GetProperty("title");
-        Assert.Equal("Main title", serialized.GetProperty("text").GetString());
-        var sub = serialized.GetProperty("subtitle");
-        Assert.Equal("subtitle<br>second line", sub.GetProperty("text").GetString());
-        Assert.Equal(637, sub.GetProperty("font").GetProperty("weight").GetInt32());
+
+        TestUtils.ChartGeneratedSectionEquals(chart, ChartMarkupSection.Layout,
+            """var layout = {"title":{"text":"Main title","subtitle":{"text":"subtitle<br>second line","font":{"size":19.0,"weight":637}}}};""");
     }
 }
