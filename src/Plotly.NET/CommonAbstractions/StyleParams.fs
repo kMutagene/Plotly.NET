@@ -1723,6 +1723,23 @@ module StyleParam =
 
         member this.Convert() = this |> HoverMode.convert
 
+    /// Controls how hover extends from the active Cartesian subplot to other subplots.
+    [<RequireQualifiedAccess>]
+    type HoverSubplots =
+        | Single
+        | Overlaying
+        | Axis
+
+        static member toString =
+            function
+            | Single -> "single"
+            | Overlaying -> "overlaying"
+            | Axis -> "axis"
+
+        static member convert = HoverSubplots.toString >> box
+        override this.ToString() = this |> HoverSubplots.toString
+        member this.Convert() = this |> HoverSubplots.convert
+
     [<RequireQualifiedAccess>]
     type HorizontalAlign =
         | Left
@@ -1952,6 +1969,23 @@ module StyleParam =
         static member convert = Layer.toString >> box
         override this.ToString() = this |> Layer.toString
         member this.Convert() = this |> Layer.convert
+
+    /// Determines where a shape is drawn relative to gridlines and traces.
+    [<RequireQualifiedAccess>]
+    type ShapeLayer =
+        | Below
+        | Between
+        | Above
+
+        static member toString =
+            function
+            | Below -> "below"
+            | Between -> "between"
+            | Above -> "above"
+
+        static member convert = ShapeLayer.toString >> box
+        override this.ToString() = this |> ShapeLayer.toString
+        member this.Convert() = this |> ShapeLayer.convert
 
     /// Determines the set of locations used to match entries in `locations` to regions on the map. Default: ISO-3
     [<RequireQualifiedAccess>]

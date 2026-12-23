@@ -1,5 +1,9 @@
 ### 0.14.0 - October 29 2026
 
+- Plotly.js 2.31.1 parity (unreleased): set SVG trace stacking order with `.WithZOrder`.
+- Display 3D cones in actual vector lengths with `.WithConeRawSizeMode`.
+- Extend hover to Cartesian subplots sharing the same axis with `.WithHoverSubplots`.
+
 - Plotly.js 2.30.1 parity (unreleased): use `.WithFillGradient` for Cartesian SVG scatter fills.
 - Set entry indentation on a selected legend with `.WithLegendIndentation`.
 
