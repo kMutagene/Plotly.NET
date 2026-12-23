@@ -53,7 +53,7 @@ cone |> GenericChart.toChartHTML
 (**
 ## Cone lengths in vector units
 
-`Chart.withConeRawSizeMode()` (C#: `.WithConeRawSizeMode()`) displays cone lengths in the original vector units instead of
+`Chart.withConeRawSizeMode()` displays cone lengths in the original vector units instead of
 normalizing the vector field. The two vectors below have lengths 1 and 2, and their tails sit at the same x coordinate.
 Plotly.js uses a size reference of 1 when none is supplied. An explicit `SizeRef = 0.5` halves both cone lengths without
 modifying the vector data. This styling applies only to cones, not to other traces in the scene.

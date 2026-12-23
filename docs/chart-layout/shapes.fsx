@@ -88,7 +88,7 @@ shapes |> GenericChart.toChartHTML
 ## Draw shapes between the grid and the traces
 
 `ShapeLayer.Between` puts a shape above gridlines but behind the traces. `Shape.WithLayer` styles an existing shape;
-`NewShape.WithLayer` sets the layer for shapes the viewer draws. Both methods work from F# and C#.
+`NewShape.WithLayer` sets the layer for shapes the viewer draws.
 Drag a rectangle in the chart below to try the same layer with an interactive shape.
 *)
 

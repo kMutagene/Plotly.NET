@@ -143,7 +143,7 @@ pointsWithLabels |> GenericChart.toChartHTML
 
 On a Cartesian subplot, SVG traces with larger `zorder` values are drawn in front of traces with smaller values.
 Unstyled traces use Plotly.js's default order (`zorder = 0`). Set the order on an individual chart before combining it
-with others; the data array and legend order do not change. The C# equivalent is `.WithZOrder(int)`.
+with others; the data array and legend order do not change.
 WebGL and other unsupported traces are not affected.
 *)
 

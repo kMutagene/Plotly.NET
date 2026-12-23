@@ -26,7 +26,7 @@ Plotly.NET.Defaults.DefaultDisplayOptions <-
 (**
 # Hover across subplots
 
-Use `Chart.withHoverSubplots(StyleParam.HoverSubplots.Axis)` (C#: `.WithHoverSubplots(StyleParam.HoverSubplots.Axis)`) to extend an `x`, `y`, `x unified`, or `y unified` hover to stacked Cartesian subplots sharing that axis. The setting does not select a hover mode. `Single` limits hover to the active axis pair; `Overlaying` includes overlapping subplots that use the same axis and is Plotly.js's default.
+Use `Chart.withHoverSubplots(StyleParam.HoverSubplots.Axis)` to extend an `x`, `y`, `x unified`, or `y unified` hover to stacked Cartesian subplots sharing that axis. The setting does not select a hover mode. `Single` limits hover to the active axis pair; `Overlaying` includes overlapping subplots that use the same axis and is Plotly.js's default.
 
 Hover over a marker in either panel below. The two traces use the same `x` axis, but different y axes (`y` and `y2`), so both report the value at that x coordinate.
 *)
