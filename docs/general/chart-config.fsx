@@ -143,12 +143,12 @@ responsivePlot |> GenericChart.toChartHTML
 
 The Plotly.js core bundle does not register `pt-BR`. In a page you host, load the separate locale
 script **after** Plotly.js and **before** any charts using that locale are rendered. With the
-2.32.0 locale, the formatted number `1,234.5` becomes `1.234,5`.
+2.33.0 locale, the formatted number `1,234.5` becomes `1.234,5`.
 
 [lang=html]
 ```
-<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
-<script src="https://cdn.plot.ly/plotly-locale-pt-br-2.32.0.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.33.0.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-locale-pt-br-2.33.0.js"></script>
 ```
 
 When embedding chart markup in such a page, use `PlotlyJSReference.NoReference` so the markup
@@ -159,3 +159,17 @@ order. Select the registered locale with `Config.init(Locale = "pt-BR")`.
 let brazilianPortuguesePlot =
     Chart.Point(x = [ 1; 2 ], y = [ 1234.5; 2345.6 ])
     |> Chart.withConfig (Config.init (Locale = "pt-BR"))
+
+
+(**
+## Charts inside a shadow root
+
+Plotly.js 2.33.0 accounts for a transformed shadow host (for example, `transform: scale(2, 1)`) when translating pointer coordinates. Hover and drag can now use the plotted position even when the host is scaled. This is a runtime fix; there is no new Plotly.NET setting.
+*)
+
+
+(**
+## Editing legend position
+
+Use `Edits.init(LegendPosition = true)` to let readers move the legend by dragging its body. In Plotly.js 2.33.0, dragging the thumb on an overflowing legend scrolls the entries without moving the legend. See the [legend example]({{root}}chart-layout/legends.html#Scrolling-an-editable-legend).
+*)

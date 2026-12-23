@@ -12,6 +12,20 @@ As a consequence, the html dsl dependency switches back from `Giraffe.ViewEngine
 
 - Bump bundled plotly.js to **2.28.0**
 
+Plotly.js 2.33.0 parity (unreleased):
+
+- Bundle the official plotly.js 2.33.0 runtime and update active CDN and locale references.
+- Set exact integer font weights, or mix them with named weights, in supported font contexts.
+- Set custom CSS or contrasting automatic text shadows on supported SVG fonts.
+- Underline, overline or strike through supported SVG text, individually or together.
+- Set CSS text case without changing the original SVG label strings.
+- Update bundled D3 to remove Unicode identifiers without changing chart labels or seeded normal draws.
+- Keep pointer coordinates correct when a chart is inside a transformed shadow host.
+- Drag an overflowing legend scrollbar without moving the editable legend itself.
+- Preserve 3D projection precision when coordinates have a large common offset.
+- Draw date-axis surfaces accurately over a short time interval.
+- Resolve a null isosurface maximum independently of the lower limit, including in shared volume calculation.
+
 Plotly.js 2.32.0 parity (unreleased):
 
 - Bundle the official plotly.js 2.32.0 runtime and update active CDN and locale references.

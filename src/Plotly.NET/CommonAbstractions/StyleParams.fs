@@ -1242,6 +1242,50 @@ module StyleParam =
         override this.ToString() = this |> FontWeight.toString
         member this.Convert() = this |> FontWeight.convert
 
+    /// A named or numeric weight for an ordered font array. Numeric weights must be in the range 1 to 1000.
+    [<RequireQualifiedAccess>]
+    type FontWeightValue =
+        | Named of FontWeight
+        | Numeric of int
+
+    /// Underline, overline or strike through supported SVG text, individually or together.
+    [<RequireQualifiedAccess>]
+    type FontLinePosition =
+        | None
+        | Under
+        | Over
+        | Through
+        | UnderOver
+        | UnderThrough
+        | OverThrough
+        | UnderOverThrough
+
+        static member internal toWireString =
+            function
+            | None -> "none"
+            | Under -> "under"
+            | Over -> "over"
+            | Through -> "through"
+            | UnderOver -> "under+over"
+            | UnderThrough -> "under+through"
+            | OverThrough -> "over+through"
+            | UnderOverThrough -> "under+over+through"
+
+    /// Set CSS text case without changing the original SVG label strings.
+    [<RequireQualifiedAccess>]
+    type FontTextCase =
+        | Normal
+        | WordCaps
+        | Upper
+        | Lower
+
+        static member internal toWireString =
+            function
+            | Normal -> "normal"
+            | WordCaps -> "word caps"
+            | Upper -> "upper"
+            | Lower -> "lower"
+
     /// Named font styles supported by Plotly.js 2.32.
     [<RequireQualifiedAccess>]
     type FontStyle =

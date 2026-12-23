@@ -64,6 +64,39 @@ sources. It does not fetch data, and it is not necessary for a local array.
 *)
 
 (**
+### Numeric and mixed weights
+
+Plotly.js 2.33.0 also accepts integers from 1 to 1000 on fonts that support numeric
+weight. `WithNumericWeight` sets a scalar; `WithNumericWeights` sets a sequence of
+integers. Use `WithWeightValues` to mix integers with the existing named weights.
+These calls reject out-of-range values before changing the font.
+*)
+
+let numericChart =
+    let mixed =
+        labelFont().WithWeightValues [
+            StyleParam.FontWeightValue.Numeric 400
+            StyleParam.FontWeightValue.Named StyleParam.FontWeight.Bold
+            StyleParam.FontWeightValue.Numeric 537
+        ]
+    labelChart [ "Numeric 400"; "Named bold"; "Numeric 537" ] mixed
+    |> Chart.withTitle("Numeric title", TitleFont = labelFont().WithNumericWeight(537))
+    |> Chart.withSize(650, 320)
+
+(*** hide ***)
+numericChart |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+(**
+`scatter3d.textfont` supports numeric arrays. `scattergl.textfont` and
+`scatterpolargl.textfont` still specify `normal` and `bold`, not numeric weights;
+an array reaching the GL renderer may be reduced to those two weights. The Mapbox
+trace and symbol-layer text fonts take scalar weights and map them to weights
+available for supported families, such as Metropolis or Open Sans. They do not
+use arbitrary CSS weights. Font availability also affects how SVG renders a weight.
+*)
+
+(**
 ## Style
 
 Use `Normal` or `Italic`. Style can be combined with weight.
@@ -127,4 +160,70 @@ let familyChart =
 
 (*** hide ***)
 familyChart |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+
+(**
+## Text shadows
+
+Use a CSS `text-shadow` string, `none`, or `auto` for a contrasting shadow. A comma-separated CSS shadow list is one scalar; use `WithShadows` for a different value per point. The default is `auto` on `parcats.tickfont`, `parcoords.tickfont` and `sankey.textfont`, otherwise `none`.
+
+`WithShadowSource` writes an explicit `shadowsrc` reference in contexts that support it.
+A scalar call replaces an earlier array and vice versa.
+The three SVG-only font fields are not available on `scatter3d.textfont`,
+`scattergl.textfont`, `scatterpolargl.textfont`, `scattermapbox.textfont` or
+`layout.mapbox.layers[].symbol.textfont`. This does not restrict SVG titles or
+hover labels elsewhere on those figures.
+*)
+
+let shadowedLabels =
+    labelChart [ "No shadow"; "Red shadow"; "Contrast shadow" ]
+        (labelFont().WithVariant(StyleParam.FontVariant.SmallCaps).WithShadows [ "none"; "1px 2px 3px red"; "auto" ])
+    |> Chart.withTitle("Title with two shadows", TitleFont = labelFont().WithShadow("1px 2px 3px red, 0px 0px 2px blue"))
+    |> Chart.withSize(650, 320)
+
+(*** hide ***)
+shadowedLabels |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+
+(**
+## Decoration lines
+
+Use `WithLinePosition` to set one decoration. `UnderOverThrough` draws all three lines on the same label; it is not an array. Use `WithLinePositions` to decorate different labels. `None` draws no line.
+
+`WithLinePositionSource` writes an explicit `linepositionsrc` reference in contexts that support it.
+A scalar call replaces an earlier array and vice versa.
+
+*)
+
+let decoratedLabels =
+    labelChart [ "No line"; "Under"; "Over"; "Through"; "Under and over"; "Under and through"; "Over and through"; "All lines" ]
+        (labelFont().WithVariant(StyleParam.FontVariant.SmallCaps).WithLinePositions [ StyleParam.FontLinePosition.None; StyleParam.FontLinePosition.Under; StyleParam.FontLinePosition.Over; StyleParam.FontLinePosition.Through; StyleParam.FontLinePosition.UnderOver; StyleParam.FontLinePosition.UnderThrough; StyleParam.FontLinePosition.OverThrough; StyleParam.FontLinePosition.UnderOverThrough ])
+    |> Chart.withTitle("Title with all lines", TitleFont = labelFont().WithLinePosition(StyleParam.FontLinePosition.UnderOverThrough))
+    |> Chart.withSize(900, 320)
+
+(*** hide ***)
+decoratedLabels |> GenericChart.toChartHTML
+(*** include-it-raw ***)
+
+
+(**
+## Text case
+
+Use `WithTextCase` or `WithTextCases` to transform SVG text at display time. `WordCaps` uses CSS `capitalize`. `Upper` and `Lower` set uppercase and lowercase. The original strings and font variant are not changed.
+
+`WithTextCaseSource` writes an explicit `textcasesrc` reference in contexts that support it.
+A scalar call replaces an earlier array and vice versa.
+
+*)
+
+let transformedLabels =
+    labelChart [ "MiXeD original"; "two words"; "Make Upper"; "Make Lower" ]
+        (labelFont().WithVariant(StyleParam.FontVariant.SmallCaps).WithTextCases [ StyleParam.FontTextCase.Normal; StyleParam.FontTextCase.WordCaps; StyleParam.FontTextCase.Upper; StyleParam.FontTextCase.Lower ])
+    |> Chart.withTitle("Mixed Case Title", TitleFont = labelFont().WithTextCase(StyleParam.FontTextCase.Upper))
+    |> Chart.withSize(650, 320)
+
+(*** hide ***)
+transformedLabels |> GenericChart.toChartHTML
 (*** include-it-raw ***)
